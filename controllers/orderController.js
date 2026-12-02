@@ -1,0 +1,328 @@
+const db = require('../config/db');
+const h = require('../utils/asyncHandler');
+const HttpError = require('../utils/httpError');
+const { newId, removeUploadedFile, removeReqFiles } = require('../utils/helpers');
+const { kirimNotifikasi } = require('../utils/notify');
+
+const DEFAULT_BANK = 'BCA - 8234 9876 9865';
+const BATAS_BAYAR_JAM = 24;
+
+// Transaksi (orders) + Pembayaran (+ subtipe TransferBank / EWalletQRIS) + InformasiCOD
+const ORDER_SQL = `
+  SELECT o.*, s.nama AS penjual_nama,
+         p.id AS pembayaran_id, p.metode, p.bukti_bayar, p.fee_percent, p.platform_fee,
+         p.status AS pembayaran_status,
+         tb.nama_bank, tb.nomor_rekening, ew.nama_ewallet, ew.kode_qris,
+         c.id AS cod_id, c.lokasi AS cod_lokasi, c.waktu_pertemuan, c.catatan AS cod_catatan,
+         c.penjual_setuju, c.status_cod
+  FROM orders o
+  JOIN users s ON s.id = o.seller_id
+  LEFT JOIN pembayaran p ON p.transaksi_id = o.id
+  LEFT JOIN pembayaran_transfer_bank tb ON tb.pembayaran_id = p.id
+  LEFT JOIN pembayaran_ewallet_qris ew ON ew.pembayaran_id = p.id
+  LEFT JOIN informasi_cod c ON c.transaksi_id = o.id`;
+
+const toApi = (o) => ({
+  id: o.id,
+  productId: o.product_id,
+  namaProduk: o.nama_produk,
+  fotoProduk: o.foto_produk,
+  harga: o.harga,
+  deskripsi: o.deskripsi || '',
+  penjual: o.penjual_nama,
+  penjualId: o.seller_id,
+  pembeliId: o.buyer_id,
+  jumlah: o.jumlah,
+  totalHarga: o.total_harga,
+  serahTerima: o.serah_terima,
+  batasWaktu: o.batas_waktu,
+  metodePembayaran: o.metode || 'QRIS',
+  bankDipilih: o.nama_bank ? `${o.nama_bank} - ${o.nomor_rekening}` : DEFAULT_BANK,
+  kodeQris: o.kode_qris || '',
+  buktiBayar: o.bukti_bayar || null,
+  pembayaranStatus: o.pembayaran_status || 'Menunggu',
+  lokasiCod: o.cod_lokasi || 'Gedung MIPAT',
+  tanggalJamCod: o.waktu_pertemuan || '',
+  catatanPenjual: o.cod_catatan || '',
+  jadwalTerkirim: Boolean(o.cod_id),
+  penjualSetuju: Boolean(o.penjual_setuju),
+  statusCod: o.status_cod || '',
+  platformFeePercent: o.fee_percent || 0,
+  platformFeeAmount: o.platform_fee || 0,
+  status: o.status
+});
+
+// Pesanan hanya boleh dilihat/diubah oleh pembeli, penjual, atau admin
+async function loadOrder(id, user) {
+  // Transaksi.batas_waktu: pesanan yang belum dibayar sampai batas waktu otomatis dibatalkan
+  await db.query(
+    "UPDATE orders SET status = 'Dibatalkan' WHERE id = ? AND status = 'Menunggu Pembayaran' AND batas_waktu IS NOT NULL AND batas_waktu < ?",
+    [id, new Date()]
+  );
+  const [rows] = await db.query(`${ORDER_SQL} WHERE o.id = ?`, [id]);
+  const order = rows[0];
+  if (!order || (order.buyer_id !== user.id && order.seller_id !== user.id && user.role !== 'admin')) {
+    return null;
+  }
+  return order;
+}
+
+// POST /api/orders (Langkah 1: Buat Pesanan)  -> Transaksi.buatPesanan()
+const createOrder = h(async (req, res) => {
+  const me = req.user.id;
+  const { productId, serahTerima } = req.body;
+
+  const [prods] = await db.query('SELECT * FROM products WHERE id = ?', [productId]);
+  const product = prods[0];
+  if (!product) throw new HttpError(404, 'Produk tidak ditemukan.');
+  if (product.user_id === me) throw new HttpError(400, 'Kamu tidak bisa membeli produk milikmu sendiri.');
+  if (product.status !== 'Aktif') throw new HttpError(409, 'Produk ini sudah tidak tersedia.');
+
+  // Cegah pesanan ganda (misalnya tombol terklik dua kali)
+  const [open] = await db.query(
+    "SELECT id FROM orders WHERE buyer_id = ? AND product_id = ? AND status = 'Menunggu Pembayaran' AND (batas_waktu IS NULL OR batas_waktu > ?) LIMIT 1",
+    [me, product.id, new Date()]
+  );
+  if (open[0]) {
+    return res.json({
+      success: true,
+      message: 'Pesanan sebelumnya masih menunggu pembayaran.',
+      data: toApi(await loadOrder(open[0].id, req.user))
+    });
+  }
+
+  const [feeRows] = await db.query('SELECT percentage FROM platform_fee_history WHERE active = 1 ORDER BY id DESC LIMIT 1');
+  const feePercent = feeRows[0] ? Number(feeRows[0].percentage) : 0;
+  const total = product.harga * 1;
+  const feeAmount = Math.round((total * feePercent) / 100);
+
+  const id = newId('ord');
+  const now = new Date();
+  const batas = new Date(now.getTime() + BATAS_BAYAR_JAM * 60 * 60 * 1000);
+  const payId = newId('pay');
+
+  const conn = await db.pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    await conn.query(
+      `INSERT INTO orders
+         (id, product_id, buyer_id, seller_id, nama_produk, foto_produk, harga, deskripsi, jumlah, total_harga,
+          serah_terima, batas_waktu, status, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, 'Menunggu Pembayaran', ?)`,
+      [
+        id, product.id, me, product.user_id, product.nama, product.foto, product.harga, product.deskripsi || '', total,
+        serahTerima && serahTerima.trim() ? serahTerima.trim().slice(0, 100) : 'Area Kampus',
+        batas, now
+      ]
+    );
+    // Pembayaran awal: QRIS (bisa diganti pembeli di langkah 2); snapshot fee platform saat ini
+    await conn.query(
+      `INSERT INTO pembayaran (id, transaksi_id, metode, jumlah, fee_percent, platform_fee, bukti_bayar, status)
+       VALUES (?, ?, 'QRIS', ?, ?, ?, NULL, 'Menunggu')`,
+      [payId, id, total, feePercent, feeAmount]
+    );
+    await conn.query(
+      "INSERT INTO pembayaran_ewallet_qris (pembayaran_id, nama_ewallet, kode_qris) VALUES (?, 'QRIS', ?)",
+      [payId, `QRIS-MABAR-${id}`]
+    );
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+
+  await kirimNotifikasi(product.user_id, 'pesanan', `${req.user.nama} memesan "${product.nama}" milikmu.`, '/profil.html');
+
+  res.status(201).json({
+    success: true,
+    message: 'Pesanan berhasil dibuat.',
+    data: toApi(await loadOrder(id, req.user))
+  });
+});
+
+// GET /api/orders/:id
+const getOrderById = h(async (req, res) => {
+  const order = await loadOrder(req.params.id, req.user);
+  if (!order) throw new HttpError(404, 'Pesanan tidak ditemukan.');
+  res.json({ success: true, data: toApi(order) });
+});
+
+// PUT /api/orders/:id/payment (Langkah 2: Simpan Pembayaran & Bukti Bayar) - hanya pembeli
+// -> Pembayaran.pilihMetode() + unggahBukti()
+const submitPayment = h(async (req, res) => {
+  const order = await loadOrder(req.params.id, req.user);
+  if (!order || order.buyer_id !== req.user.id) {
+    removeReqFiles(req);
+    throw new HttpError(404, 'Pesanan tidak ditemukan.');
+  }
+  if (!['Menunggu Pembayaran', 'Sudah Dibayar'].includes(order.status) || !order.pembayaran_id) {
+    removeReqFiles(req);
+    throw new HttpError(409, 'Pesanan ini sudah melewati tahap pembayaran.');
+  }
+
+  const { metode, bankDipilih } = req.body;
+  const bukti = req.file ? `/uploads/${req.file.filename}` : order.bukti_bayar;
+
+  const conn = await db.pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    await conn.query(
+      "UPDATE pembayaran SET metode = ?, bukti_bayar = ?, status = 'Sudah Dibayar' WHERE id = ?",
+      [metode, bukti || null, order.pembayaran_id]
+    );
+
+    if (metode === 'Transfer Bank') {
+      const [bankName, ...rest] = String(bankDipilih || DEFAULT_BANK).split(' - ');
+      const rek = rest.join(' - ').trim() || order.nomor_rekening || '';
+      await conn.query('DELETE FROM pembayaran_ewallet_qris WHERE pembayaran_id = ?', [order.pembayaran_id]);
+      await conn.query(
+        `INSERT INTO pembayaran_transfer_bank (pembayaran_id, nama_bank, nomor_rekening) VALUES (?, ?, ?)
+         ON DUPLICATE KEY UPDATE nama_bank = VALUES(nama_bank), nomor_rekening = VALUES(nomor_rekening)`,
+        [order.pembayaran_id, (bankName || 'BCA').trim().slice(0, 60), rek.slice(0, 40)]
+      );
+    } else {
+      await conn.query('DELETE FROM pembayaran_transfer_bank WHERE pembayaran_id = ?', [order.pembayaran_id]);
+      await conn.query(
+        `INSERT INTO pembayaran_ewallet_qris (pembayaran_id, nama_ewallet, kode_qris) VALUES (?, 'QRIS', ?)
+         ON DUPLICATE KEY UPDATE nama_ewallet = VALUES(nama_ewallet), kode_qris = VALUES(kode_qris)`,
+        [order.pembayaran_id, `QRIS-MABAR-${order.id}`]
+      );
+    }
+
+    await conn.query("UPDATE orders SET status = 'Sudah Dibayar' WHERE id = ?", [order.id]);
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback();
+    removeReqFiles(req);
+    throw err;
+  } finally {
+    conn.release();
+  }
+  if (req.file && order.bukti_bayar) removeUploadedFile(order.bukti_bayar);
+
+  await kirimNotifikasi(order.seller_id, 'pembayaran', `${req.user.nama} mengunggah bukti pembayaran untuk "${order.nama_produk}".`, '/profil.html');
+
+  res.json({
+    success: true,
+    message: 'Bukti pembayaran tersimpan. Lanjut atur jadwal COD.'
+  });
+});
+
+// PATCH /api/orders/:id/confirm-payment - penjual mengonfirmasi pembayaran sudah diterima
+// -> Transaksi.konfirmasiPembayaran() / Pembayaran.validasiPembayaran()
+const confirmPayment = h(async (req, res) => {
+  const order = await loadOrder(req.params.id, req.user);
+  if (!order || order.seller_id !== req.user.id) throw new HttpError(404, 'Pesanan tidak ditemukan.');
+  if (order.pembayaran_status !== 'Sudah Dibayar') {
+    throw new HttpError(409, 'Pembeli belum mengunggah pembayaran untuk pesanan ini.');
+  }
+
+  await db.query("UPDATE pembayaran SET status = 'Terkonfirmasi' WHERE id = ?", [order.pembayaran_id]);
+  await kirimNotifikasi(order.buyer_id, 'pembayaran', `Pembayaran "${order.nama_produk}" sudah dikonfirmasi penjual.`, '/profil.html');
+
+  res.json({ success: true, message: 'Pembayaran dikonfirmasi.' });
+});
+
+// PATCH /api/orders/:id/cancel - pembeli membatalkan pesanan -> Transaksi.batalkanPesanan()
+const cancelOrder = h(async (req, res) => {
+  const order = await loadOrder(req.params.id, req.user);
+  if (!order || order.buyer_id !== req.user.id) throw new HttpError(404, 'Pesanan tidak ditemukan.');
+  if (!['Menunggu Pembayaran', 'Sudah Dibayar', 'Menunggu Persetujuan COD'].includes(order.status)) {
+    throw new HttpError(409, `Pesanan berstatus "${order.status}" dan tidak bisa dibatalkan.`);
+  }
+
+  await db.query("UPDATE orders SET status = 'Dibatalkan' WHERE id = ?", [order.id]);
+  await kirimNotifikasi(order.seller_id, 'pesanan', `${req.user.nama} membatalkan pesanan "${order.nama_produk}".`, '/profil.html');
+
+  res.json({ success: true, message: 'Pesanan dibatalkan.' });
+});
+
+// PUT /api/orders/:id/schedule (Langkah 3: Kirim / Update Jadwal COD) - pembeli atau penjual
+// -> InformasiCOD.isiLokasiWaktu() + setujuiCOD()
+const saveCodSchedule = h(async (req, res) => {
+  const order = await loadOrder(req.params.id, req.user);
+  if (!order || (order.buyer_id !== req.user.id && order.seller_id !== req.user.id)) {
+    throw new HttpError(404, 'Pesanan tidak ditemukan.');
+  }
+  if (order.status === 'Selesai') {
+    throw new HttpError(409, 'Pesanan sudah selesai.');
+  }
+  if (order.status === 'Dibatalkan') {
+    throw new HttpError(409, 'Pesanan ini sudah dibatalkan.');
+  }
+
+  const { lokasi, tanggalJam, catatan, penjualSetuju } = req.body;
+  const agreed = penjualSetuju === true || penjualSetuju === 'true';
+  const values = [
+    lokasi.trim().slice(0, 150), tanggalJam.trim().slice(0, 80), catatan ? catatan.trim() : '',
+    agreed ? 1 : 0, agreed ? 'Disetujui' : 'Menunggu Persetujuan'
+  ];
+
+  const conn = await db.pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    if (order.cod_id) {
+      await conn.query(
+        'UPDATE informasi_cod SET lokasi = ?, waktu_pertemuan = ?, catatan = ?, penjual_setuju = ?, status_cod = ? WHERE id = ?',
+        [...values, order.cod_id]
+      );
+    } else {
+      await conn.query(
+        `INSERT INTO informasi_cod (id, barter_id, transaksi_id, lokasi, waktu_pertemuan, catatan, penjual_setuju, status_cod)
+         VALUES (?, NULL, ?, ?, ?, ?, ?, ?)`,
+        [newId('cod'), order.id, ...values]
+      );
+    }
+    await conn.query('UPDATE orders SET status = ? WHERE id = ?', [
+      agreed ? 'COD Disetujui' : 'Menunggu Persetujuan COD', order.id
+    ]);
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+
+  const other = order.buyer_id === req.user.id ? order.seller_id : order.buyer_id;
+  await kirimNotifikasi(
+    other, 'cod',
+    `${req.user.nama} ${agreed ? 'menyetujui' : 'mengirim'} jadwal COD "${order.nama_produk}".`,
+    `/jadwal-cod.html?orderId=${order.id}`
+  );
+
+  res.json({
+    success: true,
+    message: 'Jadwal Berhasil Dikirim'
+  });
+});
+
+// PATCH /api/orders/:id/complete - pembeli menandai barang sudah diterima (belum ada tombolnya di UI)
+const completeOrder = h(async (req, res) => {
+  const order = await loadOrder(req.params.id, req.user);
+  if (!order || order.buyer_id !== req.user.id) throw new HttpError(404, 'Pesanan tidak ditemukan.');
+  if (order.status !== 'COD Disetujui') {
+    throw new HttpError(409, 'Pesanan baru bisa diselesaikan setelah jadwal COD disetujui.');
+  }
+
+  await db.query("UPDATE orders SET status = 'Selesai' WHERE id = ?", [order.id]);
+  await db.query("UPDATE pembayaran SET status = 'Terkonfirmasi' WHERE id = ?", [order.pembayaran_id]);
+  if (order.product_id) {
+    await db.query("UPDATE products SET status = 'Terjual' WHERE id = ? AND status = 'Aktif'", [order.product_id]);
+  }
+  await kirimNotifikasi(order.seller_id, 'pesanan', `Pesanan "${order.nama_produk}" telah diselesaikan pembeli.`, '/profil.html');
+
+  res.json({ success: true, message: 'Pesanan selesai.' });
+});
+
+module.exports = {
+  createOrder,
+  getOrderById,
+  submitPayment,
+  confirmPayment,
+  cancelOrder,
+  saveCodSchedule,
+  completeOrder
+};

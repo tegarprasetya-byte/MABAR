@@ -1,0 +1,62 @@
+const params = new URLSearchParams(window.location.search);
+const productId = params.get('id') || 'prod-1';
+
+const editFotoInput = document.getElementById('edit-foto-input');
+const editFotoPreview = document.getElementById('edit-foto-preview');
+
+async function loadExistingProduct() {
+  const res = await fetch(`/api/products/${productId}`);
+  const result = await res.json();
+
+  if (!result.success) {
+    alert(result.message);
+    window.location.href = '/produk-saya.html';
+    return;
+  }
+
+  const p = result.data;
+  document.getElementById('edit-nama').value = p.nama;
+  document.getElementById('edit-kategori').value = p.kategori;
+  document.getElementById('edit-harga').value = p.harga;
+  document.getElementById('edit-deskripsi').value = p.deskripsi || '';
+
+  const radio = document.querySelector(`input[name="kondisi"][value="${esc(p.kondisi)}"]`);
+  if (radio) radio.checked = true;
+
+  editFotoPreview.innerHTML = `<img src="${p.foto}" alt="${esc(p.nama)}" />`;
+}
+
+document.getElementById('btn-edit-foto').addEventListener('click', () => {
+  editFotoInput.click();
+});
+
+editFotoInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    editFotoPreview.innerHTML = `<img src="${ev.target.result}" alt="Preview Baru" />`;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('edit-product-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const formData = new FormData(e.target);
+
+  const res = await fetch(`/api/products/${productId}`, {
+    method: 'PUT',
+    body: formData
+  });
+
+  const result = await res.json();
+  if (!res.ok) {
+    alert(result.message);
+    return;
+  }
+
+  alert(result.message);
+  window.location.href = '/produk-saya.html';
+});
+
+loadExistingProduct();

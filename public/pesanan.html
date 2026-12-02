@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MABAR - Pesanan (Langkah 1 dari 3)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="/beranda.html" class="brand-logo">
+      <div class="brand-wordmark">
+        <span>M</span>
+        <svg width="24" height="27" viewBox="0 0 28 32" fill="none" style="margin: 0 1px -1px;">
+          <polygon points="14,1 26,6 14,11 2,6" fill="#F97316"/>
+          <rect x="8" y="9" width="12" height="3" rx="1" fill="#F97316"/>
+          <path d="M5 13H23L25 29H3L5 13Z" fill="#F97316"/>
+          <rect x="10" y="21" width="8" height="8" fill="#0F6B66"/>
+        </svg>
+        <span>BAR</span>
+      </div>
+      <span class="brand-tagline">Marketplace &amp; Barter Mahasiswa</span>
+    </a>
+
+    <div class="nav-right">
+      <nav class="nav-links">
+        <a href="/beranda.html" class="nav-link">Beranda</a>
+        <a href="/daftar-barter.html" class="nav-link">Barter</a>
+        <a href="/produk-saya.html" class="nav-link">Produk</a>
+        <a href="/chat.html" class="nav-link">Chat</a>
+      </nav>
+      <a href="/tambah-produk.html" class="btn-nav-tambah">+ Tambah</a>
+      <button type="button" class="btn-notif">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5-6.71V4a2 2 0 1 0-4 0v.29A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/>
+        </svg>
+      </button>
+      <a href="/profil.html" class="user-pill">
+        <span class="user-avatar-sm">A</span>
+        <span>Ahmad Agus ...</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <div class="step-indicator">langkah 1 dari 3</div>
+    <h1 class="section-heading">Pesanan</h1>
+
+    <div class="checkout-grid">
+      <section class="checkout-card-bordered">
+        <h2 class="card-heading">Barang yang dipesan</h2>
+
+        <div class="order-item-row">
+          <img id="order-foto" src="" alt="Produk" class="order-item-img" />
+          <div>
+            <div id="order-harga" class="order-item-price">Rp75.000</div>
+            <div id="order-desc" class="order-item-desc">Kondisi Baik, Ukuran L</div>
+          </div>
+        </div>
+
+        <label for="input-serah-terima" style="display: block; font-size: 16px; font-weight: 700; margin-bottom: 8px;">
+          Serah Terima
+        </label>
+        <input type="text" id="input-serah-terima" class="mint-field-box" value="Area Kampus" />
+        <p class="helper-note">Bayar lewat transfer bank atau QRIS, lalu atur jadwal COD dengan penjual.</p>
+      </section>
+
+      <aside class="checkout-card">
+        <h2 class="card-heading">Ringkasan Pesanan</h2>
+
+        <div class="summary-row">
+          <span>Harga Barang</span>
+          <strong id="summary-harga">Rp75.000</strong>
+        </div>
+        <div class="summary-row">
+          <span>Jumlah</span>
+          <strong>1</strong>
+        </div>
+        <div class="summary-row">
+          <span>Serah Terima</span>
+          <strong id="summary-serah-terima">Area Kampus</strong>
+        </div>
+
+        <div class="total-pill-bar">
+          <span class="label">Total</span>
+          <span id="summary-total" class="amount">Rp75.000</span>
+        </div>
+
+        <p class="helper-note">Biaya layanan Rp2.000 dipotong dari penjual</p>
+
+        <button type="button" id="btn-lanjut-bayar" class="btn-checkout-teal">Lanjutkan ke pembayaran</button>
+        <button type="button" id="btn-batal-pesanan" class="btn-checkout-mint">Batalkan Pesanan</button>
+      </aside>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/pesanan.js"></script>
+</body>
+</html>

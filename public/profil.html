@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MABAR - Profil & Riwayat Transaksi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div id="app-wrapper">
+    <header class="navbar">
+      <a href="/beranda.html" class="brand-logo">
+        <div class="brand-wordmark">
+          <span>M</span>
+          <svg width="24" height="27" viewBox="0 0 28 32" fill="none" style="margin: 0 1px -1px;">
+            <polygon points="14,1 26,6 14,11 2,6" fill="#F97316"/>
+            <rect x="8" y="9" width="12" height="3" rx="1" fill="#F97316"/>
+            <path d="M5 13H23L25 29H3L5 13Z" fill="#F97316"/>
+            <rect x="10" y="21" width="8" height="8" fill="#0F6B66"/>
+          </svg>
+          <span>BAR</span>
+        </div>
+        <span class="brand-tagline">Marketplace &amp; Barter Mahasiswa</span>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="/beranda.html" class="nav-link">Beranda</a>
+          <a href="/daftar-barter.html" class="nav-link">Barter</a>
+          <a href="/produk-saya.html" class="nav-link">Produk</a>
+          <a href="/chat.html" class="nav-link">Chat</a>
+        </nav>
+        <a href="/tambah-produk.html" class="btn-nav-tambah">+ Tambah</a>
+        <button type="button" class="btn-notif" onclick="alert('Belum ada notifikasi baru.')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5-6.71V4a2 2 0 1 0-4 0v.29A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/>
+          </svg>
+        </button>
+        <a href="/profil.html" class="user-pill">
+          <span class="user-avatar-sm">A</span>
+          <span>Ahmad Agus ...</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="profile-wrapper">
+      <!-- Kartu Profil -->
+      <section class="profile-card">
+        <img id="profile-avatar" class="profile-avatar-float" src="" alt="Foto Profil" />
+        <div class="profile-card-top">
+          <h1 id="profile-name" class="profile-user-name">Ahmad Agus Wikwok</h1>
+        </div>
+        <div class="profile-card-bottom">
+          <div class="profile-bio-list">
+            <div>Program Studi : <span id="profile-prodi">Sistem Informasi</span></div>
+            <div>Email : <span id="profile-email">aguswikwok1122@gmail.com</span></div>
+            <div>NPM &nbsp;: <span id="profile-npm">2516283473</span></div>
+          </div>
+          <button type="button" id="btn-open-edit-profile" class="btn-edit-profil">
+            <span>Edit Profil</span>
+            <span>✎</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Riwayat Transaksi -->
+      <h2 class="history-title">Riwayat Transaksi</h2>
+
+      <div class="history-pills">
+        <button type="button" class="history-pill-btn active" data-status="Semua">Semua</button>
+        <button type="button" class="history-pill-btn" data-status="Berjalan">Berjalan</button>
+        <button type="button" class="history-pill-btn" data-status="Selesai">Selesai</button>
+      </div>
+
+      <div id="transaction-list"></div>
+    </main>
+  </div>
+
+  <!-- MODAL: EDIT PROFILE -->
+  <div id="modal-edit-profile" class="modal-backdrop">
+    <div class="edit-profile-modal">
+      <h2 class="modal-reset-title" style="text-align: center; margin-bottom: 22px;">Edit Profile</h2>
+
+      <form id="edit-profile-form">
+        <div class="underline-input-row">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+          </svg>
+          <input type="text" id="input-edit-nama" placeholder="Nama Lengkap" required />
+        </div>
+
+        <div class="underline-input-row">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9z"/>
+          </svg>
+          <input type="text" id="input-edit-prodi" placeholder="Program Studi" required />
+        </div>
+
+        <div class="underline-input-row">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <circle cx="8" cy="11" r="2"></circle>
+            <line x1="13" y1="10" x2="18" y2="10"></line>
+            <line x1="13" y1="14" x2="18" y2="14"></line>
+          </svg>
+          <input type="text" id="input-edit-npm" placeholder="NPM" required />
+        </div>
+
+        <div class="underline-input-row">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+          <input type="email" id="input-edit-email" placeholder="Email" required />
+        </div>
+
+        <div style="text-align: center; margin-top: 26px;">
+          <button type="submit" class="btn-orange-shadow" style="padding: 10px 36px; font-size: 13px; font-weight: 700;">
+            Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/profil.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+const params = new URLSearchParams(window.location.search);
+const orderId = params.get('orderId');
+let otherUserId = null;
+let orderProductId = null;
+if (!orderId) window.location.href = '/beranda.html';
+
+async function openChatWithOther() {
+  if (!otherUserId) return;
+  const res = await fetch('/api/chats', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId: otherUserId })
+  });
+  const result = await res.json();
+  if (!res.ok) {
+    alert(result.message);
+    return;
+  }
+  window.location.href = orderProductId
+    ? `/chat.html?open=${result.data.id}&produk=${encodeURIComponent(orderProductId)}`
+    : `/chat.html?open=${result.data.id}`;
+}
+
+const appWrapper = document.getElementById('app-wrapper');
+const modalCodSent = document.getElementById('modal-cod-sent');
+const lokasiInput = document.getElementById('cod-lokasi');
+const waktuInput = document.getElementById('cod-waktu');
+const catatanInput = document.getElementById('cod-catatan');
+const chkSetuju = document.getElementById('chk-penjual-setuju');
+const btnKirimJadwal = document.getElementById('btn-kirim-jadwal');
+
+let isScheduleSent = false;
+
+async function loadCodSummary() {
+  const res = await fetch(`/api/orders/${orderId}`);
+  const result = await res.json();
+  if (!result.success) {
+    alert(result.message);
+    window.location.href = '/beranda.html';
+    return;
+  }
+
+  const o = result.data;
+  const me = window.mabarSession.user;
+  otherUserId = me && me.id === o.pembeliId ? o.penjualId : o.pembeliId;
+  orderProductId = o.productId;
+  document.getElementById('cod-foto').src = o.fotoProduk;
+  document.getElementById('cod-nama').textContent = o.namaProduk;
+  document.getElementById('cod-penjual').textContent = `Penjual : ${esc(o.penjual)}`;
+  lokasiInput.value = o.lokasiCod;
+  waktuInput.value = o.tanggalJamCod;
+  catatanInput.value = o.catatanPenjual || '';
+  chkSetuju.checked = o.penjualSetuju;
+  syncSummaryPreview();
+  toggleEditLock();
+}
+
+function syncSummaryPreview() {
+  document.getElementById('sum-cod-lokasi').textContent = lokasiInput.value || '-';
+
+  const rawTime = waktuInput.value.trim();
+  const match = rawTime.match(/^(.*?\d{4})\s+(.*)$/);
+  if (match) {
+    document.getElementById('sum-cod-tanggal').textContent = match[1];
+    document.getElementById('sum-cod-jam').textContent = match[2];
+  } else {
+    document.getElementById('sum-cod-tanggal').textContent = rawTime;
+    document.getElementById('sum-cod-jam').textContent = '-';
+  }
+}
+
+function toggleEditLock() {
+  const locked = chkSetuju.checked;
+  lokasiInput.disabled = locked;
+  waktuInput.disabled = locked;
+  catatanInput.disabled = locked;
+}
+
+lokasiInput.addEventListener('input', syncSummaryPreview);
+waktuInput.addEventListener('input', syncSummaryPreview);
+chkSetuju.addEventListener('change', toggleEditLock);
+
+btnKirimJadwal.addEventListener('click', async () => {
+  if (isScheduleSent) {
+    openChatWithOther();
+    return;
+  }
+
+  const res = await fetch(`/api/orders/${orderId}/schedule`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      lokasi: lokasiInput.value,
+      tanggalJam: waktuInput.value,
+      catatan: catatanInput.value,
+      penjualSetuju: chkSetuju.checked
+    })
+  });
+
+  const result = await res.json();
+  if (!res.ok) {
+    alert(result.message);
+    return;
+  }
+
+  appWrapper.classList.add('blurred');
+  modalCodSent.classList.add('active');
+});
+
+document.getElementById('btn-close-cod-modal').addEventListener('click', () => {
+  appWrapper.classList.remove('blurred');
+  modalCodSent.classList.remove('active');
+  isScheduleSent = true;
+  btnKirimJadwal.textContent = 'Chat Penjual';
+});
+
+document.getElementById('btn-laporkan-masalah').addEventListener('click', () => {
+  const q = new URLSearchParams({ orderId });
+  if (orderProductId) q.set('productId', orderProductId);
+  window.location.href = `/laporkan.html?${q.toString()}`;
+});
+
+loadCodSummary();

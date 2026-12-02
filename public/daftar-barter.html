@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MABAR - Daftar Tawaran Barter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div id="app-wrapper">
+    <header class="navbar">
+      <a href="/beranda.html" class="brand-logo">
+        <div class="brand-wordmark">
+          <span>M</span>
+          <svg width="24" height="27" viewBox="0 0 28 32" fill="none" style="margin: 0 1px -1px;">
+            <polygon points="14,1 26,6 14,11 2,6" fill="#F97316"/>
+            <rect x="8" y="9" width="12" height="3" rx="1" fill="#F97316"/>
+            <path d="M5 13H23L25 29H3L5 13Z" fill="#F97316"/>
+            <rect x="10" y="21" width="8" height="8" fill="#0F6B66"/>
+          </svg>
+          <span>BAR</span>
+        </div>
+        <span class="brand-tagline">Marketplace &amp; Barter Mahasiswa</span>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="/beranda.html" class="nav-link">Beranda</a>
+          <a href="/daftar-barter.html" class="nav-link active">Barter</a>
+          <a href="/produk-saya.html" class="nav-link">Produk</a>
+          <a href="/chat.html" class="nav-link">Chat</a>
+        </nav>
+        <a href="/tambah-produk.html" class="btn-nav-tambah">+ Tambah</a>
+        <button type="button" class="btn-notif" onclick="alert('Belum ada notifikasi baru.')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5-6.71V4a2 2 0 1 0-4 0v.29A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/>
+          </svg>
+        </button>
+        <a href="/profil.html" class="user-pill">
+          <span class="user-avatar-sm">A</span>
+          <span>Ahmad Agus ...</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <h1 class="section-heading">Daftar Tawaran Barter</h1>
+
+      <div class="barter-tabs-bar">
+        <button type="button" id="tab-masuk" class="barter-tab-item active">Masuk (2)</button>
+        <button type="button" id="tab-terkirim" class="barter-tab-item">Terkirim</button>
+      </div>
+
+      <div id="barter-list-container"></div>
+    </main>
+  </div>
+
+  <!-- MODAL 1: BARTER DITERIMA -->
+  <div id="modal-barter-accepted" class="modal-backdrop">
+    <div class="modal-delete-card" style="padding: 44px 36px;">
+      <svg width="86" height="86" viewBox="0 0 88 88" fill="none">
+        <rect width="88" height="88" rx="14" fill="#0F766E"/>
+        <path d="M24 45L38 59L65 30" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p class="modal-status-text" style="margin: 24px 0 28px; line-height: 1.4;">
+        Barter Diterima. Silahkan Lanjutkan Pesanan
+      </p>
+      <button type="button" class="btn-orange-shadow" style="padding: 11px 38px;" onclick="closeBarterModals()">
+        Kembali
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: BARTER DITOLAK -->
+  <div id="modal-barter-rejected" class="modal-backdrop">
+    <div class="modal-delete-card" style="padding: 44px 36px;">
+      <svg width="86" height="86" viewBox="0 0 88 88" fill="none">
+        <rect width="88" height="88" rx="14" fill="#FF0000"/>
+        <path d="M27 27L61 61M61 27L27 61" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+      </svg>
+      <p class="modal-status-text" style="margin: 24px 0 28px;">
+        Barter Ditolak!
+      </p>
+      <button type="button" class="btn-orange-shadow" style="padding: 11px 38px;" onclick="closeBarterModals()">
+        Kembali
+      </button>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/daftar-barter.js"></script>
+</body>
+</html>

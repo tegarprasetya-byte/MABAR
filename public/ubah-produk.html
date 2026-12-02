@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MABAR - Ubah Produk</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="/beranda.html" class="brand-logo">
+      <div class="brand-wordmark">
+        <span>M</span>
+        <svg width="24" height="27" viewBox="0 0 28 32" fill="none" style="margin: 0 1px -1px;">
+          <polygon points="14,1 26,6 14,11 2,6" fill="#F97316"/>
+          <rect x="8" y="9" width="12" height="3" rx="1" fill="#F97316"/>
+          <path d="M5 13H23L25 29H3L5 13Z" fill="#F97316"/>
+          <rect x="10" y="21" width="8" height="8" fill="#0F6B66"/>
+        </svg>
+        <span>BAR</span>
+      </div>
+      <span class="brand-tagline">Marketplace &amp; Barter Mahasiswa</span>
+    </a>
+
+    <div class="nav-right">
+      <nav class="nav-links">
+        <a href="/beranda.html" class="nav-link">Beranda</a>
+        <a href="/daftar-barter.html" class="nav-link">Barter</a>
+        <a href="/produk-saya.html" class="nav-link active">Produk</a>
+        <a href="/chat.html" class="nav-link">Chat</a>
+      </nav>
+      <a href="/tambah-produk.html" class="btn-nav-tambah">+ Tambah</a>
+      <button type="button" class="btn-notif">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5-6.71V4a2 2 0 1 0-4 0v.29A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/>
+        </svg>
+      </button>
+      <a href="/profil.html" class="user-pill">
+        <span class="user-avatar-sm">A</span>
+        <span>Ahmad Agus ...</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="page-container" style="max-width: 960px;">
+    <h1 class="section-heading">Ubah Produk</h1>
+
+    <form id="edit-product-form" class="product-form-plain">
+      <div class="form-group">
+        <label class="field-label-bold" for="edit-nama">Nama Produk</label>
+        <input type="text" id="edit-nama" name="nama" class="field-control" required />
+      </div>
+
+      <div class="two-col-row">
+        <div>
+          <label class="field-label-bold" for="edit-kategori">Kategori</label>
+          <select id="edit-kategori" name="kategori" class="field-control" required>
+            <option value="Fashion">Fashion</option>
+            <option value="Elektronik">Elektronik</option>
+            <option value="Buku & Diktat">Buku &amp; Diktat</option>
+            <option value="Perlengkapan Kos">Perlengkapan Kos</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label-bold" for="edit-harga">Harga (Rp)</label>
+          <input type="number" id="edit-harga" name="harga" class="field-control" required />
+        </div>
+      </div>
+
+      <label class="field-label-bold">Kondisi</label>
+      <div class="radio-row">
+        <label class="radio-option"><input type="radio" name="kondisi" value="Baru" /> Baru</label>
+        <label class="radio-option"><input type="radio" name="kondisi" value="Bekas" /> Bekas</label>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label class="field-label-bold" for="edit-deskripsi">Deskripsi</label>
+        <textarea id="edit-deskripsi" name="deskripsi" class="field-textarea"></textarea>
+      </div>
+
+      <label class="field-label-bold">Foto Produk</label>
+      <div class="photo-action-row">
+        <div class="photo-upload-left">
+          <div class="product-photo-preview" id="edit-foto-preview"></div>
+          <input type="file" id="edit-foto-input" name="foto" accept="image/*" class="hidden" />
+          <button type="button" id="btn-edit-foto" class="btn-unggah-foto">↑ Unggah Foto</button>
+        </div>
+
+        <div class="form-submit-right">
+          <a href="/produk-saya.html" class="btn-batal-outline">Batal</a>
+          <button type="submit" class="btn-simpan-orange">Simpan Produk</button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/ubah-produk.js"></script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+// Dimuat di SEMUA halaman sebelum script halaman: sesi login, header Authorization otomatis,
+// guard halaman, tombol lihat-password, tombol keluar, dan notifikasi (lonceng).
+(function () {
+  const TOKEN_KEY = 'mabar_token';
+  const USER_KEY = 'mabar_user';
+  const page = window.location.pathname.split('/').pop() || '';
+  const isAuthPage = page === 'login.html' || page === 'register.html';
+
+  const session = {
+    get token() { return localStorage.getItem(TOKEN_KEY); },
+    get user() {
+      try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch (e) { return null; }
+    },
+    save(token, user) {
+      localStorage.setItem(TOKEN_KEY, token);
+      localStorage.setItem(USER_KEY, JSON.stringify(user));
+    },
+    clear() {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+    }
+  };
+  window.mabarSession = session;
+
+  // Escape teks dari pengguna sebelum disisipkan ke innerHTML (cegah XSS)
+  window.esc = function (value) {
+    return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  const publicApi = ['/api/auth/login', '/api/auth/register', '/api/auth/reset-password'];
+  const originalFetch = window.fetch.bind(window);
+
+  window.fetch = async function (input, init) {
+    init = init || {};
+    const url = typeof input === 'string' ? input : input.url;
+    const needsAuth = url.indexOf('/api/') === 0 && !publicApi.some(function (p) { return url.indexOf(p) === 0; });
+
+    if (needsAuth && session.token) {
+      const headers = new Headers(init.headers || {});
+      headers.set('Authorization', 'Bearer ' + session.token);
+      init = Object.assign({}, init, { headers: headers });
+    }
+
+    const res = await originalFetch(input, init);
+    if (needsAuth && res.status === 401) {
+      session.clear();
+      window.location.replace('/login.html');
+    }
+    return res;
+  };
+
+  // Halaman login: "?logout=1" = keluar; kalau sudah login langsung diarahkan ke beranda
+  if (page === 'login.html') {
+    if (new URLSearchParams(window.location.search).get('logout') === '1') {
+      session.clear();
+      window.history.replaceState(null, '', '/login.html');
+    } else if (session.token && session.user) {
+      window.location.replace(session.user.role === 'admin' ? '/admin-beranda.html' : '/beranda.html');
+    }
+  }
+
+  // Guard halaman
+  if (!isAuthPage) {
+    const user = session.user;
+    if (!session.token || !user) {
+      window.location.replace('/login.html');
+    } else if (page.indexOf('admin-') === 0 && user.role !== 'admin') {
+      window.location.replace('/beranda.html');
+    }
+  }
+
+  // ---- Tombol lihat / sembunyikan password ----
+  const ICON_ATTR = 'viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round" stroke-linejoin="round" style="position:static;width:20px;height:20px;"';
+  const EYE = '<svg ' + ICON_ATTR + '><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF = '<svg ' + ICON_ATTR + '><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+  function setupPasswordToggles() {
+    document.querySelectorAll('input[type="password"]').forEach(function (input) {
+      const wrap = document.createElement('span');
+      wrap.style.cssText = 'position:relative;display:block;width:100%;flex:1 1 auto;';
+      input.parentNode.insertBefore(wrap, input);
+      wrap.appendChild(input);
+      input.style.paddingRight = '46px';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.title = 'Lihat password';
+      btn.setAttribute('aria-label', 'Lihat password');
+      btn.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;' +
+        'padding:4px;cursor:pointer;color:#4B5563;display:flex;align-items:center;';
+      btn.innerHTML = EYE;
+      btn.addEventListener('click', function () {
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.innerHTML = show ? EYE_OFF : EYE;
+        btn.title = show ? 'Sembunyikan password' : 'Lihat password';
+        btn.setAttribute('aria-label', btn.title);
+        input.focus();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    setupPasswordToggles();
+
+    const user = session.user;
+    if (!user) return;
+
+    // Halaman admin tidak punya user-pill, jadi sediakan tombol keluar kecil
+    if (page.indexOf('admin-') === 0) {
+      const out = document.createElement('a');
+      out.href = '/login.html?logout=1';
+      out.textContent = 'Keluar (' + user.nama + ')';
+      out.style.cssText = 'position:fixed;top:10px;right:14px;z-index:9999;font:600 12px Inter,sans-serif;background:#0F6B66;color:#fff;padding:6px 12px;border-radius:999px;text-decoration:none;';
+      document.body.appendChild(out);
+    }
+
+    const pill = document.querySelector('.user-pill');
+    if (pill) {
+      pill.setAttribute('href', '/profil.html');
+      pill.title = 'Lihat profil';
+
+      const avatar = pill.querySelector('.user-avatar-sm');
+      if (avatar) avatar.textContent = (user.nama || '?').charAt(0).toUpperCase();
+      const spans = pill.querySelectorAll('span');
+      const label = spans[spans.length - 1];
+      if (label && label !== avatar) label.textContent = user.nama;
+
+      // Tombol keluar di samping nama
+      const out = document.createElement('a');
+      out.href = '/login.html?logout=1';
+      out.className = 'user-pill';
+      out.style.padding = '6px 14px';
+      out.textContent = 'Keluar';
+      pill.insertAdjacentElement('afterend', out);
+    }
+
+    // Lonceng notifikasi (class Notifikasi): badge jumlah belum dibaca + daftar notifikasi
+    const bells = document.querySelectorAll('.btn-notif');
+    if (bells.length) {
+      const badge = document.createElement('span');
+      badge.style.cssText = 'position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#E85D2A;color:#fff;font:700 10px/16px Inter,sans-serif;text-align:center;display:none;pointer-events:none;';
+      const panel = document.createElement('div');
+      panel.style.cssText = 'position:fixed;z-index:10000;width:330px;max-width:92vw;max-height:70vh;overflow:auto;background:#fff;color:#1f2937;border:1px solid #e5e7eb;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);font:400 13px Inter,sans-serif;display:none;';
+      document.body.appendChild(panel);
+
+      const setBadge = function (n) {
+        badge.textContent = n > 99 ? '99+' : String(n);
+        badge.style.display = n > 0 ? 'block' : 'none';
+      };
+      const fmt = function (w) {
+        return new Date(w).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      };
+      const load = async function () {
+        try {
+          const res = await fetch('/api/notifications');
+          if (!res.ok) return null;
+          const result = await res.json();
+          setBadge(result.unread || 0);
+          return result;
+        } catch (e) { return null; }
+      };
+      const render = function (result) {
+        const items = (result && result.data) || [];
+        let html = '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #eee;font-weight:700;">Notifikasi' +
+          '<button type="button" data-readall style="border:0;background:none;color:#0F6B66;font:600 12px Inter,sans-serif;cursor:pointer;">Tandai semua dibaca</button></div>';
+        if (!items.length) {
+          html += '<div style="padding:22px 14px;text-align:center;color:#6b7280;">Belum ada notifikasi baru.</div>';
+        }
+        items.forEach(function (n) {
+          html += '<div data-nid="' + n.id + '" data-link="' + esc(n.link) + '" style="padding:10px 14px;border-bottom:1px solid #f3f4f6;cursor:pointer;' +
+            (n.statusBaca ? '' : 'background:#F0FAF9;') + '">' +
+            '<div style="' + (n.statusBaca ? '' : 'font-weight:600;') + '">' + esc(n.isiPesan) + '</div>' +
+            '<div style="color:#9ca3af;font-size:11px;margin-top:2px;">' + esc(fmt(n.waktu)) + '</div></div>';
+        });
+        panel.innerHTML = html;
+        panel.querySelector('[data-readall]').onclick = async function () {
+          await fetch('/api/notifications/read-all', { method: 'PATCH' });
+          render(await load());
+        };
+        panel.querySelectorAll('[data-nid]').forEach(function (row) {
+          row.onclick = async function () {
+            await fetch('/api/notifications/' + row.dataset.nid + '/read', { method: 'PATCH' });
+            if (row.dataset.link) window.location.href = row.dataset.link;
+            else render(await load());
+          };
+        });
+      };
+
+      bells.forEach(function (btn) {
+        btn.style.position = 'relative';
+        btn.appendChild(badge.cloneNode(true));
+        btn.onclick = async function (ev) {
+          ev.stopPropagation();
+          if (panel.style.display === 'block') { panel.style.display = 'none'; return; }
+          const r = btn.getBoundingClientRect();
+          panel.style.top = (r.bottom + 8) + 'px';
+          panel.style.left = Math.max(8, Math.min(window.innerWidth - 338, r.right - 330)) + 'px';
+          render(await load());
+          panel.style.display = 'block';
+        };
+      });
+      document.addEventListener('click', function (ev) {
+        if (!panel.contains(ev.target)) panel.style.display = 'none';
+      });
+
+      // Badge: sinkronkan saat halaman dibuka dan tiap 30 detik
+      const syncBadge = async function () {
+        const result = await load();
+        document.querySelectorAll('.btn-notif > span:last-child').forEach(function (b) {
+          const n = (result && result.unread) || 0;
+          b.textContent = n > 99 ? '99+' : String(n);
+          b.style.display = n > 0 ? 'block' : 'none';
+        });
+      };
+      syncBadge();
+      setInterval(syncBadge, 30000);
+    }
+  });
+})();

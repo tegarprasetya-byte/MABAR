@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MABAR Admin - Moderisasi Produk</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div id="app-wrapper">
+    <header class="admin-navbar">
+      <a href="/admin-beranda.html" class="admin-brand">MABAR</a>
+
+      <div class="admin-nav-right">
+        <a href="/admin-beranda.html" class="admin-nav-link">Beranda</a>
+        <a href="/admin-verifikasi-ktm.html" class="admin-nav-link">Verifikasi KTM</a>
+        <a href="/admin-moderasi-produk.html" class="admin-nav-link active">Moderasi Produk</a>
+        <a href="/admin-tinjau-laporan.html" class="admin-nav-link">Tinjau Laporan</a>
+        <a href="/admin-platform-fee.html" class="admin-nav-link">Platform Fee</a>
+        <span class="admin-role-badge">ADMIN</span>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <h1 class="section-heading">Moderisasi Produk</h1>
+
+      <section class="admin-panel-card">
+        <div class="mod-filter-bar">
+          <input
+            type="text"
+            id="mod-search-input"
+            class="mod-search-input"
+            placeholder="Cari produk atau penjual"
+          />
+          <select id="mod-status-select" class="mod-status-select">
+            <option value="Semua status">Semua status</option>
+            <option value="Baru">Baru</option>
+            <option value="Dilaporkan">Dilaporkan</option>
+            <option value="Aktif">Aktif</option>
+            <option value="Ditarik">Ditarik</option>
+          </select>
+        </div>
+
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width: 36%;">Produk</th>
+              <th style="width: 20%;">Penjual</th>
+              <th style="width: 20%;">Status</th>
+              <th style="width: 24%;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="mod-products-body"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notifikasi Bawah (Produk ditarik/diturunkan & Produk disetujui) -->
+  <div id="mod-toast-banner" class="admin-toast-banner">
+    <span id="mod-toast-icon"></span>
+    <span id="mod-toast-text">Produk ditarik/diturunkan</span>
+  </div>
+
+  <!-- Modal Preview Detail Produk (Tombol Lihat) -->
+  <div id="modal-view-product" class="modal-backdrop">
+    <div class="modal-delete-card" style="max-width: 440px; text-align: left;">
+      <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
+        <img id="view-prod-img" src="" alt="Produk" style="width: 84px; height: 84px; border-radius: 12px; object-fit: cover;" />
+        <div>
+          <h3 id="view-prod-name" style="font-size: 20px; font-weight: 800;">Jas Lab</h3>
+          <div id="view-prod-seller" style="font-size: 14px; color: #4B5563;">Penjual: Agus S.</div>
+          <div id="view-prod-price" style="font-size: 16px; font-weight: 800; color: #0F6B66; margin-top: 4px;">Rp75.000</div>
+        </div>
+      </div>
+      <p id="view-prod-desc" style="font-size: 14px; color: #374151; margin-bottom: 24px; line-height: 1.5;"></p>
+      <div style="text-align: right;">
+        <button type="button" id="btn-close-view-prod" class="btn-orange-shadow" style="padding: 9px 26px;">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin-moderasi-produk.js"></script>
+</body>
+</html>

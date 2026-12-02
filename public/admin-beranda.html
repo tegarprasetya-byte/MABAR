@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MABAR Admin - Beranda</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="admin-navbar">
+    <a href="/admin-beranda.html" class="admin-brand">MABAR</a>
+
+    <div class="admin-nav-right">
+      <a href="/admin-beranda.html" class="admin-nav-link active">Beranda</a>
+      <a href="/admin-verifikasi-ktm.html" class="admin-nav-link">Verifikasi KTM</a>
+      <a href="/admin-moderasi-produk.html" class="admin-nav-link">Moderasi Produk</a>
+      <a href="/admin-tinjau-laporan.html" class="admin-nav-link">Tinjau Laporan</a>
+      <a href="/admin-platform-fee.html" class="admin-nav-link">Platform Fee</a>
+      <span class="admin-role-badge">ADMIN</span>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <h1 class="section-heading">Beranda</h1>
+
+    <!-- 3 Kartu Statistik -->
+    <section class="admin-stats-grid">
+      <div class="admin-stat-card">
+        <div class="stat-icon-box stat-icon-mint">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-label">KTM menunggu</div>
+          <div id="stat-ktm" class="stat-value">4</div>
+        </div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="stat-icon-box stat-icon-peach">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+            <line x1="4" y1="22" x2="4" y2="15"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-label">Produk dilaporkan</div>
+          <div id="stat-produk" class="stat-value">8</div>
+        </div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="stat-icon-box stat-icon-peach">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+            <line x1="4" y1="22" x2="4" y2="15"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-label">Laporan baru</div>
+          <div id="stat-laporan" class="stat-value">1</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabel Perlu Ditinjau -->
+    <section class="admin-panel-card">
+      <h2 style="font-size: 18px; font-weight: 800; margin-bottom: 12px;">Perlu ditinjau</h2>
+
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th style="width: 28%;">Jenis</th>
+            <th style="width: 56%;">Ringkasan</th>
+            <th style="width: 16%;">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="review-queue-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin-beranda.js"></script>
+</body>
+</html>

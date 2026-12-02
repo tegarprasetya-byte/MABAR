@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MABAR - Jadwal COD (Langkah 3 dari 3)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div id="app-wrapper">
+    <header class="navbar">
+      <a href="/beranda.html" class="brand-logo">
+        <div class="brand-wordmark">
+          <span>M</span>
+          <svg width="24" height="27" viewBox="0 0 28 32" fill="none" style="margin: 0 1px -1px;">
+            <polygon points="14,1 26,6 14,11 2,6" fill="#F97316"/>
+            <rect x="8" y="9" width="12" height="3" rx="1" fill="#F97316"/>
+            <path d="M5 13H23L25 29H3L5 13Z" fill="#F97316"/>
+            <rect x="10" y="21" width="8" height="8" fill="#0F6B66"/>
+          </svg>
+          <span>BAR</span>
+        </div>
+        <span class="brand-tagline">Marketplace &amp; Barter Mahasiswa</span>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="/beranda.html" class="nav-link">Beranda</a>
+          <a href="/daftar-barter.html" class="nav-link">Barter</a>
+          <a href="/produk-saya.html" class="nav-link">Produk</a>
+          <a href="/chat.html" class="nav-link">Chat</a>
+        </nav>
+        <a href="/tambah-produk.html" class="btn-nav-tambah">+ Tambah</a>
+        <button type="button" class="btn-notif">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5-6.71V4a2 2 0 1 0-4 0v.29A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/>
+          </svg>
+        </button>
+        <a href="/profil.html" class="user-pill">
+          <span class="user-avatar-sm">A</span>
+          <span>Ahmad Agus ...</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <div class="step-indicator">langkah 3 dari 3</div>
+      <h1 class="section-heading">Jadwal COD</h1>
+
+      <div class="checkout-grid">
+        <!-- Kiri: Atur Pertemuan -->
+        <section class="checkout-card">
+          <h2 class="card-heading">Atur Pertemuan</h2>
+
+          <label class="cod-field-label" for="cod-lokasi">LOKASI</label>
+          <div class="cod-icon-input">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <input type="text" id="cod-lokasi" value="Gedung MIPAT" />
+          </div>
+
+          <label class="cod-field-label" for="cod-waktu">TANGGAL DAN JAM</label>
+          <div class="cod-icon-input">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <input type="text" id="cod-waktu" value="Kamis, 19 November 2026  10 : 20 WIB" />
+          </div>
+
+          <label class="cod-field-label" for="cod-catatan">CATATAN UNTUK PENJUAL</label>
+          <textarea id="cod-catatan" class="cod-textarea"></textarea>
+
+          <p class="helper-note" style="font-weight: 600; color: #4B5563;">
+            Jadwal bisa diubah sampai Penjual setuju
+          </p>
+        </section>
+
+        <!-- Kanan: Ringkasan COD -->
+        <aside class="checkout-card">
+          <h2 class="card-heading">Ringkasan</h2>
+
+          <div class="mini-product-header">
+            <img id="cod-foto" src="" alt="Produk" />
+            <div>
+              <strong id="cod-nama" style="font-size: 16px; display: block;">Jas Lab</strong>
+              <span id="cod-penjual" style="font-size: 12px; font-weight: 600; color: #374151;">Penjual : Agus S.ChatGPT</span>
+            </div>
+          </div>
+
+          <div class="summary-row">
+            <span>Lokasi</span>
+            <strong id="sum-cod-lokasi">Gedung MIPAT</strong>
+          </div>
+          <div class="summary-row">
+            <span>Tanggal</span>
+            <strong id="sum-cod-tanggal">Kamis, 19 November 2026</strong>
+          </div>
+          <div class="summary-row">
+            <span>Jam</span>
+            <strong id="sum-cod-jam">10 : 20 WIB</strong>
+          </div>
+
+          <button type="button" id="btn-kirim-jadwal" class="btn-checkout-teal" style="margin-top: 28px;">
+            Kirim Jadwal ke Penjual
+          </button>
+
+          <div class="cod-action-bottom">
+            <label class="seller-agree-box">
+              <span>Penjual Setuju</span>
+              <input type="checkbox" id="chk-penjual-setuju" />
+            </label>
+            <button type="button" id="btn-laporkan-masalah" class="btn-report-red">
+              Laporkan Masalah
+            </button>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: JADWAL BERHASIL DIKIRIM -->
+  <div id="modal-cod-sent" class="modal-backdrop">
+    <div class="modal-delete-card" style="padding: 44px 36px;">
+      <svg width="86" height="86" viewBox="0 0 88 88" fill="none">
+        <rect width="88" height="88" rx="14" fill="#0F766E"/>
+        <path d="M24 45L38 59L65 30" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p class="modal-status-text" style="margin: 24px 0 28px;">Jadwal Berhasil Dikirim</p>
+      <button type="button" id="btn-close-cod-modal" class="btn-orange-shadow" style="padding: 11px 38px;">
+        Kembali
+      </button>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/jadwal-cod.js"></script>
+</body>
+</html>

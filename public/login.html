@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MABAR - Masuk ke Akun</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <div id="app-wrapper">
+    <header class="navbar">
+      <a href="/login.html" class="brand-logo">
+        <div class="brand-wordmark">
+          <span>M</span>
+          <svg width="24" height="27" viewBox="0 0 28 32" fill="none" style="margin: 0 1px -1px;">
+            <polygon points="14,1 26,6 14,11 2,6" fill="#F97316"/>
+            <rect x="8" y="9" width="12" height="3" rx="1" fill="#F97316"/>
+            <path d="M5 13H23L25 29H3L5 13Z" fill="#F97316"/>
+            <rect x="10" y="21" width="8" height="8" fill="#0F6B66"/>
+          </svg>
+          <span>BAR</span>
+        </div>
+        <span class="brand-tagline">Marketplace &amp; Barter Mahasiswa</span>
+      </a>
+    </header>
+
+    <main class="container">
+      <h1 class="page-title">Masuk ke Akun</h1>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="login-username">Email</label>
+          <input type="text" id="login-username" class="form-input" autocomplete="username" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <input type="password" id="login-password" class="form-input" autocomplete="current-password" />
+        </div>
+
+        <div id="login-error" class="inline-error">
+          <span class="error-badge">!</span>
+          <span id="login-error-text">Akun Belum Terverifikasi atau belum terdaftar</span>
+        </div>
+
+        <div class="login-options">
+          <label class="remember-wrap">
+            <input type="checkbox" id="remember-me" />
+            <span class="remember-text">Ingat saya</span>
+          </label>
+          <a class="forgot-link" id="open-forgot-modal">Lupa Kata Sandi?</a>
+        </div>
+
+        <button type="submit" class="btn-primary">Login</button>
+      </form>
+
+      <p class="switch-auth">
+        Belum Punya Akun? <a href="/register.html">Daftar disini</a>
+      </p>
+    </main>
+  </div>
+
+  <!-- MODAL: GANTI KATA SANDI -->
+  <div id="modal-forgot-password" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 class="modal-reset-title">Ganti Kata Sandi</h2>
+      <form id="reset-password-form">
+        <div class="reset-group">
+          <label class="reset-label" for="reset-verify">Verifikasi: NPM (jika username = email) / Email (jika username = NPM)</label>
+          <div class="input-icon-wrap">
+            <input type="text" id="reset-verify" class="reset-input" required />
+          </div>
+        </div>
+
+        <div class="reset-group">
+          <label class="reset-label" for="new-password">Kata Sandi Baru</label>
+          <div class="input-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 5a3 3 0 1 1 6 0v3H9V7zm3 7a1.5 1.5 0 0 1 .75 2.8V18h-1.5v-1.2A1.5 1.5 0 0 1 12 14z"/>
+            </svg>
+            <input type="password" id="new-password" class="reset-input" required />
+          </div>
+        </div>
+
+        <div class="reset-group">
+          <label class="reset-label" for="confirm-password">Masukan Ulang Kata Sandi</label>
+          <div class="input-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 5a3 3 0 1 1 6 0v3H9V7zm3 7a1.5 1.5 0 0 1 .75 2.8V18h-1.5v-1.2A1.5 1.5 0 0 1 12 14z"/>
+            </svg>
+            <input type="password" id="confirm-password" class="reset-input" required />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-save-reset">Simpan Pembaruan</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+const db = require('../config/db');
+const h = require('../utils/asyncHandler');
+const HttpError = require('../utils/httpError');
+const { avatarFor } = require('../utils/helpers');
+
+const dateLong = (d) =>
+  new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const userPayload = (u) => ({
+  id: u.id,
+  nama: u.nama,
+  prodi: u.prodi || '',
+  email: u.email,
+  npm: u.npm,
+  role: u.role,
+  avatar: avatarFor(u.nama)
+});
+
+// GET /api/profile?status=Semua|Berjalan|Selesai
+const getProfileAndTransactions = h(async (req, res) => {
+  const { status } = req.query;
+
+  const [orders] = await db.query(
+    `SELECT o.id, o.nama_produk, o.foto_produk, o.harga, c.waktu_pertemuan AS tanggal_jam_cod, o.status, o.created_at, s.nama AS penjual
+     FROM orders o JOIN users s ON s.id = o.seller_id
+     LEFT JOIN informasi_cod c ON c.transaksi_id = o.id
+     WHERE o.buyer_id = ? ORDER BY o.created_at DESC, o.id DESC`,
+    [req.user.id]
+  );
+
+  let transactions = orders.map((o) => {
+    const dateMatch = String(o.tanggal_jam_cod || '').match(/^(.*?\d{4})/);
+    return {
+      id: o.id,
+      namaProduk: o.nama_produk,
+      penjual: o.penjual,
+      tanggalCod: dateMatch ? dateMatch[1].trim() : o.tanggal_jam_cod || 'Jadwal COD belum diatur',
+      harga: o.harga,
+      tanggalBeli: `Dibeli ${dateLong(o.created_at)}`,
+      status: o.status === 'Selesai' ? 'Selesai' : o.status === 'Dibatalkan' ? 'Dibatalkan' : 'Berjalan',
+      foto: o.foto_produk
+    };
+  });
+
+  if (status && status !== 'Semua') {
+    transactions = transactions.filter((t) => t.status.toLowerCase() === String(status).toLowerCase());
+  }
+
+  res.json({ success: true, user: userPayload(req.user), transactions });
+});
+
+// PUT /api/profile
+const updateProfile = h(async (req, res) => {
+  const nama = req.body.nama.trim();
+  const prodi = req.body.prodi.trim();
+  const npm = req.body.npm.trim();
+  const email = req.body.email.trim().toLowerCase();
+
+  const [clash] = await db.query(
+    'SELECT id, email, npm FROM users WHERE (LOWER(email) = ? OR npm = ?) AND id <> ?',
+    [email, npm, req.user.id]
+  );
+  if (clash[0]) {
+    throw new HttpError(409, clash[0].email.toLowerCase() === email ? 'Email sudah dipakai akun lain.' : 'NPM sudah dipakai akun lain.');
+  }
+
+  await db.query('UPDATE users SET nama = ?, prodi = ?, npm = ?, email = ? WHERE id = ?', [nama, prodi, npm, email, req.user.id]);
+
+  res.json({
+    success: true,
+    message: 'Profil berhasil diperbarui!',
+    user: userPayload({ ...req.user, nama, prodi, npm, email })
+  });
+});
+
+module.exports = { getProfileAndTransactions, updateProfile };

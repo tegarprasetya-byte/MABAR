@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MABAR - Ajukan Barter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="/beranda.html" class="brand-logo">
+      <div class="brand-wordmark">
+        <span>M</span>
+        <svg width="24" height="27" viewBox="0 0 28 32" fill="none" style="margin: 0 1px -1px;">
+          <polygon points="14,1 26,6 14,11 2,6" fill="#F97316"/>
+          <rect x="8" y="9" width="12" height="3" rx="1" fill="#F97316"/>
+          <path d="M5 13H23L25 29H3L5 13Z" fill="#F97316"/>
+          <rect x="10" y="21" width="8" height="8" fill="#0F6B66"/>
+        </svg>
+        <span>BAR</span>
+      </div>
+      <span class="brand-tagline">Marketplace &amp; Barter Mahasiswa</span>
+    </a>
+
+    <div class="nav-right">
+      <nav class="nav-links">
+        <a href="/beranda.html" class="nav-link">Beranda</a>
+        <a href="/ajukan-barter.html" class="nav-link">Barter</a>
+        <a href="/produk-saya.html" class="nav-link">Produk</a>
+        <a href="/chat.html" class="nav-link">Chat</a>
+      </nav>
+      <a href="/tambah-produk.html" class="btn-nav-tambah">+ Tambah</a>
+      <button type="button" class="btn-notif">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5-6.71V4a2 2 0 1 0-4 0v.29A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/>
+        </svg>
+      </button>
+      <a href="/profil.html" class="user-pill">
+        <span class="user-avatar-sm">A</span>
+        <span>Ahmad Agus ...</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <h1 class="section-heading">Ajukan Barter</h1>
+
+    <div class="barter-top-grid">
+      <div class="white-panel">
+        <img id="target-foto" class="barter-target-img" src="" alt="Produk Target" />
+        <h3 id="target-nama" style="font-size: 17px; font-weight: 700;">Tas Cokelat</h3>
+        <div id="target-harga" style="font-size: 16px; font-weight: 700; color: #0F6B66; margin: 4px 0;">Rp120.000</div>
+        <div id="target-kondisi" style="font-size: 15px; font-weight: 600;">Bekas</div>
+      </div>
+
+      <div class="white-panel">
+        <h2 style="font-size: 18px; font-weight: 700;">Pilih dari Produk saya</h2>
+        <div id="my-barter-products" class="barter-mine-grid"></div>
+      </div>
+    </div>
+
+    <div class="barter-bottom-row">
+      <form id="barter-form" class="barter-offer-form">
+        <div>
+          <label class="barter-field-label" for="tambahan-uang">TAMBAHAN UANG</label>
+          <input type="text" id="tambahan-uang" class="barter-field-input" value="Rp15.000" />
+        </div>
+        <div>
+          <label class="barter-field-label" for="pesan-pemilik">PESAN UNTUK PEMILIK</label>
+          <input type="text" id="pesan-pemilik" class="barter-field-input" value="Halo, boleh barter dengan jas lab saya?" />
+        </div>
+        <button type="submit" class="btn-barter-submit">Kirim tawaran</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/ajukan-barter.js"></script>
+</body>
+</html>

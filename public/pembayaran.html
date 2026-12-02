@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MABAR - Pembayaran (Langkah 2 dari 3)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="/beranda.html" class="brand-logo">
+      <div class="brand-wordmark">
+        <span>M</span>
+        <svg width="24" height="27" viewBox="0 0 28 32" fill="none" style="margin: 0 1px -1px;">
+          <polygon points="14,1 26,6 14,11 2,6" fill="#F97316"/>
+          <rect x="8" y="9" width="12" height="3" rx="1" fill="#F97316"/>
+          <path d="M5 13H23L25 29H3L5 13Z" fill="#F97316"/>
+          <rect x="10" y="21" width="8" height="8" fill="#0F6B66"/>
+        </svg>
+        <span>BAR</span>
+      </div>
+      <span class="brand-tagline">Marketplace &amp; Barter Mahasiswa</span>
+    </a>
+
+    <div class="nav-right">
+      <nav class="nav-links">
+        <a href="/beranda.html" class="nav-link">Beranda</a>
+        <a href="/daftar-barter.html" class="nav-link">Barter</a>
+        <a href="/produk-saya.html" class="nav-link">Produk</a>
+        <a href="/chat.html" class="nav-link">Chat</a>
+      </nav>
+      <a href="/tambah-produk.html" class="btn-nav-tambah">+ Tambah</a>
+      <button type="button" class="btn-notif">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5-6.71V4a2 2 0 1 0-4 0v.29A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/>
+        </svg>
+      </button>
+      <a href="/profil.html" class="user-pill">
+        <span class="user-avatar-sm">A</span>
+        <span>Ahmad Agus ...</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <div class="step-indicator">langkah 2 dari 3</div>
+    <h1 class="section-heading">Pembayaran</h1>
+
+    <div class="checkout-grid-payment">
+      <!-- Kiri: Ringkasan Pesanan -->
+      <aside class="checkout-card">
+        <h2 class="card-heading">Ringkasan Pesanan</h2>
+
+        <div class="mini-product-header">
+          <img id="pay-foto" src="" alt="Produk" />
+          <div>
+            <strong id="pay-nama" style="font-size: 16px; display: block;">Jas Lab</strong>
+            <span id="pay-penjual" style="font-size: 12px; font-weight: 600; color: #374151;">Penjual : Agus S.ChatGPT</span>
+          </div>
+        </div>
+
+        <div class="summary-row">
+          <span>Harga Barang</span>
+          <strong id="pay-harga">Rp75.000</strong>
+        </div>
+        <div class="summary-row">
+          <span>Jumlah</span>
+          <strong>1</strong>
+        </div>
+        <div class="summary-row">
+          <span>Serah Terima</span>
+          <strong id="pay-serah-terima">Area Kampus</strong>
+        </div>
+
+        <div class="total-pill-bar">
+          <span class="label">Total</span>
+          <span id="pay-total" class="amount">Rp75.000</span>
+        </div>
+
+        <p class="helper-note">Biaya layanan Rp2.000 dipotong dari penjual</p>
+      </aside>
+
+      <!-- Kanan: Metode Pembayaran -->
+      <section class="checkout-card">
+        <h2 class="card-heading">Metode Pembayaran</h2>
+
+        <div class="payment-tabs">
+          <button type="button" class="payment-tab-btn active" data-method="QRIS">QRIS / e-wallet</button>
+          <button type="button" class="payment-tab-btn" data-method="Transfer Bank">Transfer Bank</button>
+        </div>
+
+        <!-- PANEL 1: QRIS / E-WALLET -->
+        <div id="panel-qris">
+          <div class="payment-inner-box qris-center">
+            <div class="qris-frame">
+              <svg width="136" height="136" viewBox="0 0 120 120" fill="none">
+                <rect x="6" y="6" width="32" height="32" rx="4" stroke="#111827" stroke-width="6"/>
+                <rect x="16" y="16" width="12" height="12" fill="#111827"/>
+                <rect x="82" y="6" width="32" height="32" rx="4" stroke="#111827" stroke-width="6"/>
+                <rect x="92" y="16" width="12" height="12" fill="#111827"/>
+                <rect x="6" y="82" width="32" height="32" rx="4" stroke="#111827" stroke-width="6"/>
+                <rect x="16" y="92" width="12" height="12" fill="#111827"/>
+                <path d="M50 8H62V20H50V8ZM68 14H74V32H62V26H68V14ZM48 34H56V48H48V34ZM8 50H24V58H8V50ZM32 48H42V66H32V48ZM52 54H72V64H52V54ZM82 48H114V56H96V66H82V48ZM48 74H64V90H56V82H48V74ZM74 74H92V82H82V94H74V74ZM98 76H114V98H104V86H98V76ZM50 98H68V114H50V98ZM80 102H112V114H80V102Z" fill="#111827"/>
+              </svg>
+            </div>
+            <strong style="font-size: 14px;">MABAR Official</strong>
+          </div>
+
+          <div class="payment-bottom-grid" style="align-items: center;">
+            <button type="button" class="btn-upload-proof" id="btn-proof-qris">
+              <span>📄↑</span>
+              <span class="proof-label">Unggah Bukti Bayar</span>
+            </button>
+            <button type="button" class="btn-atur-jadwal" id="btn-submit-qris">Atur Jadwal</button>
+          </div>
+        </div>
+
+        <!-- PANEL 2: TRANSFER BANK -->
+        <div id="panel-bank" class="hidden">
+          <div class="payment-inner-box">
+            <div class="bank-option-card selected" data-rek="8234 9876 9865">
+              <div class="bank-radio-left">
+                <input type="radio" name="bankChoice" checked />
+                <span>BCA</span>
+              </div>
+              <span class="bank-pill-status">Dipilih</span>
+            </div>
+
+            <div class="bank-option-card" data-rek="1111 0978 8756">
+              <div class="bank-radio-left">
+                <input type="radio" name="bankChoice" />
+                <span>BCA</span>
+              </div>
+              <span class="bank-pill-status">Pilih</span>
+            </div>
+          </div>
+
+          <div style="font-size: 16px; font-weight: 700; color: #4B5563; margin-bottom: 10px;">Detail</div>
+
+          <div class="payment-bottom-grid">
+            <div class="rekening-box">
+              <div class="rekening-label">NOMOR REKENING</div>
+              <div id="display-rekening" class="rekening-number">8234 9876 9865</div>
+              <div style="font-size: 13px; font-weight: 700;">MABAR Official</div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <button type="button" class="btn-upload-proof" id="btn-proof-bank">
+                <span>📄↑</span>
+                <span class="proof-label">Unggah Bukti Bayar</span>
+              </button>
+              <button type="button" class="btn-atur-jadwal" id="btn-submit-bank">Atur Jadwal</button>
+            </div>
+          </div>
+        </div>
+
+        <input type="file" id="bukti-bayar-input" accept="image/*" class="hidden" />
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/pembayaran.js"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MABAR Admin - Verifikasi KTM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div id="app-wrapper">
+    <header class="admin-navbar">
+      <a href="/admin-beranda.html" class="admin-brand">MABAR</a>
+
+      <div class="admin-nav-right">
+        <a href="/admin-beranda.html" class="admin-nav-link">Beranda</a>
+        <a href="/admin-verifikasi-ktm.html" class="admin-nav-link active">Verifikasi KTM</a>
+        <a href="/admin-moderasi-produk.html" class="admin-nav-link">Moderasi Produk</a>
+        <a href="/admin-tinjau-laporan.html" class="admin-nav-link">Tinjau Laporan</a>
+        <a href="/admin-platform-fee.html" class="admin-nav-link">Platform Fee</a>
+        <span class="admin-role-badge">ADMIN</span>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <h1 class="section-heading">Verifikasi KTM</h1>
+
+      <div class="ktm-layout">
+        <!-- Kiri: Daftar Mahasiswa -->
+        <aside id="ktm-student-list" class="ktm-student-list"></aside>
+
+        <!-- Kanan: Detail & Preview KTM -->
+        <section class="ktm-detail-card">
+          <div id="ktm-preview-box" class="ktm-preview-box">
+            <svg width="74" height="62" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <span style="font-size: 24px; font-weight: 500; margin-top: 4px;">KTM</span>
+          </div>
+
+          <div class="ktm-meta-grid">
+            <div>
+              <div class="ktm-meta-label">Nama</div>
+              <div id="ktm-detail-nama" class="ktm-meta-value">Bunga Wulan Sari</div>
+            </div>
+            <div>
+              <div class="ktm-meta-label">NIM</div>
+              <div id="ktm-detail-nim" class="ktm-meta-value">2517052021</div>
+            </div>
+            <div>
+              <div class="ktm-meta-label">Program studi</div>
+              <div id="ktm-detail-prodi" class="ktm-meta-value">Sistem Informasi</div>
+            </div>
+          </div>
+
+          <label for="ktm-reject-reason" style="font-size: 16px; font-weight: 700; color: #000000;">
+            Alasan &nbsp;penolakan
+          </label>
+          <input
+            type="text"
+            id="ktm-reject-reason"
+            class="ktm-reject-input"
+            placeholder="Isi jika KTM ditolak"
+          />
+
+          <div class="ktm-action-row">
+            <button type="button" id="btn-ktm-reject" class="btn-ktm-reject">Tolak</button>
+            <button type="button" id="btn-ktm-approve" class="btn-ktm-approve">Setujui</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL 1: KTM TERVERIFIKASI -->
+  <div id="modal-ktm-approved" class="modal-backdrop">
+    <div class="modal-report-sent">
+      <div class="modal-report-sent-row">
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+          <rect width="64" height="64" rx="14" fill="#000000"/>
+          <path d="M18 33L28 43L46 23" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>KTM terverifikasi</span>
+      </div>
+      <div style="display: flex; justify-content: flex-end;">
+        <button type="button" class="btn-report-back-orange" onclick="closeKtmModal()">Kembali</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: KTM DITOLAK -->
+  <div id="modal-ktm-rejected" class="modal-backdrop">
+    <div class="modal-report-sent">
+      <div class="modal-report-sent-row">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <path d="M12 12L36 36M36 12L12 36" stroke="#000000" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <span>KTM ditolak</span>
+      </div>
+      <div style="display: flex; justify-content: flex-end;">
+        <button type="button" class="btn-report-back-orange" onclick="closeKtmModal()">Kembali</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin-verifikasi-ktm.js"></script>
+</body>
+</html>

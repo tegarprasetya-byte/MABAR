@@ -1,0 +1,16 @@
+{
+  "sqltools.connections": [
+    {
+      "name": "MABAR (Laragon)",
+      "driver": "MySQL",
+      "server": "127.0.0.1",
+      "port": 3306,
+      "database": "mabar",
+      "username": "root",
+      "password": "",
+      "connectionTimeout": 15
+    }
+  ],
+  "sqltools.useNodeRuntime": true,
+  "files.associations": { "*.sql": "sql" }
+}

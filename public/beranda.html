@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MABAR - Katalog Barang</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="/beranda.html" class="brand-logo">
+      <div class="brand-wordmark">
+        <span>M</span>
+        <svg width="24" height="27" viewBox="0 0 28 32" fill="none" style="margin: 0 1px -1px;">
+          <polygon points="14,1 26,6 14,11 2,6" fill="#F97316"/>
+          <rect x="8" y="9" width="12" height="3" rx="1" fill="#F97316"/>
+          <path d="M5 13H23L25 29H3L5 13Z" fill="#F97316"/>
+          <rect x="10" y="21" width="8" height="8" fill="#0F6B66"/>
+        </svg>
+        <span>BAR</span>
+      </div>
+      <span class="brand-tagline">Marketplace &amp; Barter Mahasiswa</span>
+    </a>
+
+    <div class="nav-right">
+      <nav class="nav-links">
+        <a href="/beranda.html" class="nav-link active">Beranda</a>
+        <a href="/daftar-barter.html" class="nav-link">Barter</a>
+        <a href="/produk-saya.html" class="nav-link">Produk</a>
+        <a href="/chat.html" class="nav-link">Chat</a>
+      </nav>
+      <a href="/tambah-produk.html" class="btn-nav-tambah">+ Tambah</a>
+      <button type="button" class="btn-notif" onclick="alert('Belum ada notifikasi baru.')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5-6.71V4a2 2 0 1 0-4 0v.29A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/>
+        </svg>
+      </button>
+      <a href="/profil.html" class="user-pill">
+        <span class="user-avatar-sm">A</span>
+        <span>Ahmad Agus ...</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <h1 class="section-heading">Katalog Barang</h1>
+
+    <form id="search-form" class="search-bar-row">
+      <div class="search-input-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="search-keyword" class="search-input" placeholder="Cari barang dengan kata kunci" />
+      </div>
+      <button type="submit" class="btn-search-orange">Cari</button>
+    </form>
+
+    <div class="catalog-layout">
+      <aside class="filter-card">
+        <h2 class="filter-title">Filter</h2>
+
+        <h3 class="filter-subtitle">Kategori</h3>
+        <label class="filter-check"><input type="checkbox" name="kategori" value="Buku & Diktat" /> Buku &amp; Diktat</label>
+        <label class="filter-check"><input type="checkbox" name="kategori" value="Elektronik" /> Elektronik</label>
+        <label class="filter-check"><input type="checkbox" name="kategori" value="Perlengkapan Kos" /> Perlengkapan Kos</label>
+        <label class="filter-check"><input type="checkbox" name="kategori" value="Fashion" /> Fashion</label>
+
+        <h3 class="filter-subtitle">Harga</h3>
+        <div class="price-range-row">
+          <input type="number" id="min-harga" placeholder="Min" />
+          <input type="number" id="max-harga" placeholder="Max" />
+        </div>
+
+        <h3 class="filter-subtitle">Kondisi</h3>
+        <label class="filter-check"><input type="checkbox" name="kondisi" value="Baru" /> Baru</label>
+        <label class="filter-check"><input type="checkbox" name="kondisi" value="Bekas" /> Bekas</label>
+
+        <button type="button" id="btn-apply-filter" class="btn-filter-apply">Terapkan</button>
+        <button type="button" id="btn-reset-filter" class="btn-filter-reset">Reset</button>
+      </aside>
+
+      <section>
+        <div id="catalog-grid" class="product-grid"></div>
+        <div id="pagination-row" class="pagination-row"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/beranda.js"></script>
+</body>
+</html>

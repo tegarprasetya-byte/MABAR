@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MABAR Admin - Pengaturan Platform Fee</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="admin-navbar">
+    <a href="/admin-beranda.html" class="admin-brand">MABAR</a>
+
+    <div class="admin-nav-right">
+      <a href="/admin-beranda.html" class="admin-nav-link">Beranda</a>
+      <a href="/admin-verifikasi-ktm.html" class="admin-nav-link">Verifikasi KTM</a>
+      <a href="/admin-moderasi-produk.html" class="admin-nav-link">Moderasi Produk</a>
+      <a href="/admin-tinjau-laporan.html" class="admin-nav-link">Tinjau Laporan</a>
+      <a href="/admin-platform-fee.html" class="admin-nav-link active">Platform Fee</a>
+      <span class="admin-role-badge">ADMIN</span>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <h1 class="section-heading">Pengaturan Platform Fee</h1>
+
+    <div class="fee-layout">
+      <!-- Kiri: Form & Simulasi -->
+      <section class="admin-panel-card">
+        <label class="fee-label" for="input-fee-percent">Presentase fee transaksi</label>
+        <div class="fee-input-box">
+          <input type="number" id="input-fee-percent" min="0" max="100" step="1" value="5" />
+          <span>%</span>
+        </div>
+
+        <label class="fee-label" for="select-fee-date">Berlaku mulai</label>
+        <select id="select-fee-date" class="fee-date-select">
+          <option value="19-11-2026">19-11-2026</option>
+          <option value="01-12-2026">01-12-2026</option>
+          <option value="01-01-2027">01-01-2027</option>
+        </select>
+
+        <div class="fee-sim-card">
+          <div class="fee-sim-title">Simulasi harga Rp100.000</div>
+          <div class="fee-sim-row">
+            <span id="sim-fee-label">Platform Fee (5%)</span>
+            <span id="sim-fee-amount">Rp5.000</span>
+          </div>
+          <div class="fee-sim-row">
+            <span>Diterim Penjual</span>
+            <span id="sim-seller-amount">Rp95.000</span>
+          </div>
+        </div>
+
+        <div class="fee-actions-row">
+          <button type="button" id="btn-fee-cancel" class="btn-fee-cancel">Batal</button>
+          <button type="button" id="btn-fee-save" class="btn-fee-save">Simpan</button>
+        </div>
+      </section>
+
+      <!-- Kanan: Riwayat Perubahan -->
+      <aside class="admin-panel-card">
+        <h2 style="font-size: 16px; font-weight: 700; color: #000000;">Riwayat perubahan</h2>
+        <div id="fee-history-list" class="fee-history-list"></div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Toast Notifikasi Bawah -->
+  <div id="fee-toast-banner" class="admin-toast-banner">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="7" fill="#FFFFFF"/>
+      <path d="M9 16.5L14 21.5L23.5 11.5" stroke="#0F6B66" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span id="fee-toast-text">Platform diperbarui menjadi 5%</span>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin-platform-fee.js"></script>
+</body>
+</html>
