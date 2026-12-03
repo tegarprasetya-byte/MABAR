@@ -9,7 +9,7 @@ const validateRegister = (req, res, next) => {
     return res.status(400).json({ success: false, code, message });
   };
 
-  if (!nama || !npm || !email || !password || !String(nama).trim() || !String(npm).trim() || !String(email).trim()) {
+  if (![nama, npm, email, password].every(v => typeof v === 'string' && v.trim()) || (req.body.prodi !== undefined && typeof req.body.prodi !== 'string')) {
     return fail('VALIDATION_ERROR', 'Nama, NPM, Email, dan Password wajib diisi.');
   }
   if (!EMAIL_RE.test(String(email).trim())) {
@@ -18,8 +18,8 @@ const validateRegister = (req, res, next) => {
   if (String(npm).trim().length > 30 || String(nama).trim().length > 120) {
     return fail('VALIDATION_ERROR', 'Nama atau NPM terlalu panjang.');
   }
-  if (String(password).length < 6) {
-    return fail('VALIDATION_ERROR', 'Password minimal 6 karakter.');
+  if (password.length < 6 || password.length > 128) {
+    return fail('VALIDATION_ERROR', 'Password harus 6–128 karakter.');
   }
   if (!req.file) {
     return fail('VALIDATION_ERROR', 'Foto KTM wajib diunggah untuk verifikasi admin.');
@@ -31,10 +31,10 @@ const validateRegister = (req, res, next) => {
 const validateLogin = (req, res, next) => {
   const { username, password } = req.body;
 
-  if (!username || !password) {
-    return res.status(401).json({
+  if (typeof username !== 'string' || !username.trim() || username.length > 254 || typeof password !== 'string' || !password.length || password.length > 128) {
+    return res.status(400).json({
       success: false,
-      message: 'Akun Belum Terverifikasi atau belum terdaftar'
+      message: 'Isi email atau NPM dan kata sandi yang valid.'
     });
   }
 
@@ -44,21 +44,21 @@ const validateLogin = (req, res, next) => {
 const validateResetPassword = (req, res, next) => {
   const { username, verify, newPassword, confirmPassword } = req.body;
 
-  if (!username) {
+  if (typeof username !== 'string' || !username.trim() || username.length > 254) {
     return res.status(400).json({
       success: false,
-      message: 'Isi kolom Username di halaman login dulu sebelum mengganti kata sandi.'
+      message: 'Isi email atau NPM akun.'
     });
   }
 
-  if (!verify || !String(verify).trim()) {
+  if (typeof verify !== 'string' || !verify.trim() || verify.length > 254) {
     return res.status(400).json({
       success: false,
       message: 'Isi NPM (jika username kamu email) atau email (jika username kamu NPM) untuk verifikasi.'
     });
   }
 
-  if (!newPassword || !confirmPassword) {
+  if (typeof newPassword !== 'string' || typeof confirmPassword !== 'string' || !newPassword.trim() || !confirmPassword.trim()) {
     return res.status(400).json({
       success: false,
       message: 'Kata sandi baru dan konfirmasi wajib diisi.'
@@ -72,10 +72,10 @@ const validateResetPassword = (req, res, next) => {
     });
   }
 
-  if (String(newPassword).length < 6) {
+  if (newPassword.length < 6 || newPassword.length > 128) {
     return res.status(400).json({
       success: false,
-      message: 'Kata sandi baru minimal 6 karakter.'
+      message: 'Kata sandi baru harus 6–128 karakter.'
     });
   }
 
