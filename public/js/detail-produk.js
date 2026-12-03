@@ -23,7 +23,6 @@ async function loadDetail() {
   document.getElementById('detail-deskripsi').textContent = p.deskripsi || '-';
   document.getElementById('detail-seller-initial').textContent = p.penjual.charAt(0).toUpperCase();
   document.getElementById('detail-seller-name').textContent = p.penjual;
-  document.getElementById('detail-seller-prodi').textContent = p.prodi;
   document.getElementById('btn-barter').href = `/ajukan-barter.html?targetId=${p.id}`;
 }
 
