@@ -106,7 +106,7 @@ const moderateProduct = h(async (req, res) => {
 // GET /api/admin/ktm  (antrean verifikasi = user berstatus pending)
 const getKtmList = h(async (req, res) => {
   const [rows] = await db.query(
-    "SELECT id, nama, npm, prodi, ktm_path, status, reject_reason FROM users WHERE role = 'user' AND status = 'pending' ORDER BY created_at ASC, id ASC"
+    "SELECT id, nama, npm, ktm_path, status, reject_reason FROM users WHERE role = 'user' AND status = 'pending' ORDER BY created_at ASC, id ASC"
   );
   res.json({
     success: true,
@@ -114,7 +114,6 @@ const getKtmList = h(async (req, res) => {
       id: String(u.id),
       nama: u.nama,
       nim: u.npm,
-      prodi: u.prodi || '-',
       ktmUrl: u.ktm_path || '',
       status: u.status,
       alasanPenolakan: u.reject_reason || ''
@@ -125,7 +124,7 @@ const getKtmList = h(async (req, res) => {
 // PATCH /api/admin/ktm/:id/verify  -> langsung mengubah status akun di tabel users
 const verifyKtm = h(async (req, res) => {
   const id = Number(req.params.id);
-  const [rows] = await db.query("SELECT id, nama, npm, prodi FROM users WHERE id = ? AND role = 'user' AND status = 'pending'", [id]);
+  const [rows] = await db.query("SELECT id, nama, npm FROM users WHERE id = ? AND role = 'user' AND status = 'pending'", [id]);
   const user = rows[0];
   if (!user) throw new HttpError(404, 'Pengajuan KTM tidak ditemukan atau sudah diproses.');
 
