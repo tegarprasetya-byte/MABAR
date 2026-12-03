@@ -3,7 +3,6 @@ const listContainer = document.getElementById('ktm-student-list');
 const previewBox = document.getElementById('ktm-preview-box');
 const detailNama = document.getElementById('ktm-detail-nama');
 const detailNim = document.getElementById('ktm-detail-nim');
-const detailProdi = document.getElementById('ktm-detail-prodi');
 const rejectReasonInput = document.getElementById('ktm-reject-reason');
 
 const modalApproved = document.getElementById('modal-ktm-approved');
@@ -44,7 +43,6 @@ function renderSelectedDetail() {
     selectedKtmId = null;
     detailNama.textContent = '-';
     detailNim.textContent = '-';
-    detailProdi.textContent = '-';
     rejectReasonInput.value = '';
     previewBox.innerHTML = '<span style="font-weight: 600;">Tidak ada pengajuan KTM yang menunggu.</span>';
     return;
@@ -53,7 +51,6 @@ function renderSelectedDetail() {
   selectedKtmId = current.id;
   detailNama.textContent = current.nama;
   detailNim.textContent = current.nim;
-  detailProdi.textContent = current.prodi;
   rejectReasonInput.value = current.alasanPenolakan || '';
 
   if (current.ktmUrl) {
