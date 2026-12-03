@@ -116,6 +116,7 @@
 
       const btn = document.createElement('button');
       btn.type = 'button';
+      btn.className = 'password-toggle';
       btn.title = 'Lihat password';
       btn.setAttribute('aria-label', 'Lihat password');
       btn.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;' +
@@ -135,6 +136,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     setupPasswordToggles();
+    setupResponsiveLayout();
 
     const user = session.user;
     if (!user) return;
@@ -144,8 +146,8 @@
       const out = document.createElement('a');
       out.href = '/login.html?logout=1';
       out.textContent = 'Keluar (' + user.nama + ')';
-      out.style.cssText = 'position:fixed;top:10px;right:14px;z-index:9999;font:600 12px Inter,sans-serif;background:#0F6B66;color:#fff;padding:6px 12px;border-radius:999px;text-decoration:none;';
-      document.body.appendChild(out);
+      out.className = 'admin-nav-link';
+      (document.querySelector('.admin-nav-right') || document.body).appendChild(out);
     }
 
     const pill = document.querySelector('.user-pill');
@@ -221,6 +223,7 @@
       };
 
       bells.forEach(function (btn) {
+        btn.setAttribute('aria-label', 'Notifikasi');
         btn.style.position = 'relative';
         btn.appendChild(badge.cloneNode(true));
         btn.onclick = async function (ev) {
@@ -250,4 +253,65 @@
       setInterval(syncBadge, 30000);
     }
   });
+
+  function setupResponsiveLayout() {
+    const header = document.querySelector('.navbar, .admin-navbar');
+    const navigation = header && header.querySelector('.nav-right, .admin-nav-right');
+    if (navigation) {
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'mobile-menu-toggle';
+      toggle.textContent = 'Menu';
+      navigation.id = 'main-navigation';
+      toggle.setAttribute('aria-controls', navigation.id);
+      toggle.setAttribute('aria-expanded', 'false');
+      header.insertBefore(toggle, navigation);
+      header.classList.add('responsive-nav');
+      const close = function () {
+        header.classList.remove('menu-open');
+        toggle.setAttribute('aria-expanded', 'false');
+      };
+      toggle.addEventListener('click', function () {
+        const open = header.classList.toggle('menu-open');
+        toggle.setAttribute('aria-expanded', String(open));
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && header.classList.contains('menu-open')) {
+          close();
+          toggle.focus();
+        }
+      });
+      document.addEventListener('click', function (event) {
+        if (!header.contains(event.target)) close();
+      });
+      window.matchMedia('(max-width: 1100px)').addEventListener('change', close);
+    }
+
+    const filter = document.querySelector('.filter-card');
+    if (filter) {
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'mobile-filter-toggle';
+      toggle.textContent = 'Filter barang';
+      toggle.setAttribute('aria-expanded', 'false');
+      filter.id = 'catalog-filters';
+      toggle.setAttribute('aria-controls', filter.id);
+      filter.before(toggle);
+      filter.classList.add('responsive-filter');
+      toggle.addEventListener('click', function () {
+        const open = filter.classList.toggle('filter-open');
+        toggle.setAttribute('aria-expanded', String(open));
+      });
+    }
+
+    document.querySelectorAll('.admin-table').forEach(function (table) {
+      const scroll = document.createElement('div');
+      scroll.className = 'table-scroll';
+      scroll.tabIndex = 0;
+      scroll.setAttribute('role', 'region');
+      scroll.setAttribute('aria-label', 'Tabel data, geser untuk melihat seluruh kolom');
+      table.before(scroll);
+      scroll.appendChild(table);
+    });
+  }
 })();
