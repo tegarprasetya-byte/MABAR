@@ -15,6 +15,10 @@ const adminRoutes = require('./routes/adminRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 
 const app = express();
+const preview = process.env.MABAR_PREVIEW_MODE === '1';
+if (process.env.NODE_ENV === 'production' && !preview && (!process.env.AUTH_SECRET || process.env.AUTH_SECRET.length < 32 || !process.env.DB_HOST || !process.env.DB_USER || !process.env.DB_NAME)) throw new Error('Production requires a strong AUTH_SECRET and configured MySQL database');
+app.get('/health', (req,res) => res.json({status:'ok',mode:preview?'preview':'application'}));
+app.use((req,res,next) => { if (preview && (req.path.toLowerCase().startsWith('/api/') || req.path.toLowerCase().startsWith('/uploads/'))) return res.status(503).json({success:false,message:'MABAR sedang dalam mode preview. Database dan fitur akun belum diaktifkan.'}); next(); });
 
 const uploadsDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
