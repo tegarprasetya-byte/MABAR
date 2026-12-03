@@ -9,6 +9,7 @@ const createReport = h(async (req, res) => {
   const me = req.user.id;
   const { jenisLaporan, deskripsi, productId, orderId } = req.body;
 
+  if (!productId && !orderId) { removeReqFiles(req); throw new HttpError(400, 'Pilih produk atau transaksi yang dilaporkan.'); }
   let product = null;
   if (productId) {
     const [rows] = await db.query('SELECT id, user_id, status FROM products WHERE id = ?', [productId]);
@@ -17,7 +18,7 @@ const createReport = h(async (req, res) => {
       removeReqFiles(req);
       throw new HttpError(404, 'Produk yang dilaporkan tidak ditemukan.');
     }
-    if (product.user_id === me) {
+    if (product.user_id === me && !orderId) {
       removeReqFiles(req);
       throw new HttpError(400, 'Kamu tidak bisa melaporkan produkmu sendiri.');
     }
@@ -44,7 +45,8 @@ const createReport = h(async (req, res) => {
 
   // Pihak terlapor: pemilik produk, atau lawan transaksi bila hanya pesanan yang dilaporkan
   const otherParty = order ? (order.buyer_id === me ? order.seller_id : order.buyer_id) : null;
-  const reportedUserId = product ? product.user_id : otherParty;
+  if (order && product && order.product_id !== product.id) { removeReqFiles(req); throw new HttpError(400, 'Produk tidak sesuai dengan transaksi.'); }
+  const reportedUserId = order ? otherParty : product.user_id;
   const reportedProductId = product ? product.id : order && order.product_id ? order.product_id : null;
 
   const id = newId('rep');
