@@ -33,7 +33,7 @@
 
       <form id="login-form" novalidate>
         <div class="form-group">
-          <label class="form-label" for="login-username">Email</label>
+          <label class="form-label" for="login-username">Email atau NPM</label>
           <input type="text" id="login-username" class="form-input" autocomplete="username" />
         </div>
 
@@ -69,8 +69,9 @@
     <div class="modal-card">
       <h2 class="modal-reset-title">Ganti Kata Sandi</h2>
       <form id="reset-password-form">
+        <div class="reset-group"><label class="reset-label" for="reset-username">Email atau NPM akun</label><input id="reset-username" class="reset-input" type="text" autocomplete="username" required /></div>
         <div class="reset-group">
-          <label class="reset-label" for="reset-verify">Verifikasi: NPM (jika username = email) / Email (jika username = NPM)</label>
+          <label class="reset-label" for="reset-verify">Data verifikasi: NPM jika menggunakan email, atau email jika menggunakan NPM</label>
           <div class="input-icon-wrap">
             <input type="text" id="reset-verify" class="reset-input" required />
           </div>
@@ -82,7 +83,7 @@
             <svg viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 5a3 3 0 1 1 6 0v3H9V7zm3 7a1.5 1.5 0 0 1 .75 2.8V18h-1.5v-1.2A1.5 1.5 0 0 1 12 14z"/>
             </svg>
-            <input type="password" id="new-password" class="reset-input" required />
+            <input type="password" id="new-password" class="reset-input" autocomplete="new-password" minlength="6" maxlength="128" required />
           </div>
         </div>
 
@@ -92,7 +93,7 @@
             <svg viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 5a3 3 0 1 1 6 0v3H9V7zm3 7a1.5 1.5 0 0 1 .75 2.8V18h-1.5v-1.2A1.5 1.5 0 0 1 12 14z"/>
             </svg>
-            <input type="password" id="confirm-password" class="reset-input" required />
+            <input type="password" id="confirm-password" class="reset-input" autocomplete="new-password" minlength="6" maxlength="128" required />
           </div>
         </div>
 
