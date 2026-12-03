@@ -10,7 +10,7 @@ function hashPassword(password) {
 
 function verifyPassword(password, stored) {
   const [alg, salt, hash] = String(stored || '').split('$');
-  if (alg !== 'scrypt' || !salt || !hash) return false;
+  if (alg !== 'scrypt' || !/^[a-f0-9]{32}$/i.test(salt || '') || !/^[a-f0-9]{128}$/i.test(hash || '')) return false;
   const expected = Buffer.from(hash, 'hex');
   const actual = crypto.scryptSync(String(password), salt, expected.length);
   return crypto.timingSafeEqual(actual, expected);
@@ -41,4 +41,5 @@ function verifyToken(token) {
   }
 }
 
-module.exports = { hashPassword, verifyPassword, signToken, verifyToken };
+const credentialVersion = (hash) => crypto.createHmac('sha256', authSecret).update(String(hash)).digest('hex');
+module.exports = { hashPassword, verifyPassword, signToken, verifyToken, credentialVersion };
