@@ -159,7 +159,7 @@ const toggleProductStatus = h(async (req, res) => {
     throw new HttpError(409, `Produk berstatus ${row.status} dan sedang ditangani admin.`);
   }
 
-  if (row.status === 'Terjual') { const [sold] = await db.query("SELECT id FROM orders WHERE product_id = ? AND status = 'Selesai' LIMIT 1", [row.id]); if (sold.length) throw new HttpError(409, 'Produk telah diserahkan melalui transaksi.'); }
+  if (row.status === 'Terjual') { const [sold] = await db.query("SELECT id FROM orders WHERE product_id = ? AND status = 'Selesai' LIMIT 1", [row.id]); const [swapped] = await db.query("SELECT id FROM barters WHERE (target_product_id = ? OR offered_product_id = ?) AND status IN ('accepted','completed') LIMIT 1", [row.id,row.id]); if (sold.length || swapped.length) throw new HttpError(409, 'Produk telah diserahkan atau sedang dibarter.'); }
   const [busy] = await db.query("SELECT id FROM orders WHERE product_id = ? AND status NOT IN ('Selesai','Dibatalkan') LIMIT 1", [row.id]);
   if (busy.length) throw new HttpError(409, 'Produk sedang dalam transaksi.');
   const next = row.status === 'Aktif' ? 'Terjual' : 'Aktif';
