@@ -78,7 +78,8 @@ const login = h(async (req, res) => {
 
   const genericFail = {
     success: false,
-    message: 'Akun Belum Terverifikasi atau belum terdaftar'
+    code: 'INVALID_CREDENTIALS',
+    message: 'Email/NPM atau kata sandi salah.'
   };
 
   if (!user || !verifyPassword(req.body.password, user.password_hash)) {
@@ -91,7 +92,7 @@ const login = h(async (req, res) => {
     });
   }
   if (user.status !== 'verified') {
-    return res.status(401).json(genericFail);
+    return res.status(403).json({ success: false, code: 'PENDING_VERIFICATION', message: 'KTM belum disetujui admin. Tunggu verifikasi sebelum login.' });
   }
   if (user.suspended_until && new Date(user.suspended_until) > new Date()) {
     return res.status(403).json({
@@ -103,7 +104,7 @@ const login = h(async (req, res) => {
   res.json({
     success: true,
     message: `Login berhasil! Selamat datang, ${user.nama}.`,
-    token: signToken({ id: user.id, role: user.role }),
+    token: signToken({ id: user.id, role: user.role, credentialVersion: require('../utils/auth').credentialVersion(user.password_hash) }),
     user: publicUser(user)
   });
 });
