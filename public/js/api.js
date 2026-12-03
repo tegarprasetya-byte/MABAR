@@ -22,6 +22,13 @@
   };
   window.mabarSession = session;
 
+  window.privateImage = async function (url) {
+    if (typeof url !== 'string' || !url.startsWith('/uploads/')) throw new Error('File tidak valid');
+    const res = await fetch(url, { headers: { Authorization: 'Bearer ' + session.token } });
+    if (!res.ok) throw new Error('File tidak tersedia atau akses ditolak');
+    return URL.createObjectURL(await res.blob());
+  };
+
   // Escape teks dari pengguna sebelum disisipkan ke innerHTML (cegah XSS)
   window.esc = function (value) {
     return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, function (c) {
