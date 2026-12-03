@@ -59,7 +59,7 @@
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
               <circle cx="12" cy="10" r="3"></circle>
             </svg>
-            <input type="text" id="cod-lokasi" value="Gedung MIPAT" />
+            <input type="text" id="cod-lokasi" placeholder="Lokasi pertemuan" />
           </div>
 
           <label class="cod-field-label" for="cod-waktu">TANGGAL DAN JAM</label>
@@ -70,7 +70,7 @@
               <line x1="8" y1="2" x2="8" y2="6"></line>
               <line x1="3" y1="10" x2="21" y2="10"></line>
             </svg>
-            <input type="text" id="cod-waktu" value="Kamis, 19 November 2026  10 : 20 WIB" />
+            <input type="datetime-local" id="cod-waktu" />
           </div>
 
           <label class="cod-field-label" for="cod-catatan">CATATAN UNTUK PENJUAL</label>
@@ -88,22 +88,22 @@
           <div class="mini-product-header">
             <img id="cod-foto" src="" alt="Produk" />
             <div>
-              <strong id="cod-nama" style="font-size: 16px; display: block;">Jas Lab</strong>
-              <span id="cod-penjual" style="font-size: 12px; font-weight: 600; color: #374151;">Penjual : Agus S.ChatGPT</span>
+              <strong id="cod-nama" style="font-size: 16px; display: block;">—</strong>
+              <span id="cod-penjual" style="font-size: 12px; font-weight: 600; color: #374151;">—</span>
             </div>
           </div>
 
           <div class="summary-row">
             <span>Lokasi</span>
-            <strong id="sum-cod-lokasi">Gedung MIPAT</strong>
+            <strong id="sum-cod-lokasi">—</strong>
           </div>
           <div class="summary-row">
             <span>Tanggal</span>
-            <strong id="sum-cod-tanggal">Kamis, 19 November 2026</strong>
+            <strong id="sum-cod-tanggal">—</strong>
           </div>
           <div class="summary-row">
             <span>Jam</span>
-            <strong id="sum-cod-jam">10 : 20 WIB</strong>
+            <strong id="sum-cod-jam">—</strong>
           </div>
 
           <button type="button" id="btn-kirim-jadwal" class="btn-checkout-teal" style="margin-top: 28px;">
