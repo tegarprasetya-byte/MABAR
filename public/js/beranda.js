@@ -55,7 +55,7 @@ function renderCatalog() {
           <span class="tag-pill">${esc(item.kondisi)}</span>
           <span class="tag-pill">${esc(item.kategori)}</span>
         </div>
-        <div class="product-card-seller">${esc(item.penjual)} ${esc(item.prodi)}</div>
+        <div class="product-card-seller">${esc(item.penjual)}</div>
       </a>
     `
     )
