@@ -19,18 +19,23 @@ const userPayload = (u) => ({
 const getProfileAndTransactions = h(async (req, res) => {
   const { status } = req.query;
 
+  await db.query("UPDATE orders SET status = 'Dibatalkan' WHERE (buyer_id = ? OR seller_id = ?) AND status = 'Menunggu Pembayaran' AND batas_waktu < NOW()", [req.user.id, req.user.id]);
   const [orders] = await db.query(
-    `SELECT o.id, o.nama_produk, o.foto_produk, o.harga, c.waktu_pertemuan AS tanggal_jam_cod, o.status, o.created_at, s.nama AS penjual
+    `SELECT o.id, o.buyer_id, o.seller_id, p.status AS pembayaran_status, o.nama_produk, o.foto_produk, o.harga, c.waktu_pertemuan AS tanggal_jam_cod, o.status, o.created_at, s.nama AS penjual
      FROM orders o JOIN users s ON s.id = o.seller_id
+     LEFT JOIN pembayaran p ON p.transaksi_id = o.id
      LEFT JOIN informasi_cod c ON c.transaksi_id = o.id
-     WHERE o.buyer_id = ? ORDER BY o.created_at DESC, o.id DESC`,
-    [req.user.id]
+     WHERE (o.buyer_id = ? OR o.seller_id = ?) ORDER BY o.created_at DESC, o.id DESC`,
+    [req.user.id, req.user.id]
   );
 
   let transactions = orders.map((o) => {
     const dateMatch = String(o.tanggal_jam_cod || '').match(/^(.*?\d{4})/);
     return {
       id: o.id,
+      isBuyer: o.buyer_id === req.user.id,
+      orderStatus: o.status,
+      paymentStatus: o.pembayaran_status,
       namaProduk: o.nama_produk,
       penjual: o.penjual,
       tanggalCod: dateMatch ? dateMatch[1].trim() : o.tanggal_jam_cod || 'Jadwal COD belum diatur',
