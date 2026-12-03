@@ -23,7 +23,7 @@ async function initBarterPage() {
   // Muat produk aktif milik user
   const mineRes = await fetch('/api/products?mine=true&status=Aktif');
   const mineData = await mineRes.json();
-  const mineProducts = (mineData.data || []).slice(0, 2);
+  const mineProducts = (mineData.data || []);
 
   const grid = document.getElementById('my-barter-products');
   if (mineProducts.length > 0) {
