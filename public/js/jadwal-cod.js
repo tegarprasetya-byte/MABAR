@@ -45,16 +45,21 @@ async function loadCodSummary() {
 
   const o = result.data;
   order = o;
+  if (o.paymentMode === 'simulation') {
+    const note = document.createElement('p'); note.setAttribute('role','status'); note.className = 'helper-note';
+    note.textContent = 'TRANSAKSI SIMULASI — tidak ada dana yang ditransfer. Konfirmasi hanya untuk menguji alur MABAR.';
+    btnKirimJadwal.before(note);
+  }
   const me = window.mabarSession.user;
   isSeller = me.id === o.penjualId;
   chkSetuju.disabled = !isSeller || !o.jadwalTerkirim || o.penjualSetuju;
   if (o.pembayaranStatus !== 'Terkonfirmasi') {
-    btnKirimJadwal.textContent = isSeller && o.pembayaranStatus === 'Sudah Dibayar' ? 'Konfirmasi Pembayaran' : o.status === 'Menunggu Pembayaran' && !isSeller ? 'Lanjut Pembayaran' : 'Menunggu Konfirmasi Pembayaran';
+    btnKirimJadwal.textContent = isSeller && o.pembayaranStatus === 'Sudah Dibayar' ? (o.paymentMode === 'simulation' ? 'Konfirmasi Simulasi' : 'Konfirmasi Pembayaran') : o.status === 'Menunggu Pembayaran' && !isSeller ? 'Lanjut Pembayaran' : 'Menunggu Konfirmasi Pembayaran';
     btnKirimJadwal.disabled = !(isSeller && o.pembayaranStatus === 'Sudah Dibayar') && !(o.status === 'Menunggu Pembayaran' && !isSeller);
   } else if (o.penjualSetuju) { btnKirimJadwal.textContent = isSeller ? 'Jadwal Disetujui' : 'Barang Sudah Diterima'; btnKirimJadwal.disabled = isSeller; }
   else if (isSeller) { btnKirimJadwal.textContent = 'Setujui Jadwal'; btnKirimJadwal.disabled = !o.jadwalTerkirim; }
   if (o.status === 'Selesai' || o.status === 'Dibatalkan') { btnKirimJadwal.disabled = true; btnKirimJadwal.textContent = o.status; }
-  if (isSeller && o.buktiBayar) { const a = document.createElement('a'); a.href = '#'; a.textContent = 'Lihat bukti pembayaran'; a.onclick = async e => { e.preventDefault(); try { const url = await window.privateImage(o.buktiBayar); const img = document.createElement('img'); img.src = url; img.alt = 'Bukti pembayaran'; img.style.maxWidth = '100%'; img.onload = () => URL.revokeObjectURL(url); a.replaceWith(img); } catch (_) { alert('Bukti pembayaran tidak tersedia.'); } }; btnKirimJadwal.before(a); }
+  if (isSeller && o.buktiBayar) { const a = document.createElement('a'); a.href = '#'; a.textContent = o.paymentMode === 'simulation' ? 'Lihat bukti simulasi' : 'Lihat bukti pembayaran'; a.onclick = async e => { e.preventDefault(); try { const url = await window.privateImage(o.buktiBayar); const img = document.createElement('img'); img.src = url; img.alt = 'Bukti pembayaran'; img.style.maxWidth = '100%'; img.onload = () => URL.revokeObjectURL(url); a.replaceWith(img); } catch (_) { alert('Bukti pembayaran tidak tersedia.'); } }; btnKirimJadwal.before(a); }
   if (!isSeller && o.status === 'Menunggu Pembayaran') { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Batalkan Pesanan'; b.className = 'btn-report-red'; b.onclick = () => changeOrder('cancel'); btnKirimJadwal.after(b); }
   otherUserId = me && me.id === o.pembeliId ? o.penjualId : o.pembeliId;
   orderProductId = o.productId;
@@ -95,7 +100,7 @@ waktuInput.addEventListener('input', syncSummaryPreview);
 chkSetuju.addEventListener('change', toggleEditLock);
 
 async function changeOrder(action) {
-  if (busy || !confirm('Lanjutkan tindakan ini?')) return;
+  if (busy || !confirm(action === 'confirm-payment' && order?.paymentMode === 'simulation' ? 'Konfirmasi pembayaran simulasi? Tidak ada dana yang diterima.' : 'Lanjutkan tindakan ini?')) return;
   busy = true;
   try { const res = await fetch('/api/orders/' + encodeURIComponent(orderId) + '/' + action, {method:'PATCH'}); const data = await res.json(); alert(data.message); if (res.ok) location.reload(); } catch (_) { alert('Gagal terhubung ke server.'); } finally { busy = false; }
 }
