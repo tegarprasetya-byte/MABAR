@@ -37,11 +37,14 @@ async function loadReportDetail() {
   document.getElementById('rep-pelapor').textContent = report.pelapor;
   document.getElementById('rep-terlapor').textContent = report.terlapor;
   document.getElementById('rep-deskripsi').textContent = report.deskripsi;
-  document.getElementById('rep-bukti-img').src = report.bukti || NO_EVIDENCE;
+  const evidenceImg = document.getElementById('rep-bukti-img');
+  evidenceImg.src = NO_EVIDENCE;
+  if (report.bukti) { try { const url = await window.privateImage(report.bukti); evidenceImg.onload = () => URL.revokeObjectURL(url); evidenceImg.src = url; } catch (_) { evidenceImg.alt = 'Bukti tidak tersedia'; } }
 
   sanctionSelect.value = report.sanction || 'Peringatan';
   adminNoteInput.value = report.adminNote || '';
   if (report.decision) {
+    document.getElementById('btn-save-decision').disabled = true;
     setDecisionUI(report.decision);
   }
 }
