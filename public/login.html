@@ -69,11 +69,13 @@
     <div class="modal-card">
       <h2 class="modal-reset-title">Ganti Kata Sandi</h2>
       <form id="reset-password-form">
-        <div class="reset-group"><label class="reset-label" for="reset-username">Email atau NPM akun</label><input id="reset-username" class="reset-input" type="text" autocomplete="username" required /></div>
+        <div class="reset-group"><label class="reset-label" for="reset-username">Email akun</label><input id="reset-username" class="reset-input" type="email" maxlength="150" autocomplete="username" required /></div>
+        <button type="button" id="send-reset-code" class="btn-save-reset">Kirim OTP</button>
+        <p id="reset-feedback" role="status" aria-live="polite"></p>
         <div class="reset-group">
-          <label class="reset-label" for="reset-verify">Data verifikasi: NPM jika menggunakan email, atau email jika menggunakan NPM</label>
+          <label class="reset-label" for="reset-verify">Kode OTP dari email</label>
           <div class="input-icon-wrap">
-            <input type="text" id="reset-verify" class="reset-input" required />
+            <input type="text" id="reset-verify" class="reset-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
           </div>
         </div>
 
