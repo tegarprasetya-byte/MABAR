@@ -29,6 +29,19 @@
     return URL.createObjectURL(await res.blob());
   };
 
+  originalPreviewCheck();
+  async function originalPreviewCheck() {
+    try {
+      const r = await window.fetch('/health');
+      const data = await r.json();
+      if (data.mode !== 'preview') return;
+      const banner = document.createElement('div');
+      banner.setAttribute('role','status');
+      banner.style.cssText = 'background:#fff3cd;color:#664d03;padding:12px;text-align:center;font:600 14px Inter,sans-serif;';
+      banner.textContent = 'Mode preview — database, login dan transaksi belum diaktifkan.';
+      document.body.prepend(banner);
+    } catch (_) {}
+  }
   // Escape teks dari pengguna sebelum disisipkan ke innerHTML (cegah XSS)
   window.esc = function (value) {
     return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, function (c) {
