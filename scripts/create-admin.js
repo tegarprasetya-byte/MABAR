@@ -21,8 +21,8 @@ async function ensureAdmin(query, opts = {}) {
   }
 
   await query(
-    `INSERT INTO users (nama, prodi, npm, email, password_hash, role, status, ktm_path, reject_reason, created_at)
-     VALUES (?, '', ?, ?, ?, 'admin', 'verified', NULL, '', ?)`,
+    `INSERT INTO users (nama, npm, email, password_hash, role, status, ktm_path, reject_reason, created_at)
+     VALUES (?, ?, ?, ?, 'admin', 'verified', NULL, '', ?)`,
     [nama, `ADMIN-${Date.now()}`, email, hashPassword(password), new Date()]
   );
   return { email, password, created: true };
