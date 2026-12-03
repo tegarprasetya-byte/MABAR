@@ -1,5 +1,5 @@
 const db = require('../config/db');
-const { verifyToken } = require('../utils/auth');
+const { verifyToken, credentialVersion } = require('../utils/auth');
 
 async function requireAuth(req, res, next) {
   try {
@@ -10,17 +10,18 @@ async function requireAuth(req, res, next) {
     }
 
     const [rows] = await db.query(
-      'SELECT id, nama, prodi, npm, email, role, status, suspended_until FROM users WHERE id = ?',
+      'SELECT id, nama, prodi, npm, email, role, status, suspended_until, password_hash FROM users WHERE id = ?',
       [payload.id]
     );
     const user = rows[0];
-    if (!user || user.status !== 'verified') {
+    if (!user || user.status !== 'verified' || payload.credentialVersion !== credentialVersion(user.password_hash)) {
       return res.status(401).json({ success: false, code: 'UNAUTHORIZED', message: 'Akun tidak aktif. Silakan login kembali.' });
     }
     if (user.suspended_until && new Date(user.suspended_until) > new Date()) {
       return res.status(403).json({ success: false, code: 'SUSPENDED', message: 'Akun kamu sedang ditangguhkan sementara.' });
     }
 
+    delete user.password_hash;
     req.user = user;
     next();
   } catch (err) {
