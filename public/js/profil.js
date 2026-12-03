@@ -56,7 +56,7 @@ function renderTransactions(list) {
           ${
             trx.status === 'Berjalan'
               ? `<a href="/jadwal-cod.html?orderId=${encodeURIComponent(trx.id)}" class="btn-trx-process">Proses Pesanan</a>`
-              : `<span class="badge-trx-done">Selesai</span>`
+              : `<span class="badge-trx-done">${esc(trx.status)}</span>`
           }
         </div>
       </article>
