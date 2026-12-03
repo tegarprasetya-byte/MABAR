@@ -108,50 +108,9 @@ const login = h(async (req, res) => {
   });
 });
 
-// POST /api/auth/reset-password
-// Tanpa layanan email, verifikasi dilakukan dengan mencocokkan pasangan NPM + email milik akun.
-const resetPassword = h(async (req, res) => {
-  const identifier = String(req.body.username).trim().toLowerCase();
-  const verify = String(req.body.verify).trim().toLowerCase();
-
-  const [rows] = await db.query(
-    'SELECT id, email, npm, role, status FROM users WHERE LOWER(email) = ? OR npm = ? LIMIT 1',
-    [identifier, identifier]
-  );
-  const user = rows[0];
-
-  if (!user) {
-    return res.status(404).json({
-      success: false,
-      message: 'Username atau email tidak ditemukan.'
-    });
-  }
-  if (user.role === 'admin') {
-    return res.status(403).json({
-      success: false,
-      message: 'Akun admin tidak bisa direset lewat halaman ini.'
-    });
-  }
-
-  const other = identifier === user.email.toLowerCase() ? user.npm.toLowerCase() : user.email.toLowerCase();
-  if (verify !== other) {
-    return res.status(403).json({
-      success: false,
-      message: 'Data verifikasi tidak cocok dengan akun tersebut.'
-    });
-  }
-
-  await db.query('UPDATE users SET password_hash = ? WHERE id = ?', [hashPassword(req.body.newPassword), user.id]);
-
-  res.json({
-    success: true,
-    message: 'Kata sandi berhasil diperbarui!'
-  });
-});
-
 // GET /api/auth/me (dipakai frontend untuk memastikan sesi masih valid)
 const me = (req, res) => {
   res.json({ success: true, user: publicUser(req.user) });
 };
 
-module.exports = { register, login, resetPassword, me };
+module.exports = { register, login, me };
