@@ -9,13 +9,13 @@ const validateRegister = (req, res, next) => {
     return res.status(400).json({ success: false, code, message });
   };
 
-  if (![nama, npm, email, password].every(v => typeof v === 'string' && v.trim()) || (req.body.prodi !== undefined && typeof req.body.prodi !== 'string')) {
+  if (![nama, npm, email, password].every(v => typeof v === 'string' && v.trim())) {
     return fail('VALIDATION_ERROR', 'Nama, NPM, Email, dan Password wajib diisi.');
   }
   if (!EMAIL_RE.test(String(email).trim())) {
     return fail('VALIDATION_ERROR', 'Format email tidak valid.');
   }
-  if (String(npm).trim().length > 30 || String(nama).trim().length > 120) {
+  if (email.trim().length > 150 || String(npm).trim().length > 30 || String(nama).trim().length > 120) {
     return fail('VALIDATION_ERROR', 'Nama atau NPM terlalu panjang.');
   }
   if (password.length < 6 || password.length > 128) {
