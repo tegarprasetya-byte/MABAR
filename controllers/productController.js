@@ -129,6 +129,7 @@ const updateProduct = h(async (req, res) => {
     throw new HttpError(403, 'Kamu hanya bisa mengubah produk milikmu sendiri.');
   }
 
+  if (row.status !== 'Aktif') { removeReqFiles(req); throw new HttpError(409, 'Hanya produk aktif yang bisa diubah.'); }
   const { nama, kategori, harga, kondisi, deskripsi } = req.body;
   const newFoto = req.file ? `/uploads/${req.file.filename}` : row.foto;
 
@@ -158,6 +159,8 @@ const toggleProductStatus = h(async (req, res) => {
     throw new HttpError(409, `Produk berstatus ${row.status} dan sedang ditangani admin.`);
   }
 
+  const [busy] = await db.query("SELECT id FROM orders WHERE product_id = ? AND status NOT IN ('Selesai','Dibatalkan') LIMIT 1", [row.id]);
+  if (busy.length) throw new HttpError(409, 'Produk sedang dalam transaksi.');
   const next = row.status === 'Aktif' ? 'Terjual' : 'Aktif';
   await db.query('UPDATE products SET status = ? WHERE id = ?', [next, row.id]);
 
@@ -174,7 +177,9 @@ const deleteProduct = h(async (req, res) => {
   if (!row) throw new HttpError(404, 'Produk tidak ditemukan.');
   if (row.user_id !== req.user.id) throw new HttpError(403, 'Kamu hanya bisa menghapus produk milikmu sendiri.');
 
-  await db.query('DELETE FROM products WHERE id = ?', [row.id]);
+  const [related] = await db.query('SELECT id FROM orders WHERE product_id = ? UNION ALL SELECT id FROM barters WHERE target_product_id = ? OR offered_product_id = ? UNION ALL SELECT id FROM reports WHERE product_id = ? LIMIT 1', [row.id, row.id, row.id, row.id]);
+  if (related.length || !['Aktif','Terjual'].includes(row.status)) throw new HttpError(409, 'Produk memiliki riwayat transaksi, barter, atau laporan dan tidak boleh dihapus.');
+  await db.query('DELETE FROM products WHERE id = ? AND user_id = ?', [row.id, req.user.id]);
   removeUploadedFile(row.foto);
 
   res.json({ success: true, message: 'Produk berhasil dihapus.' });
