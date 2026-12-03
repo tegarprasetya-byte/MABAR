@@ -67,7 +67,6 @@ function renderTabsAndList() {
               ${esc(item.initials)}
             </div>
             <div class="barter-proposer-name">${esc(item.penawar)}</div>
-            <div class="barter-proposer-prodi">${esc(item.prodi)}</div>
           </div>
 
           <div>
