@@ -84,7 +84,7 @@ Deno.serve(async request=>{
    const [secrets]=await db.query('SELECT auth_secret FROM runtime_secrets WHERE id=1');
    if(!secrets[0]||secrets[0].auth_secret.length<32)throw error(503,'Autentikasi belum dikonfigurasi.');
    const authSecret=secrets[0].auth_secret;
-   const environment=Object.fromEntries(allowedConfig.map(k=>[k,get(k)]));
+   const environment={...Object.fromEntries(allowedConfig.map(k=>[k,get(k)])),MABAR_PAYMENT_MODE:'simulation'};
    const load=loadModules({db,storage,authSecret,environment});
    const {requireAuth,requireAdmin}=load('middleware/authGuard');
    const req={headers:{authorization:request.headers.get('x-mabar-session')||''},params:{},query:Object.fromEntries(url.searchParams),body:{},filesInput:[]};
