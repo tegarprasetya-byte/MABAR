@@ -54,8 +54,8 @@ function renderTransactions(list) {
         <div class="trx-card-bottom">
           ${
             trx.status === 'Berjalan'
-              ? `<span>${esc(trx.orderStatus)}</span><a href="/${trx.isBuyer && trx.orderStatus === 'Menunggu Pembayaran' ? 'pembayaran' : 'jadwal-cod'}.html?orderId=${encodeURIComponent(trx.id)}" class="btn-trx-process">Lihat Pesanan</a>`
-              : `<span class="badge-trx-done">${esc(trx.status)}</span>`
+              ? `<span>${esc(trx.orderStatus)}${trx.paymentMode === 'simulation' ? ' • Simulasi' : ''}</span><a href="/${trx.isBuyer && trx.orderStatus === 'Menunggu Pembayaran' ? 'pembayaran' : 'jadwal-cod'}.html?orderId=${encodeURIComponent(trx.id)}" class="btn-trx-process">Lihat Pesanan</a>`
+              : `<span class="badge-trx-done">${esc(trx.status)}${trx.paymentMode === 'simulation' ? ' • Simulasi' : ''}</span>`
           }
         </div>
       </article>
