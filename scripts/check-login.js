@@ -41,7 +41,7 @@ async function main() {
     if (u.role === 'admin') {
       console.log(`   Reset dengan: npm run admin:create -- ${u.email} PasswordBaru`);
     } else {
-      console.log('   Reset lewat "Lupa kata sandi" di halaman login (butuh NPM + email akun).');
+      console.log('   Reset lewat "Lupa kata sandi" di halaman login (butuh OTP dari email akun).');
     }
   } else if (u.status === 'pending') {
     console.log('✖ Akun masih "pending": admin belum menyetujui KTM-nya.');
