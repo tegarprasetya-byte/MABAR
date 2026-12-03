@@ -1,5 +1,5 @@
 const validateProductModeration = (req, res, next) => {
-  const { action } = req.body;
+  const { action } = req.body || {};
   if (!action || !['approve', 'takedown'].includes(action)) {
     return res.status(400).json({
       success: false,
@@ -10,14 +10,14 @@ const validateProductModeration = (req, res, next) => {
 };
 
 const validateKtmVerification = (req, res, next) => {
-  const { action, reason } = req.body;
+  const { action, reason } = req.body || {};
   if (!action || !['approve', 'reject'].includes(action)) {
     return res.status(400).json({
       success: false,
       message: 'Aksi verifikasi KTM tidak valid.'
     });
   }
-  if (action === 'reject' && (!reason || !String(reason).trim())) {
+  if (action === 'reject' && (typeof reason !== 'string' || !reason.trim() || reason.length > 255)) {
     return res.status(400).json({
       success: false,
       message: 'Alasan penolakan wajib diisi supaya mahasiswa tahu apa yang harus diperbaiki.'
@@ -27,17 +27,17 @@ const validateKtmVerification = (req, res, next) => {
 };
 
 const validatePlatformFee = (req, res, next) => {
-  const { percentage, effectiveDate } = req.body;
+  const { percentage, effectiveDate } = req.body || {};
   const num = Number(percentage);
 
-  if (percentage === undefined || percentage === '' || Number.isNaN(num) || num < 0 || num > 100) {
+  if (!['string','number'].includes(typeof percentage) || !String(percentage).trim() || !Number.isFinite(num) || num < 0 || num > 100) {
     return res.status(400).json({
       success: false,
       message: 'Persentase fee transaksi harus berupa angka 0 - 100.'
     });
   }
 
-  if (!effectiveDate || !effectiveDate.trim() || effectiveDate.trim().length > 20) {
+  if (typeof effectiveDate !== 'string' || !effectiveDate.trim() || effectiveDate.trim().length > 20) {
     return res.status(400).json({
       success: false,
       message: 'Tanggal berlaku mulai wajib dipilih.'
@@ -48,7 +48,7 @@ const validatePlatformFee = (req, res, next) => {
 };
 
 const validateReportDecision = (req, res, next) => {
-  const { decision } = req.body;
+  const { decision } = req.body || {};
   if (!decision || !['valid', 'invalid'].includes(decision)) {
     return res.status(400).json({
       success: false,
