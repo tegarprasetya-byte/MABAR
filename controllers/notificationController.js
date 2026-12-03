@@ -26,6 +26,7 @@ const getNotifications = h(async (req, res) => {
 
 // PATCH /api/notifications/:id/read   (Notifikasi.tandaiDibaca)
 const tandaiDibaca = h(async (req, res) => {
+  if (!/^\d+$/.test(req.params.id) || Number(req.params.id) > 2147483647) throw new HttpError(400, 'ID notifikasi tidak valid.');
   const [r] = await db.query(
     'UPDATE notifications SET status_baca = 1 WHERE id = ? AND user_id = ?',
     [req.params.id, req.user.id]
