@@ -1,3 +1,4 @@
+const { validFutureWib } = require('../utils/codTime');
 const db = require('../config/db');
 const h = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
@@ -47,6 +48,7 @@ const toApi = (b, me) => {
     },
     pesan: b.pesan || '-',
     status: b.status,
+    myConfirmed: Boolean(isOwner ? b.owner_confirmed : b.proposer_confirmed),
     cod: b.cod_id
       ? {
           lokasi: b.cod_lokasi,
@@ -170,8 +172,8 @@ const saveBarterCod = h(async (req, res) => {
   }
 
   const { lokasi, tanggalJam, catatan, penjualSetuju } = req.body;
-  if (typeof lokasi !== 'string' || !lokasi.trim() || lokasi.length > 150 || typeof tanggalJam !== 'string' || !tanggalJam.trim() || tanggalJam.length > 80) {
-    throw new HttpError(400, 'Lokasi serta Tanggal dan Jam pertemuan wajib diisi.');
+  if (typeof lokasi !== 'string' || !lokasi.trim() || lokasi.length > 150 || !validFutureWib(tanggalJam)) {
+    throw new HttpError(400, 'Isi lokasi dan jadwal pertemuan yang valid di masa depan (WIB).');
   }
   const agreed = penjualSetuju === true || penjualSetuju === 'true';
   if (barter.penjual_setuju) throw new HttpError(409, 'Jadwal sudah disetujui.');
@@ -206,4 +208,24 @@ const saveBarterCod = h(async (req, res) => {
   res.json({ success: true, message: 'Jadwal COD barter tersimpan.', data: toApi(after[0], me) });
 });
 
-module.exports = { getAllBarters, createBarterOffer, respondBarterOffer, saveBarterCod };
+const completeBarter = h(async (req,res) => {
+  const me = req.user.id;
+  const conn = await db.pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [rows] = await conn.query('SELECT b.*, c.status_cod FROM barters b LEFT JOIN informasi_cod c ON c.barter_id = b.id WHERE b.id = ? FOR UPDATE', [req.params.id]);
+    const b = rows[0];
+    if (!b || ![b.owner_id,b.proposer_id].includes(me)) throw new HttpError(404,'Barter tidak ditemukan.');
+    if (b.status !== 'accepted' || b.status_cod !== 'Disetujui') throw new HttpError(409,'Jadwal COD belum disetujui atau barter sudah selesai.');
+    const owner = b.owner_id === me;
+    const done = owner ? Boolean(b.proposer_confirmed) : Boolean(b.owner_confirmed);
+    await conn.query(owner ? 'UPDATE barters SET owner_confirmed = 1 WHERE id = ?' : 'UPDATE barters SET proposer_confirmed = 1 WHERE id = ?', [b.id]);
+    if (done) {
+      await conn.query("UPDATE barters SET status = 'completed' WHERE id = ?", [b.id]);
+      await conn.query("UPDATE products SET status = 'Terjual' WHERE id IN (?) AND status = 'Direservasi'", [[b.target_product_id,b.offered_product_id]]);
+    }
+    await conn.commit();
+    res.json({success:true,message: done ? 'Barter selesai.' : 'Konfirmasi tersimpan. Menunggu pihak lain.'});
+  } catch (err) { await conn.rollback(); throw err; } finally { conn.release(); }
+});
+module.exports = { getAllBarters, createBarterOffer, respondBarterOffer, saveBarterCod, completeBarter };
