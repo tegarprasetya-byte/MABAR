@@ -107,6 +107,8 @@ CREATE TABLE barters (
   tambahan_uang INT NOT NULL DEFAULT 0,
   pesan TEXT NULL,
   status VARCHAR(10) NOT NULL DEFAULT 'pending',
+  proposer_confirmed TINYINT(1) NOT NULL DEFAULT 0,
+  owner_confirmed TINYINT(1) NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL,
   FOREIGN KEY (proposer_id) REFERENCES users(id),
   FOREIGN KEY (owner_id) REFERENCES users(id),
@@ -163,7 +165,7 @@ CREATE TABLE informasi_cod (
   catatan TEXT NULL,
   penjual_setuju TINYINT(1) NOT NULL DEFAULT 0,
   status_cod VARCHAR(30) NOT NULL DEFAULT 'Menunggu Persetujuan',
-  CHECK (barter_id IS NOT NULL OR transaksi_id IS NOT NULL),
+  CHECK ((barter_id IS NOT NULL) <> (transaksi_id IS NOT NULL)),
   FOREIGN KEY (barter_id) REFERENCES barters(id) ON DELETE CASCADE,
   FOREIGN KEY (transaksi_id) REFERENCES orders(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
