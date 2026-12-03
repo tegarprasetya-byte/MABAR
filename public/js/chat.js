@@ -3,6 +3,13 @@ const messagesAreaEl = document.getElementById('chat-messages-area');
 const activeAvatarEl = document.getElementById('active-chat-avatar');
 const activeNameEl = document.getElementById('active-chat-name');
 const messageInput = document.getElementById('chat-message-input');
+const chatLayout = document.querySelector('.chat-layout');
+const chatBack = document.getElementById('chat-back');
+chatLayout.classList.add('responsive-chat');
+chatBack.addEventListener('click', () => {
+  chatLayout.classList.remove('conversation-open');
+  contactListEl.querySelector('.active')?.focus();
+});
 
 let conversations = [];
 let activeChatId = new URLSearchParams(window.location.search).get('open');
@@ -10,35 +17,60 @@ let activeChatId = new URLSearchParams(window.location.search).get('open');
 const discussedProductId = new URLSearchParams(window.location.search).get('produk');
 
 async function loadConversations() {
-  const res = await fetch('/api/chats');
-  const result = await res.json();
-  conversations = result.data || [];
-  renderSidebar();
-  renderActiveChat();
+  contactListEl.textContent = 'Memuat percakapan…';
+  try {
+    const res = await fetch('/api/chats');
+    if (!res.ok) throw new Error('Gagal memuat percakapan');
+    const result = await res.json();
+    conversations = result.data || [];
+    renderActiveChat();
+    renderSidebar();
+    if (new URLSearchParams(window.location.search).has('open') && conversations.length) {
+      chatLayout.classList.add('conversation-open');
+    }
+  } catch (error) {
+    contactListEl.textContent = 'Percakapan belum bisa dimuat. ';
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'chat-back retry-chat';
+    retry.textContent = 'Coba lagi';
+    retry.addEventListener('click', loadConversations);
+    contactListEl.appendChild(retry);
+  }
 }
 
 function renderSidebar() {
   contactListEl.innerHTML = conversations
     .map(
       (c) => `
-      <div class="chat-contact-card ${c.id === activeChatId ? 'active' : ''}" onclick="selectConversation('${c.id}')">
-        <div class="chat-contact-left">
+      <button type="button" class="chat-contact-card ${String(c.id) === String(activeChatId) ? 'active' : ''}" data-chat-id="${esc(c.id)}">
+        <span class="chat-contact-left">
           <img src="${c.avatar}" alt="${esc(c.name)}" class="chat-avatar" />
-          <div>
-            <div class="chat-contact-name">${esc(c.name)}</div>
-            <div class="chat-contact-preview">${esc(c.lastMessage)}</div>
-          </div>
-        </div>
+          <span>
+            <span class="chat-contact-name">${esc(c.name)}</span>
+            <span class="chat-contact-preview">${esc(c.lastMessage)}</span>
+          </span>
+        </span>
         ${c.unread > 0 ? `<span class="unread-pill">${c.unread}</span>` : ''}
-      </div>
+      </button>
     `
     )
-    .join('');
+    .join('') || '<p>Belum ada percakapan. Mulai chat dari halaman barang.</p>';
+  contactListEl.querySelectorAll('[data-chat-id]').forEach((button) => {
+    button.addEventListener('click', () => selectConversation(button.dataset.chatId));
+  });
 }
 
 function renderActiveChat() {
-  const current = conversations.find((c) => c.id === activeChatId) || conversations[0];
-  if (!current) return;
+  const current = conversations.find((c) => String(c.id) === String(activeChatId)) || conversations[0];
+  if (!current) {
+    activeNameEl.textContent = 'Belum ada percakapan';
+    activeAvatarEl.hidden = true;
+    messageInput.disabled = true;
+    return;
+  }
+  activeAvatarEl.hidden = false;
+  messageInput.disabled = false;
 
   activeChatId = current.id;
   activeAvatarEl.src = current.avatar;
@@ -67,10 +99,20 @@ function renderActiveChat() {
 
 window.selectConversation = async (id) => {
   activeChatId = id;
-  const target = conversations.find((c) => c.id === id);
+  const target = conversations.find((c) => String(c.id) === String(id));
+  renderSidebar();
+  renderActiveChat();
+  chatLayout.classList.add('conversation-open');
+  if (window.matchMedia('(max-width: 860px)').matches) chatBack.focus();
   if (target && target.unread > 0) {
+    const unread = target.unread;
     target.unread = 0;
-    await fetch(`/api/chats/${id}/read`, { method: 'PATCH' });
+    try {
+      const response = await fetch(`/api/chats/${id}/read`, { method: 'PATCH' });
+      if (!response.ok) target.unread = unread;
+    } catch (error) {
+      target.unread = unread;
+    }
   }
   renderSidebar();
   renderActiveChat();
@@ -79,7 +121,7 @@ window.selectConversation = async (id) => {
 document.getElementById('chat-send-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const text = messageInput.value.trim();
-  if (!text) return;
+  if (!text || !activeChatId) return;
 
   const res = await fetch(`/api/chats/${activeChatId}/messages`, {
     method: 'POST',
