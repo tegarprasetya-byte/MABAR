@@ -42,6 +42,9 @@ function renderTabsAndList() {
           }
           <button type="button" class="btn-barter-chat" onclick="openChat(${item.penawarId})">Chat</button>
         `;
+        if (item.cod?.penjualSetuju) actionColumnHtml += item.myConfirmed ? '<span>Menunggu pihak lain</span>' : `<button type="button" class="btn-barter-accept" onclick="completeBarter('${item.id}')">Barang diterima</button>`;
+      } else if (item.status === 'completed') {
+        actionColumnHtml = '<span>Barter Selesai</span>';
       } else if (item.status === 'rejected') {
         actionColumnHtml = `<div class="barter-rejected-label">Barter Ditolak</div>`;
       } else if (activeTab === 'terkirim') {
@@ -208,4 +211,9 @@ window.openBarterCod = (id) => {
   };
   listContainer.before(form);
   form.scrollIntoView({behavior:'smooth'});
+};
+
+window.completeBarter = async id => {
+  if (!confirm('Pastikan barang dan tambahan uang (jika ada) sudah diterima. Konfirmasi barter?')) return;
+  try { const res = await fetch('/api/barters/' + encodeURIComponent(id) + '/complete', {method:'PATCH'}); const data = await res.json(); alert(data.message); if (res.ok) await loadBarters(); } catch (_) { alert('Gagal terhubung ke server.'); }
 };
