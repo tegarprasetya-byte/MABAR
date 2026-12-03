@@ -85,7 +85,7 @@ const getAllProducts = h(async (req, res) => {
 // GET /api/products/:id
 const getProductById = h(async (req, res) => {
   const row = await findProduct(req.params.id);
-  const hidden = row && ['Ditarik', 'Dilaporkan'].includes(row.status);
+  const hidden = row && ['Ditarik', 'Dilaporkan', 'Direservasi'].includes(row.status);
   const allowed = row && (row.user_id === req.user.id || req.user.role === 'admin');
 
   if (!row || (hidden && !allowed)) {
@@ -159,6 +159,7 @@ const toggleProductStatus = h(async (req, res) => {
     throw new HttpError(409, `Produk berstatus ${row.status} dan sedang ditangani admin.`);
   }
 
+  if (row.status === 'Terjual') { const [sold] = await db.query("SELECT id FROM orders WHERE product_id = ? AND status = 'Selesai' LIMIT 1", [row.id]); if (sold.length) throw new HttpError(409, 'Produk telah diserahkan melalui transaksi.'); }
   const [busy] = await db.query("SELECT id FROM orders WHERE product_id = ? AND status NOT IN ('Selesai','Dibatalkan') LIMIT 1", [row.id]);
   if (busy.length) throw new HttpError(409, 'Produk sedang dalam transaksi.');
   const next = row.status === 'Aktif' ? 'Terjual' : 'Aktif';
