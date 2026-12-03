@@ -5,7 +5,7 @@ const { newId, makeThumb, removeUploadedFile, removeReqFiles } = require('../uti
 
 const BASE_SQL = `
   SELECT p.id, p.user_id, p.nama, p.kategori, p.harga, p.kondisi, p.deskripsi, p.foto, p.status,
-         u.nama AS penjual, u.prodi AS prodi
+         u.nama AS penjual
   FROM products p
   JOIN users u ON u.id = p.user_id`;
 
@@ -19,7 +19,6 @@ const toApi = (r, me) => ({
   deskripsi: r.deskripsi || '',
   foto: r.foto,
   penjual: r.penjual,
-  prodi: r.prodi || '',
   isMine: r.user_id === me,
   status: r.status
 });
