@@ -78,12 +78,13 @@
           <span id="pay-total" class="amount">Rp75.000</span>
         </div>
 
-        <p class="helper-note">Biaya layanan Rp2.000 dipotong dari penjual</p>
+        <p class="helper-note" id="pay-fee">Memuat biaya layanan…</p>
       </aside>
 
       <!-- Kanan: Metode Pembayaran -->
       <section class="checkout-card">
         <h2 class="card-heading">Metode Pembayaran</h2>
+        <p id="payment-mode-note" role="status" style="padding:12px;border:1px solid #0F6B66;border-radius:8px;margin-bottom:16px;">Memuat metode pembayaran…</p>
 
         <div class="payment-tabs">
           <button type="button" class="payment-tab-btn active" data-method="QRIS">QRIS / e-wallet</button>
@@ -94,7 +95,7 @@
         <div id="panel-qris">
           <div class="payment-inner-box qris-center">
             <div class="qris-frame"><img id="qris-image" alt="QRIS pembayaran" hidden /><span id="qris-unavailable">QRIS belum tersedia</span></div>
-            <strong style="font-size: 14px;">MABAR Official</strong>
+            <strong style="font-size: 14px;" id="qris-owner">MABAR Official</strong>
           </div>
 
           <div class="payment-bottom-grid" style="align-items: center;">
@@ -102,7 +103,7 @@
               <span>📄↑</span>
               <span class="proof-label">Unggah Bukti Bayar</span>
             </button>
-            <button type="button" class="btn-atur-jadwal" id="btn-submit-qris">Kirim Bukti Bayar</button>
+            <button type="button" class="btn-atur-jadwal" id="btn-submit-qris" disabled>Kirim Bukti Bayar</button>
           </div>
         </div>
 
@@ -118,7 +119,7 @@
             <div class="rekening-box">
               <div class="rekening-label">NOMOR REKENING</div>
               <div id="display-rekening" class="rekening-number">—</div>
-              <div style="font-size: 13px; font-weight: 700;">MABAR Official</div>
+              <div style="font-size: 13px; font-weight: 700;" id="bank-owner">MABAR Official</div>
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 10px;">
@@ -126,17 +127,19 @@
                 <span>📄↑</span>
                 <span class="proof-label">Unggah Bukti Bayar</span>
               </button>
-              <button type="button" class="btn-atur-jadwal" id="btn-submit-bank">Kirim Bukti Bayar</button>
+              <button type="button" class="btn-atur-jadwal" id="btn-submit-bank" disabled>Kirim Bukti Bayar</button>
             </div>
           </div>
         </div>
 
-        <input type="file" id="bukti-bayar-input" accept="image/*" class="hidden" />
+        <button type="button" class="btn-upload-proof" id="btn-generate-proof" hidden style="margin-top:16px;">Buat Bukti Simulasi</button>
+        <input type="file" id="bukti-bayar-input" accept="image/jpeg,image/png,image/webp" class="hidden" />
+        <p class="helper-note" id="proof-status" role="status">Bukti gambar JPG, PNG, atau WEBP, maksimal 5 MB.</p>
       </section>
     </div>
   </main>
 
   <script src="/js/api.js"></script>
-  <script src="/js/pembayaran.js"></script>
+  <script src="/js/pembayaran.js?v=simulation-1"></script>
 </body>
 </html>
