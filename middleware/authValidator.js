@@ -3,7 +3,7 @@ const { removeReqFiles } = require('../utils/helpers');
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const validateRegister = (req, res, next) => {
-  const { nama, npm, email, password } = req.body;
+  const { nama, npm, email, password } = req.body || {};
   const fail = (code, message) => {
     removeReqFiles(req);
     return res.status(400).json({ success: false, code, message });
@@ -29,7 +29,7 @@ const validateRegister = (req, res, next) => {
 };
 
 const validateLogin = (req, res, next) => {
-  const { username, password } = req.body;
+  const { username, password } = req.body || {};
 
   if (typeof username !== 'string' || !username.trim() || username.length > 254 || typeof password !== 'string' || !password.length || password.length > 128) {
     return res.status(400).json({
