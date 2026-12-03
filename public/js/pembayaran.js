@@ -10,7 +10,9 @@ const displayRekening = document.getElementById('display-rekening');
 const buktiInput = document.getElementById('bukti-bayar-input');
 
 let activeMethod = 'QRIS';
-let selectedRek = '8234 9876 9865';
+let selectedRek = '';
+let options = {};
+let submitting = false;
 
 async function loadOrder() {
   const res = await fetch(`/api/orders/${orderId}`);
@@ -22,10 +24,18 @@ async function loadOrder() {
   }
 
   const o = result.data;
-  const formattedPrice = 'Rp' + Number(o.harga).toLocaleString('id-ID');
+  options = o.paymentOptions || {};
+  document.getElementById('bank-name').textContent = options.bankName || 'Bank belum tersedia';
+  displayRekening.textContent = options.bankAccount || 'Belum dikonfigurasi';
+  const qr = document.getElementById('qris-image');
+  if (options.qrisImage) { qr.src = options.qrisImage; qr.hidden = false; document.getElementById('qris-unavailable').hidden = true; }
+  document.getElementById('btn-submit-qris').disabled = !options.qrisImage;
+  document.getElementById('btn-submit-bank').disabled = !(options.bankName && options.bankAccount);
+  if (o.pembayaranStatus === 'Terkonfirmasi' || o.status !== 'Menunggu Pembayaran') { window.location.replace('/jadwal-cod.html?orderId=' + encodeURIComponent(orderId)); return; }
+  const formattedPrice = 'Rp' + Number(o.totalHarga).toLocaleString('id-ID');
   document.getElementById('pay-foto').src = o.fotoProduk;
   document.getElementById('pay-nama').textContent = o.namaProduk;
-  document.getElementById('pay-penjual').textContent = `Penjual : ${esc(o.penjual)}`;
+  document.getElementById('pay-penjual').textContent = `Penjual : ${o.penjual}`;
   document.getElementById('pay-harga').textContent = formattedPrice;
   document.getElementById('pay-serah-terima').textContent = o.serahTerima;
   document.getElementById('pay-total').textContent = formattedPrice;
@@ -79,9 +89,12 @@ buktiInput.addEventListener('change', (e) => {
 
 // Submit pembayaran & lanjut ke Langkah 3 (Jadwal COD)
 async function submitPaymentAndContinue() {
+  if (submitting) return;
+  if (!buktiInput.files[0]) { alert('Unggah bukti pembayaran terlebih dahulu.'); return; }
+  submitting = true;
+  try {
   const formData = new FormData();
   formData.append('metode', activeMethod);
-  formData.append('bankDipilih', `BCA - ${selectedRek}`);
   if (buktiInput.files[0]) {
     formData.append('buktiBayar', buktiInput.files[0]);
   }
@@ -97,7 +110,9 @@ async function submitPaymentAndContinue() {
     return;
   }
 
+  alert('Bukti tersimpan. Tunggu penjual mengonfirmasi pembayaran.');
   window.location.href = `/jadwal-cod.html?orderId=${orderId}`;
+  } catch (_) { alert('Gagal terhubung ke server.'); } finally { submitting = false; }
 }
 
 document.getElementById('btn-submit-qris').addEventListener('click', submitPaymentAndContinue);
