@@ -8,8 +8,8 @@ const BASE_SQL = `
   SELECT b.*,
          tp.nama AS t_nama, tp.harga AS t_harga, tp.kondisi AS t_kondisi, tp.foto AS t_foto,
          op.nama AS o_nama, op.harga AS o_harga, op.kondisi AS o_kondisi, op.foto AS o_foto,
-         pu.nama AS proposer_nama, pu.prodi AS proposer_prodi,
-         ou.nama AS owner_nama, ou.prodi AS owner_prodi,
+         pu.nama AS proposer_nama,
+         ou.nama AS owner_nama,
          c.id AS cod_id, c.lokasi AS cod_lokasi, c.waktu_pertemuan, c.catatan AS cod_catatan,
          c.penjual_setuju, c.status_cod
   FROM barters b
@@ -29,7 +29,6 @@ const toApi = (b, me) => {
     direction: isOwner ? 'masuk' : 'terkirim',
     penawar: otherName,
     penawarId: isOwner ? b.proposer_id : b.owner_id,
-    prodi: (isOwner ? b.proposer_prodi : b.owner_prodi) || '',
     initials: initialsOf(otherName),
     avatarBg: colorFor(otherName),
     targetProductId: b.target_product_id,
