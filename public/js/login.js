@@ -72,7 +72,8 @@ loginForm.addEventListener('submit', async (e) => {
 // Kontrol Modal Lupa Kata Sandi
 openForgotBtn.addEventListener('click', () => {
   resetForm.reset();
-  document.getElementById('reset-username').value = usernameInput.value.trim();
+  document.getElementById('reset-username').value = usernameInput.value.includes('@') ? usernameInput.value.trim() : '';
+  document.getElementById('reset-feedback').textContent = '';
   appWrapper.classList.add('blurred');
   modalForgot.classList.add('active');
 });
@@ -84,6 +85,30 @@ modalForgot.addEventListener('click', (e) => {
   }
 });
 
+const sendCode = document.getElementById('send-reset-code');
+const resetEmail = document.getElementById('reset-username');
+const feedback = document.getElementById('reset-feedback');
+resetEmail.addEventListener('input', () => { document.getElementById('reset-verify').value = ''; feedback.textContent = ''; });
+sendCode.addEventListener('click', async () => {
+  if (!resetEmail.reportValidity() || sendCode.disabled) return;
+  sendCode.disabled = true;
+  feedback.textContent = 'Memproses permintaan OTP...';
+  try {
+    const res = await fetch('/api/auth/reset-password/request', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: resetEmail.value.trim() })
+    });
+    const data = await res.json();
+    feedback.textContent = data.message;
+    if (res.ok) {
+      document.getElementById('reset-verify').focus();
+      setTimeout(() => { sendCode.disabled = false; }, 60000);
+      return;
+    }
+  } catch (_) { feedback.textContent = 'Gagal terhubung ke server.'; }
+  sendCode.disabled = false;
+});
+
 resetForm.addEventListener('submit', async (e) => {
   e.preventDefault();
 
@@ -92,7 +117,7 @@ resetForm.addEventListener('submit', async (e) => {
   const confirmPassword = document.getElementById('confirm-password').value;
 
   if (!username || newPassword !== confirmPassword || !newPassword.trim() || newPassword.length < 6 || newPassword.length > 128) {
-    alert('Isi identitas akun dan pastikan kata sandi baru 6–128 karakter serta konfirmasinya sama.');
+    alert('Isi email akun dan pastikan kata sandi baru 6–128 karakter serta konfirmasinya sama.');
     return;
   }
   const submit = resetForm.querySelector('[type=submit]');
@@ -113,7 +138,7 @@ resetForm.addEventListener('submit', async (e) => {
     const result = await response.json();
 
     if (!response.ok) {
-      alert(result.message);
+      feedback.textContent = result.message;
       return;
     }
 
