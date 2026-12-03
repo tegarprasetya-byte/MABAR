@@ -61,7 +61,7 @@ function renderCatalog() {
     )
     .join('');
 
-  const totalPages = Math.max(3, Math.ceil(allProducts.length / itemsPerPage));
+  const totalPages = Math.max(1, Math.ceil(allProducts.length / itemsPerPage));
   let buttonsHtml = `<button class="page-btn" onclick="changePage(${Math.max(1, currentPage - 1)})">&lt;</button>`;
   for (let i = 1; i <= totalPages; i++) {
     buttonsHtml += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
