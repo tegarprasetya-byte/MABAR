@@ -57,7 +57,12 @@
       session.clear();
       window.history.replaceState(null, '', '/login.html');
     } else if (session.token && session.user) {
-      window.location.replace(session.user.role === 'admin' ? '/admin-beranda.html' : '/beranda.html');
+      originalFetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + session.token } }).then(async function (res) {
+        if (!res.ok) { session.clear(); return; }
+        const result = await res.json();
+        session.save(session.token, result.user);
+        window.location.replace(result.user.role === 'admin' ? '/admin-beranda.html' : '/beranda.html');
+      }).catch(function () { session.clear(); });
     }
   }
 
