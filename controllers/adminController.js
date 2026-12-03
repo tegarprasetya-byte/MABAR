@@ -88,7 +88,7 @@ const moderateProduct = h(async (req, res) => {
   if (!rows[0]) throw new HttpError(404, 'Produk tidak ditemukan.');
 
   const { action } = req.body;
-  if (rows[0].status === 'Terjual') throw new HttpError(409, 'Produk terjual tidak dapat diaktifkan kembali oleh moderasi.');
+  if (['Terjual','Direservasi'].includes(rows[0].status)) throw new HttpError(409, 'Produk terjual tidak dapat diaktifkan kembali oleh moderasi.');
   const status = action === 'takedown' ? 'Ditarik' : 'Aktif';
   await db.query('UPDATE products SET status = ? WHERE id = ?', [status, req.params.id]);
   await kirimNotifikasi(
