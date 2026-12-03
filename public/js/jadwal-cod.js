@@ -30,6 +30,9 @@ const chkSetuju = document.getElementById('chk-penjual-setuju');
 const btnKirimJadwal = document.getElementById('btn-kirim-jadwal');
 
 let isScheduleSent = false;
+let order = null;
+let isSeller = false;
+let busy = false;
 
 async function loadCodSummary() {
   const res = await fetch(`/api/orders/${orderId}`);
@@ -41,7 +44,18 @@ async function loadCodSummary() {
   }
 
   const o = result.data;
+  order = o;
   const me = window.mabarSession.user;
+  isSeller = me.id === o.penjualId;
+  chkSetuju.disabled = !isSeller || !o.jadwalTerkirim || o.penjualSetuju;
+  if (o.pembayaranStatus !== 'Terkonfirmasi') {
+    btnKirimJadwal.textContent = isSeller && o.pembayaranStatus === 'Sudah Dibayar' ? 'Konfirmasi Pembayaran' : o.status === 'Menunggu Pembayaran' && !isSeller ? 'Lanjut Pembayaran' : 'Menunggu Konfirmasi Pembayaran';
+    btnKirimJadwal.disabled = !(isSeller && o.pembayaranStatus === 'Sudah Dibayar') && !(o.status === 'Menunggu Pembayaran' && !isSeller);
+  } else if (o.penjualSetuju) { btnKirimJadwal.textContent = isSeller ? 'Jadwal Disetujui' : 'Barang Sudah Diterima'; btnKirimJadwal.disabled = isSeller; }
+  else if (isSeller) { btnKirimJadwal.textContent = 'Setujui Jadwal'; btnKirimJadwal.disabled = !o.jadwalTerkirim; }
+  if (o.status === 'Selesai' || o.status === 'Dibatalkan') { btnKirimJadwal.disabled = true; btnKirimJadwal.textContent = o.status; }
+  if (isSeller && o.buktiBayar) { const a = document.createElement('a'); a.href = o.buktiBayar; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Lihat bukti pembayaran'; btnKirimJadwal.before(a); }
+  if (!isSeller && o.status === 'Menunggu Pembayaran') { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Batalkan Pesanan'; b.className = 'btn-report-red'; b.onclick = () => changeOrder('cancel'); btnKirimJadwal.after(b); }
   otherUserId = me && me.id === o.pembeliId ? o.penjualId : o.pembeliId;
   orderProductId = o.productId;
   document.getElementById('cod-foto').src = o.fotoProduk;
@@ -59,7 +73,7 @@ function syncSummaryPreview() {
   document.getElementById('sum-cod-lokasi').textContent = lokasiInput.value || '-';
 
   const rawTime = waktuInput.value.trim();
-  const match = rawTime.match(/^(.*?\d{4})\s+(.*)$/);
+  const match = rawTime.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/);
   if (match) {
     document.getElementById('sum-cod-tanggal').textContent = match[1];
     document.getElementById('sum-cod-jam').textContent = match[2];
@@ -70,7 +84,7 @@ function syncSummaryPreview() {
 }
 
 function toggleEditLock() {
-  const locked = chkSetuju.checked;
+  const locked = isSeller || chkSetuju.checked || order?.pembayaranStatus !== 'Terkonfirmasi';
   lokasiInput.disabled = locked;
   waktuInput.disabled = locked;
   catatanInput.disabled = locked;
@@ -80,7 +94,17 @@ lokasiInput.addEventListener('input', syncSummaryPreview);
 waktuInput.addEventListener('input', syncSummaryPreview);
 chkSetuju.addEventListener('change', toggleEditLock);
 
+async function changeOrder(action) {
+  if (busy || !confirm('Lanjutkan tindakan ini?')) return;
+  busy = true;
+  try { const res = await fetch('/api/orders/' + encodeURIComponent(orderId) + '/' + action, {method:'PATCH'}); const data = await res.json(); alert(data.message); if (res.ok) location.reload(); } catch (_) { alert('Gagal terhubung ke server.'); } finally { busy = false; }
+}
 btnKirimJadwal.addEventListener('click', async () => {
+  if (!order || busy) return;
+  if (order.status === 'Menunggu Pembayaran' && !isSeller) { location.href = '/pembayaran.html?orderId=' + encodeURIComponent(orderId); return; }
+  if (isSeller && order.pembayaranStatus === 'Sudah Dibayar') return changeOrder('confirm-payment');
+  if (!isSeller && order.status === 'COD Disetujui') return changeOrder('complete');
+  if (isSeller && !chkSetuju.checked) { alert('Centang persetujuan jadwal terlebih dahulu.'); return; }
   if (isScheduleSent) {
     openChatWithOther();
     return;
