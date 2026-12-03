@@ -1,121 +1,96 @@
-const params = new URLSearchParams(window.location.search);
-const orderId = params.get('orderId');
-if (!orderId) window.location.href = '/beranda.html';
-
+const orderId = new URLSearchParams(location.search).get('orderId');
+const byId = id => document.getElementById(id);
 const tabButtons = document.querySelectorAll('.payment-tab-btn');
-const panelQris = document.getElementById('panel-qris');
-const panelBank = document.getElementById('panel-bank');
-const bankCards = document.querySelectorAll('.bank-option-card');
-const displayRekening = document.getElementById('display-rekening');
-const buktiInput = document.getElementById('bukti-bayar-input');
-
-let activeMethod = 'QRIS';
-let selectedRek = '';
-let options = {};
-let submitting = false;
-
+const buktiInput = byId('bukti-bayar-input');
+const buttons = [byId('btn-submit-qris'),byId('btn-submit-bank')];
+let activeMethod = 'QRIS', options = {}, order = null, proof = null, submitting = false;
+const rupiah = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+function available(method) {
+  return Boolean(order && order.status === 'Menunggu Pembayaran' && order.pembeliId === window.mabarSession.user?.id &&
+    (options.simulation || (method === 'QRIS' ? options.qrisImage : options.bankName && options.bankAccount)));
+}
+function syncButtons() {
+  buttons[0].disabled = submitting || !available('QRIS');
+  buttons[1].disabled = submitting || !available('Transfer Bank');
+  byId('btn-generate-proof').hidden = !options.simulation || !available(activeMethod);
+  byId('btn-generate-proof').disabled = submitting;
+  buktiInput.disabled = submitting;
+  buttons.forEach(b => b.textContent = submitting ? 'Mengirim…' : options.simulation ? 'Kirim Bukti Simulasi' : 'Kirim Bukti Bayar');
+}
+function setProof(file) {
+  proof = file;
+  document.querySelectorAll('.proof-label').forEach(el => el.textContent = file ? file.name : 'Unggah Bukti Bayar');
+  byId('proof-status').textContent = file ? 'Bukti siap dikirim: ' + file.name : 'Bukti gambar JPG, PNG, atau WEBP, maksimal 5 MB.';
+}
 async function loadOrder() {
-  const res = await fetch(`/api/orders/${orderId}`);
-  const result = await res.json();
-  if (!result.success) {
-    alert(result.message);
-    window.location.href = '/beranda.html';
-    return;
-  }
-
-  const o = result.data;
-  options = o.paymentOptions || {};
-  document.getElementById('bank-name').textContent = options.bankName || 'Bank belum tersedia';
-  displayRekening.textContent = options.bankAccount || 'Belum dikonfigurasi';
-  const qr = document.getElementById('qris-image');
-  if (options.qrisImage) { qr.src = options.qrisImage; qr.hidden = false; document.getElementById('qris-unavailable').hidden = true; }
-  document.getElementById('btn-submit-qris').disabled = !options.qrisImage;
-  document.getElementById('btn-submit-bank').disabled = !(options.bankName && options.bankAccount);
-  if (o.pembayaranStatus === 'Terkonfirmasi' || o.status !== 'Menunggu Pembayaran') { window.location.replace('/jadwal-cod.html?orderId=' + encodeURIComponent(orderId)); return; }
-  const formattedPrice = 'Rp' + Number(o.totalHarga).toLocaleString('id-ID');
-  document.getElementById('pay-foto').src = o.fotoProduk;
-  document.getElementById('pay-nama').textContent = o.namaProduk;
-  document.getElementById('pay-penjual').textContent = `Penjual : ${o.penjual}`;
-  document.getElementById('pay-harga').textContent = formattedPrice;
-  document.getElementById('pay-serah-terima').textContent = o.serahTerima;
-  document.getElementById('pay-total').textContent = formattedPrice;
-}
-
-// Switch tab QRIS / Transfer Bank
-tabButtons.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    tabButtons.forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-    activeMethod = btn.dataset.method;
-
-    if (activeMethod === 'QRIS') {
-      panelQris.classList.remove('hidden');
-      panelBank.classList.add('hidden');
-    } else {
-      panelQris.classList.add('hidden');
-      panelBank.classList.remove('hidden');
-    }
-  });
-});
-
-// Pilih nomor rekening BCA
-bankCards.forEach((card) => {
-  card.addEventListener('click', () => {
-    bankCards.forEach((c) => {
-      c.classList.remove('selected');
-      c.querySelector('input[type="radio"]').checked = false;
-      c.querySelector('.bank-pill-status').textContent = 'Pilih';
-    });
-
-    card.classList.add('selected');
-    card.querySelector('input[type="radio"]').checked = true;
-    card.querySelector('.bank-pill-status').textContent = 'Dipilih';
-    selectedRek = card.dataset.rek;
-    displayRekening.textContent = selectedRek;
-  });
-});
-
-// Upload bukti bayar
-document.getElementById('btn-proof-qris').addEventListener('click', () => buktiInput.click());
-document.getElementById('btn-proof-bank').addEventListener('click', () => buktiInput.click());
-
-buktiInput.addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  document.querySelectorAll('.proof-label').forEach((lbl) => {
-    lbl.textContent = file.name;
-  });
-});
-
-// Submit pembayaran & lanjut ke Langkah 3 (Jadwal COD)
-async function submitPaymentAndContinue() {
-  if (submitting) return;
-  if (!buktiInput.files[0]) { alert('Unggah bukti pembayaran terlebih dahulu.'); return; }
-  submitting = true;
+  if (!orderId) { location.replace('/beranda.html'); return; }
   try {
-  const formData = new FormData();
-  formData.append('metode', activeMethod);
-  if (buktiInput.files[0]) {
-    formData.append('buktiBayar', buktiInput.files[0]);
-  }
-
-  const res = await fetch(`/api/orders/${orderId}/payment`, {
-    method: 'PUT',
-    body: formData
-  });
-
-  const result = await res.json();
-  if (!res.ok) {
-    alert(result.message);
-    return;
-  }
-
-  alert('Bukti tersimpan. Tunggu penjual mengonfirmasi pembayaran.');
-  window.location.href = `/jadwal-cod.html?orderId=${orderId}`;
-  } catch (_) { alert('Gagal terhubung ke server.'); } finally { submitting = false; }
+    const res = await fetch('/api/orders/' + encodeURIComponent(orderId));
+    const result = await res.json();
+    if (!res.ok || !result.success) { byId('payment-mode-note').textContent = result.message || 'Pesanan tidak tersedia.'; return; }
+    const o = result.data; order = o;
+    options = o.paymentOptions || {};
+    if (o.pembayaranStatus === 'Terkonfirmasi' || o.status !== 'Menunggu Pembayaran') { location.replace('/jadwal-cod.html?orderId=' + encodeURIComponent(orderId)); return; }
+    byId('payment-mode-note').textContent = options.simulation ? 'MODE SIMULASI — tidak ada transfer uang. Buat atau unggah gambar bukti uji, lalu kirim untuk dikonfirmasi penjual.' : 'Bayar hanya melalui metode yang telah dikonfigurasi.';
+    byId('bank-name').textContent = options.bankName || 'Bank belum tersedia';
+    byId('display-rekening').textContent = options.simulation ? 'DEMO — bukan rekening' : options.bankAccount || 'Belum dikonfigurasi';
+    byId('qris-owner').textContent = options.simulation ? 'MABAR • Simulasi' : 'MABAR Official';
+    byId('bank-owner').textContent = options.simulation ? 'MABAR • Simulasi' : 'MABAR Official';
+    const qr = byId('qris-image');
+    if (options.simulation) { qr.hidden = true; byId('qris-unavailable').textContent = 'QRIS SIMULASI — tidak dapat dipindai'; }
+    else if (options.qrisImage) { qr.src = options.qrisImage; qr.hidden = false; byId('qris-unavailable').hidden = true; }
+    byId('pay-foto').src = o.fotoProduk;
+    byId('pay-nama').textContent = o.namaProduk;
+    byId('pay-penjual').textContent = 'Penjual : ' + o.penjual;
+    byId('pay-harga').textContent = rupiah(o.harga);
+    byId('pay-serah-terima').textContent = o.serahTerima;
+    byId('pay-total').textContent = rupiah(o.totalHarga);
+    byId('pay-fee').textContent = 'Biaya layanan ' + rupiah(o.platformFeeAmount) + ' dipotong dari penjual' + (options.simulation ? ' (simulasi)' : '');
+    syncButtons();
+  } catch (_) { byId('payment-mode-note').textContent = 'Gagal memuat pesanan. Muat ulang halaman.'; }
 }
-
-document.getElementById('btn-submit-qris').addEventListener('click', submitPaymentAndContinue);
-document.getElementById('btn-submit-bank').addEventListener('click', submitPaymentAndContinue);
-
+tabButtons.forEach(btn => btn.addEventListener('click', () => {
+  if (submitting) return;
+  tabButtons.forEach(b => b.classList.remove('active'));
+  btn.classList.add('active'); activeMethod = btn.dataset.method;
+  byId('panel-qris').classList.toggle('hidden',activeMethod !== 'QRIS');
+  byId('panel-bank').classList.toggle('hidden',activeMethod === 'QRIS');
+  buktiInput.value = ''; setProof(null); syncButtons();
+}));
+for(const id of ['btn-proof-qris','btn-proof-bank']) byId(id).addEventListener('click',()=>{ if(available(activeMethod)&&!submitting)buktiInput.click(); });
+buktiInput.addEventListener('change',()=>{
+  const f=buktiInput.files[0]; if(!f)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024||!f.size){buktiInput.value='';setProof(null);alert('Pilih JPG, PNG, atau WEBP maksimal 5 MB.');return;}
+  setProof(f);
+});
+byId('btn-generate-proof').addEventListener('click',()=>{
+  if(!options.simulation||!available(activeMethod)||submitting)return;
+  const method=activeMethod;
+  const canvas=document.createElement('canvas');canvas.width=800;canvas.height=440;
+  const ctx=canvas.getContext('2d'); if(!ctx){alert('Tidak dapat membuat gambar. Unggah gambar uji.');return;}
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,800,440);
+  ctx.fillStyle='#0F6B66';ctx.fillRect(0,0,800,88);
+  ctx.fillStyle='#ffffff';ctx.font='bold 32px sans-serif';ctx.fillText('MABAR — BUKTI SIMULASI',32,55);
+  ctx.fillStyle='#172b29';ctx.font='24px sans-serif';
+  ctx.fillText('Metode: '+method,32,145);
+  ctx.fillText('Pesanan: '+order.id,32,195,736);
+  ctx.fillText('Nominal uji: '+rupiah(order.totalHarga),32,245);
+  ctx.fillText('TIDAK ADA DANA YANG DITRANSFER',32,330,736);
+  ctx.fillText('Hanya untuk pengujian alur MABAR',32,380);
+  canvas.toBlob(blob=>{if(blob&&method===activeMethod&&!submitting){buktiInput.value='';setProof(new File([blob],'bukti-simulasi.png',{type:'image/png'}));}},'image/png');
+});
+async function submitPaymentAndContinue(){
+ if(submitting||!available(activeMethod))return;
+ if(!proof){alert('Unggah bukti atau buat bukti simulasi terlebih dahulu.');return;}
+ submitting=true;syncButtons();
+ try{
+  const data=new FormData();data.append('metode',activeMethod);data.append('buktiBayar',proof);
+  const res=await fetch('/api/orders/'+encodeURIComponent(orderId)+'/payment',{method:'PUT',body:data});
+  const result=await res.json();
+  if(!res.ok||!result.success){alert(result.message||'Bukti gagal dikirim.');return;}
+  alert(result.message||'Bukti tersimpan. Tunggu konfirmasi penjual.');
+  location.href='/jadwal-cod.html?orderId='+encodeURIComponent(orderId);
+ }catch(_){alert('Gagal terhubung ke server. Coba kembali.');}finally{submitting=false;syncButtons();}
+}
+buttons.forEach(b=>b.addEventListener('click',submitPaymentAndContinue));
 loadOrder();
