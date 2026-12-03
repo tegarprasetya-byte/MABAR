@@ -3,7 +3,9 @@
 (function () {
   const TOKEN_KEY = 'mabar_token';
   const USER_KEY = 'mabar_user';
-  const page = window.location.pathname.split('/').pop() || '';
+  // Cloudflare Pages canonicalizes .html URLs to extensionless paths.
+  const slug = window.location.pathname.replace(/\/+$/, '').split('/').pop() || 'login';
+  const page = slug.endsWith('.html') ? slug : slug + '.html';
   const isAuthPage = page === 'login.html' || page === 'register.html';
 
   const session = {
@@ -64,9 +66,9 @@
     }
 
     const res = await originalFetch(input, init);
-    if (needsAuth && res.status === 401) {
+    if (needsAuth && (res.status === 401 || (res.status === 403 && (await res.clone().json().catch(() => ({}))).code === 'SUSPENDED'))) {
       session.clear();
-      window.location.replace('/login.html');
+      if (!isAuthPage) window.location.replace('/login.html');
     }
     return res;
   };
@@ -78,11 +80,12 @@
       window.history.replaceState(null, '', '/login.html');
     } else if (session.token && session.user) {
       originalFetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + session.token } }).then(async function (res) {
-        if (!res.ok) { session.clear(); return; }
+        if (!res.ok) { if (res.status === 401 || res.status === 403) session.clear(); return; }
         const result = await res.json();
+        if (!result.success || !result.user || !session.token) return;
         session.save(session.token, result.user);
         window.location.replace(result.user.role === 'admin' ? '/admin-beranda.html' : '/beranda.html');
-      }).catch(function () { session.clear(); });
+      }).catch(function () { /* Network errors are not invalid credentials. */ });
     }
   }
 
