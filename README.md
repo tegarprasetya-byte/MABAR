@@ -104,3 +104,10 @@ Catatan:
 - Konfigurasikan BREVO_API_KEY dan RESET_SENDER_EMAIL (alamat pengirim terverifikasi di Brevo) di environment server. Jangan commit kredensial. Jika belum tersedia, reset akan mengembalikan status 503.
 - Uji login, permintaan OTP, OTP salah, kedaluwarsa, penggunaan ulang, reset berhasil, serta login ulang menggunakan password baru. OTP berlaku 10 menit, maksimal 5 tebakan per kode, jeda kirim 60 detik per akun.
 - Semua sesi yang dibuat sebelum perubahan credentialVersion harus login ulang. Password lama tetap berlaku selama tidak direset.
+
+## Catatan transaksi sebelum deploy
+
+- Metode pembayaran nyata dinonaktifkan jika MABAR_BANK_NAME + MABAR_BANK_ACCOUNT atau MABAR_QRIS_IMAGE_URL belum dikonfigurasi. Jangan gunakan nomor rekening atau QRIS dummy. Verifikasi penerimaan dana dilakukan manual oleh penjual; belum ada payment gateway atau pencairan otomatis.
+- COD menggunakan waktu WIB. Pembeli mengajukan jadwal, penjual menyetujui, dan pembeli menandai barang diterima. Barter memiliki COD tersendiri; kedua pihak mengonfirmasi penyerahan barang/tambahan uang.
+- Terapkan migration 002 pada salinan database setelah 001. Tinjau barter accepted lama sebelum mengaktifkan aplikasi karena reservasi historis belum dapat disimpulkan otomatis.
+- Dokumen KTM/bukti bayar/laporan dilindungi pada endpoint aplikasi. Jika file asli pernah di-commit ke repository publik, perlindungan endpoint tidak menghapus akses historis GitHub. Audit file dan riwayat sebelum deploy.
