@@ -20,7 +20,7 @@ const register = h(async (req, res) => {
   const ktmPath = `/uploads/${req.file.filename}`;
 
   const [existing] = await db.query(
-    'SELECT id, email, npm, status, ktm_path FROM users WHERE LOWER(email) = ? OR npm = ?',
+    'SELECT id, email, npm, status, ktm_path, password_hash FROM users WHERE LOWER(email) = ? OR npm = ?',
     [email, npm]
   );
 
@@ -32,6 +32,7 @@ const register = h(async (req, res) => {
       prev.email.toLowerCase() === email && prev.npm === npm;
 
     if (resubmit) {
+      if (!verifyPassword(password, prev.password_hash)) { removeReqFiles(req); return res.status(403).json({success:false,message:'Gunakan kata sandi akun sebelumnya atau reset melalui OTP sebelum mengajukan ulang KTM.'}); }
       await db.query(
         "UPDATE users SET nama = ?, password_hash = ?, ktm_path = ?, status = 'pending', reject_reason = '' WHERE id = ?",
         [nama, hashPassword(password), ktmPath, prev.id]
