@@ -282,10 +282,14 @@ const saveCodSchedule = h(async (req, res) => {
   const conn = await db.pool.getConnection();
   try {
     await conn.beginTransaction();
-    if (order.cod_id) {
+    const [lockedOrder] = await conn.query('SELECT status FROM orders WHERE id = ? FOR UPDATE', [order.id]);
+    if (!lockedOrder[0] || !['Sudah Dibayar','Menunggu Persetujuan COD'].includes(lockedOrder[0].status)) throw new HttpError(409, 'Status pesanan telah berubah.');
+    const [lockedCod] = await conn.query('SELECT id, lokasi, waktu_pertemuan FROM informasi_cod WHERE transaksi_id = ? FOR UPDATE', [order.id]);
+    if (agreed && (!lockedCod[0] || lockedCod[0].lokasi !== lokasi.trim() || lockedCod[0].waktu_pertemuan !== tanggalJam.trim())) throw new HttpError(409, 'Jadwal telah berubah. Muat ulang halaman.');
+    if (lockedCod[0]) {
       await conn.query(
         'UPDATE informasi_cod SET lokasi = ?, waktu_pertemuan = ?, catatan = ?, penjual_setuju = ?, status_cod = ? WHERE id = ?',
-        [...values, order.cod_id]
+        [...values, lockedCod[0].id]
       );
     } else {
       await conn.query(
