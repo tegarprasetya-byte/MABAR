@@ -41,20 +41,21 @@ const validateLogin = (req, res, next) => {
   next();
 };
 
-const validateResetPassword = (req, res, next) => {
-  const { username, verify, newPassword, confirmPassword } = req.body;
-
-  if (typeof username !== 'string' || !username.trim() || username.length > 254) {
-    return res.status(400).json({
-      success: false,
-      message: 'Isi email atau NPM akun.'
-    });
+const validateResetEmail = (req, res, next) => {
+  const email = req.body?.username;
+  if (typeof email !== 'string' || email.trim().length > 150 || !EMAIL_RE.test(email.trim())) {
+    return res.status(400).json({ success: false, message: 'Masukkan alamat email akun yang valid.' });
   }
+  next();
+};
 
-  if (typeof verify !== 'string' || !verify.trim() || verify.length > 254) {
+const validateResetPassword = (req, res, next) => {
+  const { verify, newPassword, confirmPassword } = req.body || {};
+
+  if (typeof verify !== 'string' || !/^\d{6}$/.test(verify)) {
     return res.status(400).json({
       success: false,
-      message: 'Isi NPM (jika username kamu email) atau email (jika username kamu NPM) untuk verifikasi.'
+      message: 'Masukkan kode OTP 6 digit dari email.'
     });
   }
 
@@ -85,5 +86,6 @@ const validateResetPassword = (req, res, next) => {
 module.exports = {
   validateRegister,
   validateLogin,
+  validateResetEmail,
   validateResetPassword
 };
