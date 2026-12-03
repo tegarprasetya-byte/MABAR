@@ -4,7 +4,10 @@ const HttpError = require('../utils/httpError');
 const { newId, removeUploadedFile, removeReqFiles } = require('../utils/helpers');
 const { kirimNotifikasi } = require('../utils/notify');
 
-const DEFAULT_BANK = 'BCA - 8234 9876 9865';
+const bankName = () => process.env.MABAR_BANK_NAME || '';
+const bankAccount = () => process.env.MABAR_BANK_ACCOUNT || '';
+const qrisImage = () => /^https:\/\//.test(process.env.MABAR_QRIS_IMAGE_URL || '') ? process.env.MABAR_QRIS_IMAGE_URL : '';
+const DEFAULT_BANK = '';
 const BATAS_BAYAR_JAM = 24;
 
 // Transaksi (orders) + Pembayaran (+ subtipe TransferBank / EWalletQRIS) + InformasiCOD
@@ -38,6 +41,7 @@ const toApi = (o) => ({
   batasWaktu: o.batas_waktu,
   metodePembayaran: o.metode || 'QRIS',
   bankDipilih: o.nama_bank ? `${o.nama_bank} - ${o.nomor_rekening}` : DEFAULT_BANK,
+  paymentOptions: { bankName: bankName(), bankAccount: bankAccount(), qrisImage: qrisImage() },
   kodeQris: o.kode_qris || '',
   buktiBayar: o.bukti_bayar || null,
   pembayaranStatus: o.pembayaran_status || 'Menunggu',
@@ -72,18 +76,22 @@ const createOrder = h(async (req, res) => {
   const me = req.user.id;
   const { productId, serahTerima } = req.body;
 
-  const [prods] = await db.query('SELECT * FROM products WHERE id = ?', [productId]);
-  const product = prods[0];
+  const conn = await db.pool.getConnection();
+  let id, product;
+  try {
+    await conn.beginTransaction();
+  const [prods] = await conn.query('SELECT * FROM products WHERE id = ? FOR UPDATE', [productId]);
+  product = prods[0];
   if (!product) throw new HttpError(404, 'Produk tidak ditemukan.');
   if (product.user_id === me) throw new HttpError(400, 'Kamu tidak bisa membeli produk milikmu sendiri.');
   if (product.status !== 'Aktif') throw new HttpError(409, 'Produk ini sudah tidak tersedia.');
 
   // Cegah pesanan ganda (misalnya tombol terklik dua kali)
-  const [open] = await db.query(
-    "SELECT id FROM orders WHERE buyer_id = ? AND product_id = ? AND status = 'Menunggu Pembayaran' AND (batas_waktu IS NULL OR batas_waktu > ?) LIMIT 1",
-    [me, product.id, new Date()]
-  );
+  await conn.query("UPDATE orders SET status = 'Dibatalkan' WHERE product_id = ? AND status = 'Menunggu Pembayaran' AND batas_waktu < NOW()", [product.id]);
+  const [open] = await conn.query("SELECT id, buyer_id FROM orders WHERE product_id = ? AND status NOT IN ('Selesai','Dibatalkan') LIMIT 1", [product.id]);
   if (open[0]) {
+    if (open[0].buyer_id !== me) throw new HttpError(409, 'Produk sedang dipesan pengguna lain.');
+    await conn.commit();
     return res.json({
       success: true,
       message: 'Pesanan sebelumnya masih menunggu pembayaran.',
@@ -91,19 +99,16 @@ const createOrder = h(async (req, res) => {
     });
   }
 
-  const [feeRows] = await db.query('SELECT percentage FROM platform_fee_history WHERE active = 1 ORDER BY id DESC LIMIT 1');
+  const [feeRows] = await conn.query('SELECT percentage FROM platform_fee_history WHERE active = 1 ORDER BY id DESC LIMIT 1');
   const feePercent = feeRows[0] ? Number(feeRows[0].percentage) : 0;
   const total = product.harga * 1;
   const feeAmount = Math.round((total * feePercent) / 100);
 
-  const id = newId('ord');
+  id = newId('ord');
   const now = new Date();
   const batas = new Date(now.getTime() + BATAS_BAYAR_JAM * 60 * 60 * 1000);
   const payId = newId('pay');
 
-  const conn = await db.pool.getConnection();
-  try {
-    await conn.beginTransaction();
     await conn.query(
       `INSERT INTO orders
          (id, product_id, buyer_id, seller_id, nama_produk, foto_produk, harga, deskripsi, jumlah, total_harga,
@@ -123,7 +128,7 @@ const createOrder = h(async (req, res) => {
     );
     await conn.query(
       "INSERT INTO pembayaran_ewallet_qris (pembayaran_id, nama_ewallet, kode_qris) VALUES (?, 'QRIS', ?)",
-      [payId, `QRIS-MABAR-${id}`]
+      [payId, '']
     );
     await conn.commit();
   } catch (err) {
@@ -162,32 +167,40 @@ const submitPayment = h(async (req, res) => {
     throw new HttpError(409, 'Pesanan ini sudah melewati tahap pembayaran.');
   }
 
-  const { metode, bankDipilih } = req.body;
+  const { metode } = req.body;
+  if ((metode === 'Transfer Bank' && (!bankName() || !bankAccount())) || (metode === 'QRIS' && !qrisImage())) {
+    removeReqFiles(req); throw new HttpError(503, 'Metode pembayaran belum dikonfigurasi. Jangan transfer dana.');
+  }
+  if (order.pembayaran_status === 'Terkonfirmasi' || (!req.file && !order.bukti_bayar)) {
+    removeReqFiles(req); throw new HttpError(400, 'Bukti pembayaran wajib diunggah dan pembayaran terkonfirmasi tidak bisa diubah.');
+  }
   const bukti = req.file ? `/uploads/${req.file.filename}` : order.bukti_bayar;
 
   const conn = await db.pool.getConnection();
   try {
     await conn.beginTransaction();
+    const [locked] = await conn.query('SELECT status FROM orders WHERE id = ? FOR UPDATE', [order.id]);
+    const [payment] = await conn.query('SELECT status FROM pembayaran WHERE id = ? FOR UPDATE', [order.pembayaran_id]);
+    if (!locked[0] || !['Menunggu Pembayaran','Sudah Dibayar'].includes(locked[0].status) || payment[0]?.status === 'Terkonfirmasi') throw new HttpError(409, 'Status pembayaran telah berubah. Muat ulang halaman.');
     await conn.query(
       "UPDATE pembayaran SET metode = ?, bukti_bayar = ?, status = 'Sudah Dibayar' WHERE id = ?",
       [metode, bukti || null, order.pembayaran_id]
     );
 
     if (metode === 'Transfer Bank') {
-      const [bankName, ...rest] = String(bankDipilih || DEFAULT_BANK).split(' - ');
-      const rek = rest.join(' - ').trim() || order.nomor_rekening || '';
+      const rek = bankAccount();
       await conn.query('DELETE FROM pembayaran_ewallet_qris WHERE pembayaran_id = ?', [order.pembayaran_id]);
       await conn.query(
         `INSERT INTO pembayaran_transfer_bank (pembayaran_id, nama_bank, nomor_rekening) VALUES (?, ?, ?)
          ON DUPLICATE KEY UPDATE nama_bank = VALUES(nama_bank), nomor_rekening = VALUES(nomor_rekening)`,
-        [order.pembayaran_id, (bankName || 'BCA').trim().slice(0, 60), rek.slice(0, 40)]
+        [order.pembayaran_id, bankName().trim().slice(0, 60), rek.slice(0, 40)]
       );
     } else {
       await conn.query('DELETE FROM pembayaran_transfer_bank WHERE pembayaran_id = ?', [order.pembayaran_id]);
       await conn.query(
         `INSERT INTO pembayaran_ewallet_qris (pembayaran_id, nama_ewallet, kode_qris) VALUES (?, 'QRIS', ?)
          ON DUPLICATE KEY UPDATE nama_ewallet = VALUES(nama_ewallet), kode_qris = VALUES(kode_qris)`,
-        [order.pembayaran_id, `QRIS-MABAR-${order.id}`]
+        [order.pembayaran_id, '']
       );
     }
 
@@ -215,11 +228,12 @@ const submitPayment = h(async (req, res) => {
 const confirmPayment = h(async (req, res) => {
   const order = await loadOrder(req.params.id, req.user);
   if (!order || order.seller_id !== req.user.id) throw new HttpError(404, 'Pesanan tidak ditemukan.');
-  if (order.pembayaran_status !== 'Sudah Dibayar') {
+  if (order.status === 'Dibatalkan' || order.pembayaran_status !== 'Sudah Dibayar' || !order.bukti_bayar) {
     throw new HttpError(409, 'Pembeli belum mengunggah pembayaran untuk pesanan ini.');
   }
 
-  await db.query("UPDATE pembayaran SET status = 'Terkonfirmasi' WHERE id = ?", [order.pembayaran_id]);
+  const [changed] = await db.query("UPDATE pembayaran p JOIN orders o ON o.id = p.transaksi_id SET p.status = 'Terkonfirmasi' WHERE p.id = ? AND p.status = 'Sudah Dibayar' AND o.status <> 'Dibatalkan'", [order.pembayaran_id]);
+  if (!changed.affectedRows) throw new HttpError(409, 'Status pembayaran sudah berubah.');
   await kirimNotifikasi(order.buyer_id, 'pembayaran', `Pembayaran "${order.nama_produk}" sudah dikonfirmasi penjual.`, '/profil.html');
 
   res.json({ success: true, message: 'Pembayaran dikonfirmasi.' });
@@ -229,11 +243,12 @@ const confirmPayment = h(async (req, res) => {
 const cancelOrder = h(async (req, res) => {
   const order = await loadOrder(req.params.id, req.user);
   if (!order || order.buyer_id !== req.user.id) throw new HttpError(404, 'Pesanan tidak ditemukan.');
-  if (!['Menunggu Pembayaran', 'Sudah Dibayar', 'Menunggu Persetujuan COD'].includes(order.status)) {
+  if (order.status !== 'Menunggu Pembayaran') {
     throw new HttpError(409, `Pesanan berstatus "${order.status}" dan tidak bisa dibatalkan.`);
   }
 
-  await db.query("UPDATE orders SET status = 'Dibatalkan' WHERE id = ?", [order.id]);
+  const [cancelled] = await db.query("UPDATE orders SET status = 'Dibatalkan' WHERE id = ? AND status = 'Menunggu Pembayaran'", [order.id]);
+  if (!cancelled.affectedRows) throw new HttpError(409, 'Status pesanan sudah berubah.');
   await kirimNotifikasi(order.seller_id, 'pesanan', `${req.user.nama} membatalkan pesanan "${order.nama_produk}".`, '/profil.html');
 
   res.json({ success: true, message: 'Pesanan dibatalkan.' });
@@ -255,6 +270,10 @@ const saveCodSchedule = h(async (req, res) => {
 
   const { lokasi, tanggalJam, catatan, penjualSetuju } = req.body;
   const agreed = penjualSetuju === true || penjualSetuju === 'true';
+  if (order.pembayaran_status !== 'Terkonfirmasi') throw new HttpError(409, 'Tunggu konfirmasi pembayaran dari penjual sebelum mengatur COD.');
+  if (agreed && (req.user.id !== order.seller_id || !order.cod_id || lokasi.trim() !== order.cod_lokasi || tanggalJam.trim() !== order.waktu_pertemuan)) throw new HttpError(403, 'Penjual hanya boleh menyetujui jadwal yang telah diajukan.');
+  if (!agreed && req.user.id !== order.buyer_id) throw new HttpError(403, 'Jadwal diajukan oleh pembeli.');
+  if (order.status === 'COD Disetujui') throw new HttpError(409, 'Jadwal sudah disetujui.');
   const values = [
     lokasi.trim().slice(0, 150), tanggalJam.trim().slice(0, 80), catatan ? catatan.trim() : '',
     agreed ? 1 : 0, agreed ? 'Disetujui' : 'Menunggu Persetujuan'
@@ -303,15 +322,18 @@ const saveCodSchedule = h(async (req, res) => {
 const completeOrder = h(async (req, res) => {
   const order = await loadOrder(req.params.id, req.user);
   if (!order || order.buyer_id !== req.user.id) throw new HttpError(404, 'Pesanan tidak ditemukan.');
-  if (order.status !== 'COD Disetujui') {
+  if (order.status !== 'COD Disetujui' || order.pembayaran_status !== 'Terkonfirmasi') {
     throw new HttpError(409, 'Pesanan baru bisa diselesaikan setelah jadwal COD disetujui.');
   }
 
-  await db.query("UPDATE orders SET status = 'Selesai' WHERE id = ?", [order.id]);
-  await db.query("UPDATE pembayaran SET status = 'Terkonfirmasi' WHERE id = ?", [order.pembayaran_id]);
-  if (order.product_id) {
-    await db.query("UPDATE products SET status = 'Terjual' WHERE id = ? AND status = 'Aktif'", [order.product_id]);
-  }
+  const conn = await db.pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [done] = await conn.query("UPDATE orders SET status = 'Selesai' WHERE id = ? AND status = 'COD Disetujui'", [order.id]);
+    if (!done.affectedRows) throw new HttpError(409, 'Status pesanan sudah berubah.');
+    if (order.product_id) await conn.query("UPDATE products SET status = 'Terjual' WHERE id = ?", [order.product_id]);
+    await conn.commit();
+  } catch (err) { await conn.rollback(); throw err; } finally { conn.release(); }
   await kirimNotifikasi(order.seller_id, 'pesanan', `Pesanan "${order.nama_produk}" telah diselesaikan pembeli.`, '/profil.html');
 
   res.json({ success: true, message: 'Pesanan selesai.' });
