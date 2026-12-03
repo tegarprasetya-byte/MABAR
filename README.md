@@ -111,3 +111,6 @@ Catatan:
 - COD menggunakan waktu WIB. Pembeli mengajukan jadwal, penjual menyetujui, dan pembeli menandai barang diterima. Barter memiliki COD tersendiri; kedua pihak mengonfirmasi penyerahan barang/tambahan uang.
 - Terapkan migration 002 pada salinan database setelah 001. Tinjau barter accepted lama sebelum mengaktifkan aplikasi karena reservasi historis belum dapat disimpulkan otomatis.
 - Dokumen KTM/bukti bayar/laporan dilindungi pada endpoint aplikasi. Jika file asli pernah di-commit ke repository publik, perlindungan endpoint tidak menghapus akses historis GitHub. Audit file dan riwayat sebelum deploy.
+
+- Jalankan `npm test` untuk regresi validasi. Pengujian ini tidak menggantikan uji MySQL dan browser.
+- NPM dan email terverifikasi tidak bisa diubah langsung melalui profil; perubahan identitas memerlukan verifikasi admin. Nama tetap dapat diperbarui.
