@@ -31,6 +31,14 @@ loginForm.addEventListener('submit', async (e) => {
   const username = usernameInput.value.trim();
   const password = passwordInput.value;
 
+  if (!username || !password) {
+    loginErrorText.textContent = 'Email/NPM dan kata sandi wajib diisi.';
+    loginError.classList.add('show');
+    return;
+  }
+  const submit = loginForm.querySelector('[type=submit]');
+  if (submit.disabled) return;
+  submit.disabled = true;
   if (rememberCheckbox.checked && username) {
     localStorage.setItem('mabar_remembered_user', username);
   } else {
@@ -47,7 +55,7 @@ loginForm.addEventListener('submit', async (e) => {
     const result = await response.json();
 
     if (!response.ok) {
-      loginErrorText.textContent = result.message;
+      loginErrorText.textContent = result.message || 'Login gagal. Coba lagi.';
       loginError.classList.add('show');
       return;
     }
@@ -58,12 +66,13 @@ loginForm.addEventListener('submit', async (e) => {
   } catch (err) {
     loginErrorText.textContent = 'Gagal terhubung ke server.';
     loginError.classList.add('show');
-  }
+  } finally { submit.disabled = false; }
 });
 
 // Kontrol Modal Lupa Kata Sandi
 openForgotBtn.addEventListener('click', () => {
   resetForm.reset();
+  document.getElementById('reset-username').value = usernameInput.value.trim();
   appWrapper.classList.add('blurred');
   modalForgot.classList.add('active');
 });
@@ -78,10 +87,17 @@ modalForgot.addEventListener('click', (e) => {
 resetForm.addEventListener('submit', async (e) => {
   e.preventDefault();
 
-  const username = usernameInput.value.trim();
+  const username = document.getElementById('reset-username').value.trim();
   const newPassword = document.getElementById('new-password').value;
   const confirmPassword = document.getElementById('confirm-password').value;
 
+  if (!username || newPassword !== confirmPassword || !newPassword.trim() || newPassword.length < 6 || newPassword.length > 128) {
+    alert('Isi identitas akun dan pastikan kata sandi baru 6–128 karakter serta konfirmasinya sama.');
+    return;
+  }
+  const submit = resetForm.querySelector('[type=submit]');
+  if (submit.disabled) return;
+  submit.disabled = true;
   try {
     const response = await fetch('/api/auth/reset-password', {
       method: 'POST',
@@ -103,8 +119,13 @@ resetForm.addEventListener('submit', async (e) => {
 
     appWrapper.classList.remove('blurred');
     modalForgot.classList.remove('active');
+    window.mabarSession.clear();
+    usernameInput.value = username;
+    passwordInput.value = '';
+    resetForm.reset();
     alert(result.message);
+    passwordInput.focus();
   } catch (err) {
     alert('Gagal terhubung ke server.');
-  }
+  } finally { submit.disabled = false; }
 });
