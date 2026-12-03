@@ -91,7 +91,7 @@ const createBarterOffer = h(async (req, res) => {
   );
   if (dup[0]) throw new HttpError(409, 'Tawaran yang sama masih menunggu jawaban pemilik.');
 
-  const cash = Math.max(0, parseInt(String(tambahanUang || '').replace(/\D/g, ''), 10) || 0);
+  const cash = Number(tambahanUang || 0);
   const id = newId('barter');
 
   await db.query(
@@ -128,7 +128,21 @@ const respondBarterOffer = h(async (req, res) => {
   }
 
   const status = action === 'accept' ? 'accepted' : 'rejected';
-  await db.query('UPDATE barters SET status = ? WHERE id = ?', [status, barter.id]);
+  const conn = await db.pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    if (status === 'accepted') {
+      const ids = [barter.target_product_id, barter.offered_product_id].sort();
+      const [products] = await conn.query('SELECT id, status FROM products WHERE id IN (?) ORDER BY id FOR UPDATE', [ids]);
+      if (products.length !== 2 || products.some(p => p.status !== 'Aktif')) throw new HttpError(409, 'Salah satu produk tidak tersedia.');
+      const [orders] = await conn.query("SELECT id FROM orders WHERE product_id IN (?) AND status NOT IN ('Selesai','Dibatalkan') LIMIT 1", [ids]);
+      if (orders.length) throw new HttpError(409, 'Produk sedang dalam transaksi.');
+      await conn.query("UPDATE products SET status = 'Terjual' WHERE id IN (?)", [ids]);
+    }
+    const [changed] = await conn.query("UPDATE barters SET status = ? WHERE id = ? AND status = 'pending'", [status, barter.id]);
+    if (!changed.affectedRows) throw new HttpError(409, 'Tawaran sudah ditanggapi.');
+    await conn.commit();
+  } catch (err) { await conn.rollback(); throw err; } finally { conn.release(); }
   await kirimNotifikasi(
     barter.proposer_id, 'barter',
     `${req.user.nama} ${status === 'accepted' ? 'menerima' : 'menolak'} tawaran barter untuk "${barter.t_nama}".`,
@@ -137,7 +151,7 @@ const respondBarterOffer = h(async (req, res) => {
 
   res.json({
     success: true,
-    message: action === 'accept' ? 'Barter Diterima. Silahkan Lanjutkan Pesanan' : 'Barter Ditolak!',
+    message: action === 'accept' ? 'Barter diterima. Silakan atur jadwal COD.' : 'Barter Ditolak!',
     data: toApi({ ...barter, status }, me)
   });
 });
@@ -156,10 +170,13 @@ const saveBarterCod = h(async (req, res) => {
   }
 
   const { lokasi, tanggalJam, catatan, penjualSetuju } = req.body;
-  if (!lokasi || !String(lokasi).trim() || !tanggalJam || !String(tanggalJam).trim()) {
+  if (typeof lokasi !== 'string' || !lokasi.trim() || lokasi.length > 150 || typeof tanggalJam !== 'string' || !tanggalJam.trim() || tanggalJam.length > 80) {
     throw new HttpError(400, 'Lokasi serta Tanggal dan Jam pertemuan wajib diisi.');
   }
   const agreed = penjualSetuju === true || penjualSetuju === 'true';
+  if (barter.penjual_setuju) throw new HttpError(409, 'Jadwal sudah disetujui.');
+  if (agreed && (me !== barter.owner_id || !barter.cod_id || lokasi.trim() !== barter.cod_lokasi || tanggalJam.trim() !== barter.waktu_pertemuan)) throw new HttpError(403, 'Pemilik hanya boleh menyetujui jadwal yang diajukan.');
+  if (!agreed && me !== barter.proposer_id) throw new HttpError(403, 'Jadwal diajukan oleh pengaju barter.');
   const values = [
     String(lokasi).trim().slice(0, 150), String(tanggalJam).trim().slice(0, 80),
     catatan ? String(catatan).trim() : '', agreed ? 1 : 0, agreed ? 'Disetujui' : 'Menunggu Persetujuan'
