@@ -58,6 +58,7 @@ const updateProfile = h(async (req, res) => {
   const nama = req.body.nama.trim();
   const npm = req.body.npm.trim();
   const email = req.body.email.trim().toLowerCase();
+  if (npm !== req.user.npm || email !== req.user.email.toLowerCase()) throw new HttpError(403, 'Perubahan NPM atau email memerlukan verifikasi identitas melalui admin.');
 
   const [clash] = await db.query(
     'SELECT id, email, npm FROM users WHERE (LOWER(email) = ? OR npm = ?) AND id <> ?',
