@@ -3,22 +3,22 @@ const { removeReqFiles } = require('../utils/helpers');
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const validateReport = (req, res, next) => {
-  const { jenisLaporan, deskripsi } = req.body;
+  const { jenisLaporan, deskripsi } = req.body || {};
   const fail = (message) => {
     removeReqFiles(req);
     return res.status(400).json({ success: false, message });
   };
 
-  if (!jenisLaporan || !jenisLaporan.trim()) return fail('Silakan pilih jenis laporan terlebih dahulu.');
-  if (!deskripsi || !deskripsi.trim()) return fail('Deskripsi laporan wajib diisi.');
+  if (typeof jenisLaporan !== 'string' || !jenisLaporan.trim() || jenisLaporan.length > 100) return fail('Silakan pilih jenis laporan terlebih dahulu.');
+  if (typeof deskripsi !== 'string' || !deskripsi.trim()) return fail('Deskripsi laporan wajib diisi.');
   if (deskripsi.length > 5000) return fail('Deskripsi maksimal 5000 karakter.');
 
   next();
 };
 
 const validateChatMessage = (req, res, next) => {
-  const { text } = req.body;
-  if (!text || !String(text).trim()) {
+  const { text } = req.body || {};
+  if (typeof text !== 'string' || !text.trim()) {
     return res.status(400).json({
       success: false,
       message: 'Pesan tidak boleh kosong.'
@@ -34,7 +34,7 @@ const validateChatMessage = (req, res, next) => {
 };
 
 const validateProfileUpdate = (req, res, next) => {
-  const { nama, npm, email } = req.body;
+  const { nama, npm, email } = req.body || {};
   if (![nama, npm, email].every(v => typeof v === 'string' && v.trim())) {
     return res.status(400).json({
       success: false,
