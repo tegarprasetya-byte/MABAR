@@ -9,7 +9,7 @@ Seluruh penyimpanan JSON lama (`data/*.json`) sudah diganti tabel SQL.
 2. Buka folder proyek ini di VSCode, lalu terminal (`Ctrl+``):
    ```bash
    npm install
-   npm run db:setup     # membuat database "mabar", semua tabel, dan data contoh
+   npm run db:setup     # KHUSUS database baru: membuat tabel dan admin, menghapus tabel lama jika ada
    npm start            # lalu buka http://localhost:3000
    ```
 3. Kalau MySQL Laragon kamu memakai password / port lain, ubah `.env` (salinan dari `.env.example`).
@@ -81,16 +81,26 @@ Catatan:
 - Password disimpan sebagai hash (scrypt), bukan teks biasa.
 - Ekstensi file upload diambil dari tipe file (dulu dari nama file, jadi `.html` bisa menyamar sebagai gambar → XSS).
 - Teks dari pengguna di-escape sebelum masuk `innerHTML` (nama produk, chat, deskripsi, dst.).
-- Reset password dulu bisa dilakukan siapa pun cukup dengan tahu email. Sekarang wajib mencocokkan pasangan NPM + email, dan akun admin tidak bisa direset lewat halaman ini.
+- Reset password mahasiswa kini membutuhkan OTP email sekali pakai. Akun admin tetap tidak bisa direset lewat halaman ini.
 - Validasi tambahan: NPM unik, format email, password min. 6 karakter, harga tidak boleh negatif/bukan angka, KTM wajib diunggah saat daftar.
 
 ## 6. Batasan yang perlu kamu tahu
 
 - **Belum diuji di MySQL Laragon sungguhan.** Saya menguji seluruh logika backend (143 skenario: login, KTM, produk, order, barter, chat, laporan, admin, upload) memakai SQLite dengan skema & data yang sama. Hal yang bisa saja berbeda di MySQL ada pada `schema.sql`/`seed.sql` dan versi `mysql2`; kalau `npm run db:setup` menampilkan error, kirim pesan errornya ke saya.
 - Frontend diperiksa secara statis (sintaks JS, link, endpoint), belum diklik di browser.
-- Reset password masih lemah secara prinsip (tanpa email/OTP, hanya NPM+email). Untuk produksi, tambahkan pengiriman email.
+- Reset password memakai OTP email (lihat konfigurasi di bawah). Pengiriman nyata harus diuji sebelum produksi.
 - Foto KTM tersimpan di `/uploads` yang bisa dibuka siapa pun yang tahu URL-nya. Untuk produksi, pindahkan ke penyimpanan yang butuh login.
 - Alur barter yang diterima menuju halaman Pesanan akan membeli produk dengan harga penuh; tambahan uang barter belum dihitung di pesanan. Jadwal COD barter sudah ada di backend (`PUT /api/barters/:id/cod`) tetapi belum punya halaman sendiri.
 - Konfirmasi pembayaran oleh penjual (`confirm-payment`) dan pembatalan pesanan (`cancel`) baru ada di backend, belum ada tombolnya di UI.
 - Belum ada tombol "Pesanan diterima" di UI (endpoint `PATCH /api/orders/:id/complete` sudah ada). Penjual masih bisa menandai produk "Terjual" manual lewat Produk Saya.
 - `AUTH_SECRET` di `.env` sebaiknya diganti teks acak.
+
+## Migrasi akun dan OTP (tanpa reset database)
+
+- Gunakan Node.js 18+ (disarankan versi LTS yang masih didukung).
+- Backup database dan folder uploads. Impor backup ke database baru untuk pengujian; arahkan DB_NAME ke salinan tersebut, bukan database lama.
+- Jalankan database/migrations/001-align-user.sql pada salinan tersebut. Jangan menjalankan db:setup, db:demo, db:schema atau schema.sql pada data lama.
+- Setelah memverifikasi salinan data, hapus kolom prodi hanya pada salinan database: ALTER TABLE users DROP COLUMN prodi; Aplikasi tidak lagi menggunakan kolom tersebut. Simpan database asli utuh.
+- Konfigurasikan BREVO_API_KEY dan RESET_SENDER_EMAIL (alamat pengirim terverifikasi di Brevo) di environment server. Jangan commit kredensial. Jika belum tersedia, reset akan mengembalikan status 503.
+- Uji login, permintaan OTP, OTP salah, kedaluwarsa, penggunaan ulang, reset berhasil, serta login ulang menggunakan password baru. OTP berlaku 10 menit, maksimal 5 tebakan per kode, jeda kirim 60 detik per akun.
+- Semua sesi yang dibuat sebelum perubahan credentialVersion harus login ulang. Password lama tetap berlaku selama tidak direset.
