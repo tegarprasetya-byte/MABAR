@@ -8,7 +8,6 @@ const publicUser = (u) => ({
   nama: u.nama,
   npm: u.npm,
   email: u.email,
-  prodi: u.prodi || '',
   role: u.role
 });
 
@@ -55,9 +54,9 @@ const register = h(async (req, res) => {
   }
 
   await db.query(
-    `INSERT INTO users (nama, prodi, npm, email, password_hash, role, status, ktm_path, reject_reason, created_at)
-     VALUES (?, ?, ?, ?, ?, 'user', 'pending', ?, '', ?)`,
-    [nama, String(req.body.prodi || '').trim(), npm, email, hashPassword(password), ktmPath, new Date()]
+    `INSERT INTO users (nama, npm, email, password_hash, role, status, ktm_path, reject_reason, created_at)
+     VALUES (?, ?, ?, ?, 'user', 'pending', ?, '', ?)`,
+    [nama, npm, email, hashPassword(password), ktmPath, new Date()]
   );
 
   res.status(201).json({
