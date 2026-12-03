@@ -54,7 +54,8 @@ function renderSelectedDetail() {
   rejectReasonInput.value = current.alasanPenolakan || '';
 
   if (current.ktmUrl) {
-    previewBox.innerHTML = `<img src="${current.ktmUrl}" alt="KTM ${esc(current.nama)}" />`;
+    previewBox.textContent = "Memuat KTM…";
+    window.privateImage(current.ktmUrl).then(url => { if (selectedKtmId !== current.id) { URL.revokeObjectURL(url); return; } const img = document.createElement("img"); img.alt = "KTM " + current.nama; img.src = url; img.onload = () => URL.revokeObjectURL(url); previewBox.replaceChildren(img); }).catch(() => { if (selectedKtmId === current.id) previewBox.textContent = "Foto KTM tidak dapat dimuat."; });
   } else {
     previewBox.innerHTML = `
       <svg width="74" height="62" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2">
