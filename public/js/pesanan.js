@@ -15,10 +15,11 @@ async function loadOrderProduct() {
   }
 
   const p = result.data;
+  if (p.isMine || p.status !== 'Aktif') { alert('Produk tidak tersedia untuk dibeli.'); location.replace('/beranda.html'); return; }
   const formattedPrice = 'Rp' + Number(p.harga).toLocaleString('id-ID');
   document.getElementById('order-foto').src = p.foto;
   document.getElementById('order-harga').textContent = formattedPrice;
-  document.getElementById('order-desc').textContent = p.deskripsi.split('\n')[0] || 'Kondisi Baik, Ukuran L';
+  document.getElementById('order-desc').textContent = p.deskripsi.split('\n')[0] || 'Tidak ada deskripsi';
   document.getElementById('summary-harga').textContent = formattedPrice;
   document.getElementById('summary-total').textContent = formattedPrice;
 }
