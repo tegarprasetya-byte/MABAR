@@ -36,7 +36,7 @@ function renderTransactions(list) {
               <strong style="font-size: 16px; display: block;">${esc(trx.namaProduk)}</strong>
               <div class="trx-meta-line">
                 <span>👤</span>
-                <span>Penjual : ${esc(trx.penjual)}</span>
+                <span>${trx.isBuyer ? 'Pembelian dari ' + esc(trx.penjual) : 'Penjualan produkmu'}</span>
               </div>
               <div class="trx-meta-line">
                 <span>📅</span>
@@ -54,7 +54,7 @@ function renderTransactions(list) {
         <div class="trx-card-bottom">
           ${
             trx.status === 'Berjalan'
-              ? `<a href="/jadwal-cod.html?orderId=${encodeURIComponent(trx.id)}" class="btn-trx-process">Proses Pesanan</a>`
+              ? `<span>${esc(trx.orderStatus)}</span><a href="/${trx.isBuyer && trx.orderStatus === 'Menunggu Pembayaran' ? 'pembayaran' : 'jadwal-cod'}.html?orderId=${encodeURIComponent(trx.id)}" class="btn-trx-process">Lihat Pesanan</a>`
               : `<span class="badge-trx-done">${esc(trx.status)}</span>`
           }
         </div>
