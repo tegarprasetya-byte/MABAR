@@ -1133,7 +1133,7 @@ const getProfileAndTransactions = h(async (req, res) => {
 
   await db.query("UPDATE orders SET status = 'Dibatalkan' WHERE (buyer_id = ? OR seller_id = ?) AND status = 'Menunggu Pembayaran' AND batas_waktu < NOW()", [req.user.id, req.user.id]);
   const [orders] = await db.query(
-    `SELECT o.id, o.buyer_id, o.seller_id, p.status AS pembayaran_status, o.nama_produk, o.foto_produk, o.harga, c.waktu_pertemuan AS tanggal_jam_cod, o.status, o.created_at, s.nama AS penjual
+    `SELECT o.id, o.buyer_id, o.seller_id, p.status AS pembayaran_status, p.is_simulation, o.nama_produk, o.foto_produk, o.harga, c.waktu_pertemuan AS tanggal_jam_cod, o.status, o.created_at, s.nama AS penjual
      FROM orders o JOIN users s ON s.id = o.seller_id
      LEFT JOIN pembayaran p ON p.transaksi_id = o.id
      LEFT JOIN informasi_cod c ON c.transaksi_id = o.id
@@ -1148,6 +1148,7 @@ const getProfileAndTransactions = h(async (req, res) => {
       isBuyer: o.buyer_id === req.user.id,
       orderStatus: o.status,
       paymentStatus: o.pembayaran_status,
+      paymentMode: o.is_simulation ? 'simulation' : 'real',
       namaProduk: o.nama_produk,
       penjual: o.penjual,
       tanggalCod: dateMatch ? dateMatch[1].trim() : o.tanggal_jam_cod || 'Jadwal COD belum diatur',
@@ -1290,9 +1291,10 @@ const HttpError = require('../utils/httpError');
 const { newId, removeUploadedFile, removeReqFiles } = require('../utils/helpers');
 const { kirimNotifikasi } = require('../utils/notify');
 
-const bankName = () => process.env.MABAR_BANK_NAME || '';
-const bankAccount = () => process.env.MABAR_BANK_ACCOUNT || '';
-const qrisImage = () => /^https:\/\//.test(process.env.MABAR_QRIS_IMAGE_URL || '') ? process.env.MABAR_QRIS_IMAGE_URL : '';
+const isSimulation = () => process.env.MABAR_PAYMENT_MODE === 'simulation';
+const bankName = () => isSimulation() ? 'Bank Simulasi MABAR' : process.env.MABAR_BANK_NAME || '';
+const bankAccount = () => isSimulation() ? 'DEMO-ONLY' : process.env.MABAR_BANK_ACCOUNT || '';
+const qrisImage = () => !isSimulation() && /^https:\/\//.test(process.env.MABAR_QRIS_IMAGE_URL || '') ? process.env.MABAR_QRIS_IMAGE_URL : '';
 const DEFAULT_BANK = '';
 const BATAS_BAYAR_JAM = 24;
 
@@ -1300,7 +1302,7 @@ const BATAS_BAYAR_JAM = 24;
 const ORDER_SQL = `
   SELECT o.*, s.nama AS penjual_nama,
          p.id AS pembayaran_id, p.metode, p.bukti_bayar, p.fee_percent, p.platform_fee,
-         p.status AS pembayaran_status,
+         p.status AS pembayaran_status, p.is_simulation,
          tb.nama_bank, tb.nomor_rekening, ew.nama_ewallet, ew.kode_qris,
          c.id AS cod_id, c.lokasi AS cod_lokasi, c.waktu_pertemuan, c.catatan AS cod_catatan,
          c.penjual_setuju, c.status_cod
@@ -1327,7 +1329,8 @@ const toApi = (o) => ({
   batasWaktu: o.batas_waktu,
   metodePembayaran: o.metode || 'QRIS',
   bankDipilih: o.nama_bank ? `${o.nama_bank} - ${o.nomor_rekening}` : DEFAULT_BANK,
-  paymentOptions: { bankName: bankName(), bankAccount: bankAccount(), qrisImage: qrisImage() },
+  paymentMode: o.is_simulation || (isSimulation() && o.pembayaran_status === 'Menunggu' && !o.bukti_bayar) ? 'simulation' : 'real',
+  paymentOptions: { simulation: isSimulation(), bankName: bankName(), bankAccount: bankAccount(), qrisImage: qrisImage() },
   kodeQris: o.kode_qris || '',
   buktiBayar: o.bukti_bayar || null,
   pembayaranStatus: o.pembayaran_status || 'Menunggu',
@@ -1408,9 +1411,9 @@ const createOrder = h(async (req, res) => {
     );
     // Pembayaran awal: QRIS (bisa diganti pembeli di langkah 2); snapshot fee platform saat ini
     await conn.query(
-      `INSERT INTO pembayaran (id, transaksi_id, metode, jumlah, fee_percent, platform_fee, bukti_bayar, status)
-       VALUES (?, ?, 'QRIS', ?, ?, ?, NULL, 'Menunggu')`,
-      [payId, id, total, feePercent, feeAmount]
+      `INSERT INTO pembayaran (id, transaksi_id, metode, jumlah, fee_percent, platform_fee, bukti_bayar, status, is_simulation)
+       VALUES (?, ?, 'QRIS', ?, ?, ?, NULL, 'Menunggu', ?)`,
+      [payId, id, total, feePercent, feeAmount, isSimulation()]
     );
     await conn.query(
       "INSERT INTO pembayaran_ewallet_qris (pembayaran_id, nama_ewallet, kode_qris) VALUES (?, 'QRIS', ?)",
@@ -1454,7 +1457,10 @@ const submitPayment = h(async (req, res) => {
   }
 
   const { metode } = req.body;
-  if ((metode === 'Transfer Bank' && (!bankName() || !bankAccount())) || (metode === 'QRIS' && !qrisImage())) {
+  if (order.bukti_bayar && Boolean(order.is_simulation) !== isSimulation()) {
+    removeReqFiles(req); throw new HttpError(409, 'Mode pembayaran pesanan ini tidak boleh diubah.');
+  }
+  if (!isSimulation() && ((metode === 'Transfer Bank' && (!bankName() || !bankAccount())) || (metode === 'QRIS' && !qrisImage()))) {
     removeReqFiles(req); throw new HttpError(503, 'Metode pembayaran belum dikonfigurasi. Jangan transfer dana.');
   }
   if (order.pembayaran_status === 'Terkonfirmasi' || !req.file) {
@@ -1469,8 +1475,8 @@ const submitPayment = h(async (req, res) => {
     const [payment] = await conn.query('SELECT status FROM pembayaran WHERE id = ? FOR UPDATE', [order.pembayaran_id]);
     if (!locked[0] || !['Menunggu Pembayaran','Sudah Dibayar'].includes(locked[0].status) || payment[0]?.status === 'Terkonfirmasi') throw new HttpError(409, 'Status pembayaran telah berubah. Muat ulang halaman.');
     await conn.query(
-      "UPDATE pembayaran SET metode = ?, bukti_bayar = ?, status = 'Sudah Dibayar' WHERE id = ?",
-      [metode, bukti || null, order.pembayaran_id]
+      "UPDATE pembayaran SET metode = ?, bukti_bayar = ?, status = 'Sudah Dibayar', is_simulation = ? WHERE id = ?",
+      [metode, bukti || null, isSimulation(), order.pembayaran_id]
     );
 
     if (metode === 'Transfer Bank') {
@@ -1501,11 +1507,11 @@ const submitPayment = h(async (req, res) => {
   }
   if (req.file && order.bukti_bayar) removeUploadedFile(order.bukti_bayar);
 
-  await kirimNotifikasi(order.seller_id, 'pembayaran', `${req.user.nama} mengunggah bukti pembayaran untuk "${order.nama_produk}".`, '/profil.html');
+  await kirimNotifikasi(order.seller_id, 'pembayaran', `${req.user.nama} mengunggah bukti pembayaran${isSimulation() ? ' simulasi' : ''} untuk "${order.nama_produk}".`, '/profil.html');
 
   res.json({
     success: true,
-    message: 'Bukti pembayaran tersimpan. Lanjut atur jadwal COD.'
+    message: isSimulation() ? 'Bukti simulasi tersimpan. Tunggu konfirmasi penjual.' : 'Bukti pembayaran tersimpan. Tunggu konfirmasi penjual.'
   });
 });
 
@@ -1520,7 +1526,7 @@ const confirmPayment = h(async (req, res) => {
 
   const [changed] = await db.query("UPDATE pembayaran p SET status = 'Terkonfirmasi' FROM orders o WHERE o.id = p.transaksi_id AND p.id = ? AND p.status = 'Sudah Dibayar' AND o.status <> 'Dibatalkan'", [order.pembayaran_id]);
   if (!changed.affectedRows) throw new HttpError(409, 'Status pembayaran sudah berubah.');
-  await kirimNotifikasi(order.buyer_id, 'pembayaran', `Pembayaran "${order.nama_produk}" sudah dikonfirmasi penjual.`, '/profil.html');
+  await kirimNotifikasi(order.buyer_id, 'pembayaran', `Pembayaran${order.is_simulation ? ' simulasi' : ''} "${order.nama_produk}" sudah dikonfirmasi penjual.`, '/profil.html');
 
   res.json({ success: true, message: 'Pembayaran dikonfirmasi.' });
 });
