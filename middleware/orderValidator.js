@@ -1,3 +1,4 @@
+const { validFutureWib } = require('../utils/codTime');
 const { removeReqFiles } = require('../utils/helpers');
 
 const validateOrderCreate = (req, res, next) => {
@@ -25,10 +26,10 @@ const validatePayment = (req, res, next) => {
 
 const validateCodSchedule = (req, res, next) => {
   const { lokasi, tanggalJam } = req.body || {};
-  if (typeof lokasi !== 'string' || !lokasi.trim() || lokasi.trim().length > 150 || typeof tanggalJam !== 'string' || !tanggalJam.trim() || tanggalJam.length > 80 || (req.body.catatan !== undefined && typeof req.body.catatan !== 'string')) {
+  if (typeof lokasi !== 'string' || !lokasi.trim() || lokasi.trim().length > 150 || !validFutureWib(tanggalJam) || (req.body.catatan !== undefined && typeof req.body.catatan !== 'string')) {
     return res.status(400).json({
       success: false,
-      message: 'Lokasi serta Tanggal dan Jam pertemuan wajib diisi.'
+      message: 'Isi lokasi dan jadwal pertemuan yang valid di masa depan (WIB).'
     });
   }
   next();
