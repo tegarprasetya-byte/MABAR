@@ -27,7 +27,7 @@ function renderTabsAndList() {
   const currentList = activeTab === 'masuk' ? masukList : terkirimList;
 
   if (currentList.length === 0) {
-    listContainer.innerHTML = '';
+    listContainer.textContent = 'Belum ada tawaran barter.';
     return;
   }
 
@@ -38,9 +38,7 @@ function renderTabsAndList() {
       if (item.status === 'accepted') {
         actionColumnHtml = `
           ${
-            activeTab === 'terkirim'
-              ? `<a href="/pesanan.html?productId=${item.targetProductId}" class="btn-barter-accept" style="display:flex; align-items:center; justify-content:center; text-decoration:none;">Pesanan</a>`
-              : `<div style="font-size:13px; font-weight:700; color:#0F6B66; text-align:center;">Barter Diterima</div>`
+            `<button type="button" class="btn-barter-accept" onclick="openBarterCod('${item.id}')">Jadwal COD</button>`
           }
           <button type="button" class="btn-barter-chat" onclick="openChat(${item.penawarId})">Chat</button>
         `;
@@ -179,3 +177,35 @@ window.openChat = async (userId) => {
 };
 
 loadBarters();
+window.openBarterCod = (id) => {
+  const b = allBarters.find(x => x.id === id);
+  if (!b) return;
+  const existing = document.getElementById('barter-cod-form');
+  if (existing) existing.remove();
+  const form = document.createElement('form');
+  form.id = 'barter-cod-form';
+  form.className = 'barter-offer-card';
+  form.innerHTML = '<div><h3>Jadwal COD Barter</h3><p>Tambahan uang: ' + esc(b.barangTawaran.tambahanUang || 'Rp0') + '</p><label>Lokasi <input class="form-input" name="lokasi" required maxlength="150"></label><label>Waktu (WIB) <input class="form-input" type="datetime-local" name="tanggalJam" required></label><p id="barter-cod-status"></p><button class="btn-barter-accept" type="submit"></button> <button type="button" id="close-barter-cod">Tutup</button></div>';
+  const owner = b.direction === 'masuk';
+  form.elements.lokasi.value = b.cod?.lokasi || '';
+  form.elements.tanggalJam.value = b.cod?.tanggalJam || '';
+  form.elements.lokasi.readOnly = owner || !!b.cod?.penjualSetuju;
+  form.elements.tanggalJam.readOnly = owner || !!b.cod?.penjualSetuju;
+  const submit = form.querySelector('[type=submit]');
+  submit.textContent = owner ? 'Setujui Jadwal' : 'Kirim Jadwal';
+  submit.disabled = !!b.cod?.penjualSetuju || (owner && !b.cod);
+  form.querySelector('#barter-cod-status').textContent = b.cod?.statusCod || 'Belum ada jadwal';
+  form.querySelector('#close-barter-cod').onclick = () => form.remove();
+  form.onsubmit = async e => {
+    e.preventDefault();
+    submit.disabled = true;
+    try {
+      const res = await fetch('/api/barters/' + encodeURIComponent(id) + '/cod', {method:'PUT', headers:{'Content-Type':'application/json'},body:JSON.stringify({lokasi:form.elements.lokasi.value,tanggalJam:form.elements.tanggalJam.value,penjualSetuju:owner})});
+      const data = await res.json();
+      alert(data.message);
+      if (res.ok) { form.remove(); await loadBarters(); }
+    } catch (_) { alert('Gagal terhubung ke server.'); } finally { submit.disabled = false; }
+  };
+  listContainer.before(form);
+  form.scrollIntoView({behavior:'smooth'});
+};
