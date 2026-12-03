@@ -30,9 +30,9 @@ async function loadMyProducts() {
 
         <div class="my-product-right">
           <span class="status-badge">${item.status}</span>
-          <a href="/ubah-produk.html?id=${item.id}" class="btn-row-outline">✎ Ubah</a>
+          ${item.status === 'Aktif' ? `<a href="/ubah-produk.html?id=${item.id}" class="btn-row-outline">✎ Ubah</a>` : ''}
           ${
-            activeTab !== 'Aktif'
+            item.status === 'Aktif'
               ? `<button type="button" class="btn-row-outline" onclick="toggleStatus('${item.id}')">✓ Tandai Terjual</button>`
               : ''
           }
