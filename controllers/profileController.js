@@ -9,7 +9,6 @@ const dateLong = (d) =>
 const userPayload = (u) => ({
   id: u.id,
   nama: u.nama,
-  prodi: u.prodi || '',
   email: u.email,
   npm: u.npm,
   role: u.role,
@@ -52,7 +51,6 @@ const getProfileAndTransactions = h(async (req, res) => {
 // PUT /api/profile
 const updateProfile = h(async (req, res) => {
   const nama = req.body.nama.trim();
-  const prodi = req.body.prodi.trim();
   const npm = req.body.npm.trim();
   const email = req.body.email.trim().toLowerCase();
 
@@ -64,12 +62,12 @@ const updateProfile = h(async (req, res) => {
     throw new HttpError(409, clash[0].email.toLowerCase() === email ? 'Email sudah dipakai akun lain.' : 'NPM sudah dipakai akun lain.');
   }
 
-  await db.query('UPDATE users SET nama = ?, prodi = ?, npm = ?, email = ? WHERE id = ?', [nama, prodi, npm, email, req.user.id]);
+  await db.query('UPDATE users SET nama = ?, npm = ?, email = ? WHERE id = ?', [nama, npm, email, req.user.id]);
 
   res.json({
     success: true,
     message: 'Profil berhasil diperbarui!',
-    user: userPayload({ ...req.user, nama, prodi, npm, email })
+    user: userPayload({ ...req.user, nama, npm, email })
   });
 });
 
