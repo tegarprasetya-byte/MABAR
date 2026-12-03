@@ -137,7 +137,7 @@ const respondBarterOffer = h(async (req, res) => {
       if (products.length !== 2 || products.some(p => p.status !== 'Aktif')) throw new HttpError(409, 'Salah satu produk tidak tersedia.');
       const [orders] = await conn.query("SELECT id FROM orders WHERE product_id IN (?) AND status NOT IN ('Selesai','Dibatalkan') LIMIT 1", [ids]);
       if (orders.length) throw new HttpError(409, 'Produk sedang dalam transaksi.');
-      await conn.query("UPDATE products SET status = 'Terjual' WHERE id IN (?)", [ids]);
+      await conn.query("UPDATE products SET status = 'Direservasi' WHERE id IN (?)", [ids]);
     }
     const [changed] = await conn.query("UPDATE barters SET status = ? WHERE id = ? AND status = 'pending'", [status, barter.id]);
     if (!changed.affectedRows) throw new HttpError(409, 'Tawaran sudah ditanggapi.');
