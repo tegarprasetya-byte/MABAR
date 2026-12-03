@@ -15,6 +15,8 @@ async function loadDetail() {
 
   const p = result.data;
   sellerId = p.sellerId;
+  ['btn-beli','btn-barter'].forEach(id => { document.getElementById(id).hidden = p.isMine || p.status !== 'Aktif'; });
+  ['btn-chat','btn-lapor'].forEach(id => { document.getElementById(id).hidden = p.isMine; });
   document.getElementById('detail-foto').src = p.foto;
   document.getElementById('detail-nama').textContent = p.nama;
   document.getElementById('detail-harga').textContent = 'Rp ' + Number(p.harga).toLocaleString('id-ID');
