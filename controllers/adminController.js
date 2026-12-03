@@ -84,10 +84,11 @@ const getModerationProducts = h(async (req, res) => {
 
 // PATCH /api/admin/products/:id/moderate
 const moderateProduct = h(async (req, res) => {
-  const [rows] = await db.query('SELECT id, user_id, nama FROM products WHERE id = ?', [req.params.id]);
+  const [rows] = await db.query('SELECT id, user_id, nama, status FROM products WHERE id = ?', [req.params.id]);
   if (!rows[0]) throw new HttpError(404, 'Produk tidak ditemukan.');
 
   const { action } = req.body;
+  if (rows[0].status === 'Terjual') throw new HttpError(409, 'Produk terjual tidak dapat diaktifkan kembali oleh moderasi.');
   const status = action === 'takedown' ? 'Ditarik' : 'Aktif';
   await db.query('UPDATE products SET status = ? WHERE id = ?', [status, req.params.id]);
   await kirimNotifikasi(
@@ -234,16 +235,18 @@ const submitReportDecision = h(async (req, res) => {
   const [rows] = await db.query('SELECT * FROM reports WHERE id = ?', [req.params.id]);
   const report = rows[0];
   if (!report) throw new HttpError(404, 'Laporan tidak ditemukan.');
+  if (report.decision) throw new HttpError(409, 'Laporan sudah diputuskan.');
 
   const { decision, adminNote = '' } = req.body;
-  const sanction = SANCTIONS.includes(req.body.sanction) ? req.body.sanction : 'Peringatan';
+  const sanction = decision === 'invalid' ? 'Tidak Ada Sanksi' : SANCTIONS.includes(req.body.sanction) ? req.body.sanction : 'Peringatan';
   const valid = decision === 'valid';
 
-  await db.query(
-    'UPDATE reports SET decision = ?, sanction = ?, admin_note = ?, status = ? WHERE id = ?',
+  const [changed] = await db.query(
+    "UPDATE reports SET decision = ?, sanction = ?, admin_note = ?, status = ? WHERE id = ? AND decision = ''",
     [decision, sanction, String(adminNote).trim().slice(0, 2000), valid ? 'Laporan Valid' : 'Laporan Tidak Valid', report.id]
   );
 
+  if (!changed.affectedRows) throw new HttpError(409, 'Laporan sudah diputuskan.');
   // Dampak sanksi hanya berlaku bila laporan valid
   if (valid && sanction === 'Tarik Produk' && report.product_id) {
     await db.query("UPDATE products SET status = 'Ditarik' WHERE id = ?", [report.product_id]);
