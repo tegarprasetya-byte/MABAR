@@ -13,7 +13,6 @@ async function loadProfileData() {
   currentUser = result.user;
   document.getElementById('profile-avatar').src = currentUser.avatar;
   document.getElementById('profile-name').textContent = currentUser.nama;
-  document.getElementById('profile-prodi').textContent = currentUser.prodi;
   document.getElementById('profile-email').textContent = currentUser.email;
   document.getElementById('profile-npm').textContent = currentUser.npm;
 
@@ -76,7 +75,6 @@ document.querySelectorAll('.history-pill-btn').forEach((btn) => {
 
 document.getElementById('btn-open-edit-profile').addEventListener('click', () => {
   document.getElementById('input-edit-nama').value = currentUser.nama || '';
-  document.getElementById('input-edit-prodi').value = currentUser.prodi || '';
   document.getElementById('input-edit-npm').value = currentUser.npm || '';
   document.getElementById('input-edit-email').value = currentUser.email || '';
 
@@ -96,7 +94,6 @@ document.getElementById('edit-profile-form').addEventListener('submit', async (e
 
   const payload = {
     nama: document.getElementById('input-edit-nama').value,
-    prodi: document.getElementById('input-edit-prodi').value,
     npm: document.getElementById('input-edit-npm').value,
     email: document.getElementById('input-edit-email').value
   };
@@ -116,7 +113,7 @@ document.getElementById('edit-profile-form').addEventListener('submit', async (e
     window.mabarSession.save(
       window.mabarSession.token,
       Object.assign({}, window.mabarSession.user, {
-        nama: result.user.nama, prodi: result.user.prodi, npm: result.user.npm, email: result.user.email
+        nama: result.user.nama, npm: result.user.npm, email: result.user.email
       })
     );
     const pillAvatar = document.querySelector('.user-pill .user-avatar-sm');
