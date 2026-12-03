@@ -21,7 +21,7 @@ async function loadConversations(me, onlyId) {
   if (convs.length === 0) return [];
 
   const [msgs] = await db.query(
-    `SELECT m.conversation_id, m.sender_id, m.text, m.is_read, m.product_id, p.nama AS product_nama
+    `SELECT m.conversation_id, m.sender_id, m.text, m.is_read, m.created_at, m.product_id, p.nama AS product_nama
      FROM messages m LEFT JOIN products p ON p.id = m.product_id
      WHERE m.conversation_id IN (?) ORDER BY m.id ASC`,
     [convs.map((c) => c.id)]
@@ -39,6 +39,8 @@ async function loadConversations(me, onlyId) {
       messages: own.map((m) => ({
         sender: m.sender_id === me ? 'me' : 'them',
         text: m.text,
+        waktu: m.created_at,
+        statusBaca: Boolean(m.is_read),
         productId: m.product_id || null,
         productName: m.product_nama || null
       }))
@@ -64,10 +66,10 @@ const startConversation = h(async (req, res) => {
   const me = req.user.id;
   const other = Number(req.body.userId);
 
-  if (!Number.isInteger(other) || other === me) {
+  if (!Number.isSafeInteger(other) || other <= 0 || other === me) {
     throw new HttpError(400, 'Pengguna tujuan tidak valid.');
   }
-  const [users] = await db.query("SELECT id FROM users WHERE id = ? AND status = 'verified'", [other]);
+  const [users] = await db.query("SELECT id FROM users WHERE id = ? AND status = 'verified' AND (suspended_until IS NULL OR suspended_until <= NOW())", [other]);
   if (!users[0]) throw new HttpError(404, 'Pengguna tidak ditemukan.');
 
   const a = Math.min(me, other);
@@ -80,10 +82,11 @@ const startConversation = h(async (req, res) => {
   const id = newId('chat');
   const now = new Date();
   await db.query(
-    "INSERT INTO conversations (id, user_a, user_b, last_message, last_at, created_at) VALUES (?, ?, ?, '', ?, ?)",
+    "INSERT INTO conversations (id, user_a, user_b, last_message, last_at, created_at) VALUES (?, ?, ?, '', ?, ?) ON DUPLICATE KEY UPDATE id = id",
     [id, a, b, now, now]
   );
-  res.status(201).json({ success: true, data: { id } });
+  const [saved] = await db.query('SELECT id FROM conversations WHERE user_a = ? AND user_b = ?', [a,b]);
+  res.status(201).json({ success: true, data: { id: saved[0].id } });
 });
 
 // POST /api/chats/:id/messages
