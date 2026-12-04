@@ -1469,16 +1469,16 @@ const submitPayment = h(async (req, res) => {
   }
 
   const { metode } = req.body;
-  if (order.bukti_bayar && Boolean(order.is_simulation) !== isSimulation()) {
-    removeReqFiles(req); throw new HttpError(409, 'Mode pembayaran pesanan ini tidak boleh diubah.');
+  if (!isSimulation()) {
+    removeReqFiles(req);
+    throw new HttpError(503, 'Pembayaran nyata belum tersedia. Jangan transfer dana.');
   }
-  if (!isSimulation() && ((metode === 'Transfer Bank' && (!bankName() || !bankAccount())) || (metode === 'QRIS' && !qrisImage()))) {
-    removeReqFiles(req); throw new HttpError(503, 'Metode pembayaran belum dikonfigurasi. Jangan transfer dana.');
+  if (!['QRIS','Transfer Bank'].includes(metode) || !req.file || !req.file.filename || order.pembayaran_status === 'Terkonfirmasi') {
+    removeReqFiles(req);
+    throw new HttpError(400, 'Metode atau bukti simulasi tidak valid, atau pembayaran telah terkonfirmasi.');
   }
-  if (order.pembayaran_status === 'Terkonfirmasi' || !req.file) {
-    removeReqFiles(req); throw new HttpError(400, 'Bukti pembayaran wajib diunggah dan pembayaran terkonfirmasi tidak bisa diubah.');
-  }
-  const bukti = req.file ? `/uploads/${req.file.filename}` : order.bukti_bayar;
+  if (order.bukti_bayar && !order.is_simulation) { removeReqFiles(req); throw new HttpError(409, 'Pembayaran nyata lama tidak dapat diubah menjadi simulasi.'); }
+  const bukti = '/uploads/' + req.file.filename;
 
   const conn = await db.pool.getConnection();
   try {
@@ -1487,7 +1487,7 @@ const submitPayment = h(async (req, res) => {
     const [payment] = await conn.query('SELECT status FROM pembayaran WHERE id = ? FOR UPDATE', [order.pembayaran_id]);
     if (!locked[0] || !['Menunggu Pembayaran','Sudah Dibayar'].includes(locked[0].status) || payment[0]?.status === 'Terkonfirmasi') throw new HttpError(409, 'Status pembayaran telah berubah. Muat ulang halaman.');
     await conn.query(
-      "UPDATE pembayaran SET metode = ?, bukti_bayar = ?, status = 'Sudah Dibayar', is_simulation = ? WHERE id = ?",
+      "UPDATE pembayaran SET metode = ?, bukti_bayar = ?, status = 'Terkonfirmasi', is_simulation = ? WHERE id = ?",
       [metode, bukti || null, isSimulation(), order.pembayaran_id]
     );
 
@@ -1519,28 +1519,9 @@ const submitPayment = h(async (req, res) => {
   }
   if (req.file && order.bukti_bayar) removeUploadedFile(order.bukti_bayar);
 
-  await kirimNotifikasi(order.seller_id, 'pembayaran', `${req.user.nama} mengunggah bukti pembayaran${isSimulation() ? ' simulasi' : ''} untuk "${order.nama_produk}".`, '/profil.html');
-
-  res.json({
-    success: true,
-    message: isSimulation() ? 'Bukti simulasi tersimpan. Tunggu konfirmasi penjual.' : 'Bukti pembayaran tersimpan. Tunggu konfirmasi penjual.'
-  });
-});
-
-// PATCH /api/orders/:id/confirm-payment - penjual mengonfirmasi pembayaran sudah diterima
-// -> Transaksi.konfirmasiPembayaran() / Pembayaran.validasiPembayaran()
-const confirmPayment = h(async (req, res) => {
-  const order = await loadOrder(req.params.id, req.user);
-  if (!order || order.seller_id !== req.user.id) throw new HttpError(404, 'Pesanan tidak ditemukan.');
-  if (order.status === 'Dibatalkan' || order.pembayaran_status !== 'Sudah Dibayar' || !order.bukti_bayar) {
-    throw new HttpError(409, 'Pembeli belum mengunggah pembayaran untuk pesanan ini.');
-  }
-
-  const [changed] = await db.query("UPDATE pembayaran p SET status = 'Terkonfirmasi' FROM orders o WHERE o.id = p.transaksi_id AND p.id = ? AND p.status = 'Sudah Dibayar' AND o.status <> 'Dibatalkan'", [order.pembayaran_id]);
-  if (!changed.affectedRows) throw new HttpError(409, 'Status pembayaran sudah berubah.');
-  await kirimNotifikasi(order.buyer_id, 'pembayaran', `Pembayaran${order.is_simulation ? ' simulasi' : ''} "${order.nama_produk}" sudah dikonfirmasi penjual.`, '/profil.html');
-
-  res.json({ success: true, message: 'Pembayaran dikonfirmasi.' });
+  await kirimNotifikasi(order.seller_id, 'pembayaran', `Pembayaran simulasi untuk "${order.nama_produk}" berhasil divalidasi sistem. Tunggu usulan jadwal COD.`, '/jadwal-cod.html?orderId=' + order.id);
+  await kirimNotifikasi(order.buyer_id, 'pembayaran', `Pembayaran simulasi untuk "${order.nama_produk}" berhasil divalidasi sistem. Silakan atur COD.`, '/jadwal-cod.html?orderId=' + order.id);
+  res.json({ success: true, paymentStatus: 'Terkonfirmasi', message: 'Pembayaran simulasi berhasil divalidasi sistem. Silakan atur jadwal COD.' });
 });
 
 // PATCH /api/orders/:id/cancel - pembeli membatalkan pesanan -> Transaksi.batalkanPesanan()
@@ -1574,7 +1555,7 @@ const saveCodSchedule = h(async (req, res) => {
 
   const { lokasi, tanggalJam, catatan, penjualSetuju } = req.body;
   const agreed = penjualSetuju === true || penjualSetuju === 'true';
-  if (order.pembayaran_status !== 'Terkonfirmasi') throw new HttpError(409, 'Tunggu konfirmasi pembayaran dari penjual sebelum mengatur COD.');
+  if (order.pembayaran_status !== 'Terkonfirmasi') throw new HttpError(409, 'Pembayaran harus divalidasi oleh sistem sebelum mengatur COD.');
   if (agreed && (req.user.id !== order.seller_id || !order.cod_id || lokasi.trim() !== order.cod_lokasi || tanggalJam.trim() !== order.waktu_pertemuan)) throw new HttpError(403, 'Penjual hanya boleh menyetujui jadwal yang telah diajukan.');
   if (!agreed && req.user.id !== order.buyer_id) throw new HttpError(403, 'Jadwal diajukan oleh pembeli.');
   if (order.status === 'COD Disetujui') throw new HttpError(409, 'Jadwal sudah disetujui.');
@@ -1622,7 +1603,7 @@ const saveCodSchedule = h(async (req, res) => {
 
   res.json({
     success: true,
-    message: 'Jadwal Berhasil Dikirim'
+    message: agreed ? 'Jadwal COD berhasil disetujui.' : 'Jadwal COD berhasil dikirim. Tunggu persetujuan penjual.'
   });
 });
 
@@ -1651,7 +1632,6 @@ module.exports = {
   createOrder,
   getOrderById,
   submitPayment,
-  confirmPayment,
   cancelOrder,
   saveCodSchedule,
   completeOrder
