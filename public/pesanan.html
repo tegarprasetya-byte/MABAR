@@ -6,6 +6,7 @@
   <title>MABAR - Pesanan (Langkah 1 dari 3)</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/checkout-summary.css" />
 </head>
 <body>
   <header class="navbar">
@@ -54,8 +55,8 @@
         <div class="order-item-row">
           <img id="order-foto" src="" alt="Produk" class="order-item-img" />
           <div>
-            <div id="order-harga" class="order-item-price">Rp75.000</div>
-            <div id="order-desc" class="order-item-desc">Kondisi Baik, Ukuran L</div>
+            <div id="order-harga" class="order-item-price">—</div>
+            <div id="order-desc" class="order-item-desc">Memuat produk…</div>
           </div>
         </div>
 
@@ -66,12 +67,13 @@
         <p class="helper-note">Bayar lewat transfer bank atau QRIS, lalu atur jadwal COD dengan penjual.</p>
       </section>
 
-      <aside class="checkout-card">
+      <aside class="checkout-card order-summary">
         <h2 class="card-heading">Ringkasan Pesanan</h2>
+        <div class="checkout-summary-item"><img id="summary-foto" alt="Produk" /><div class="checkout-summary-info"><strong id="summary-nama">Memuat produk…</strong><span id="summary-penjual">Penjual: —</span></div><strong id="summary-item-price">—</strong></div>
 
         <div class="summary-row">
           <span>Harga Barang</span>
-          <strong id="summary-harga">Rp75.000</strong>
+          <strong id="summary-harga">—</strong>
         </div>
         <div class="summary-row">
           <span>Jumlah</span>
@@ -82,20 +84,20 @@
           <strong id="summary-serah-terima">Area Kampus</strong>
         </div>
 
-        <div class="total-pill-bar">
+        <div class="checkout-admin-fee"><div><strong>Biaya admin</strong><p>Untuk pemeliharaan sistem</p></div><strong id="summary-fee">—</strong></div>
+        <div class="total-pill-bar checkout-grand-total">
           <span class="label">Total</span>
-          <span id="summary-total" class="amount">Rp75.000</span>
+          <span id="summary-total" class="amount">—</span>
         </div>
 
-        <p class="helper-note">Biaya layanan Rp2.000 dipotong dari penjual</p>
 
-        <button type="button" id="btn-lanjut-bayar" class="btn-checkout-teal">Lanjutkan ke pembayaran</button>
+        <button type="button" id="btn-lanjut-bayar" class="btn-checkout-teal checkout-next" disabled>Lanjut ke Pembayaran</button>
         <button type="button" id="btn-batal-pesanan" class="btn-checkout-mint">Batalkan Pesanan</button>
       </aside>
     </div>
   </main>
 
   <script src="/js/api.js"></script>
-  <script src="/js/pesanan.js"></script>
+  <script src="/js/pesanan.js?v=buyer-fee-1"></script>
 </body>
 </html>
