@@ -914,6 +914,7 @@ module.exports = { requestCode, resetPassword };
 const db = require('../config/db');
 const h = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
+const { checkoutAmounts } = require('../utils/checkoutAmounts');
 const { newId, makeThumb, removeUploadedFile, removeReqFiles } = require('../utils/helpers');
 
 const BASE_SQL = `
@@ -1004,7 +1005,7 @@ const getProductById = h(async (req, res) => {
   if (!row || (hidden && !allowed)) {
     throw new HttpError(404, 'Produk tidak ditemukan.');
   }
-  res.json({ success: true, data: toApi(row, req.user.id) });
+  res.json({ success: true, data: { ...toApi(row, req.user.id), checkout: checkoutAmounts(row.harga) } });
 });
 
 // POST /api/products
@@ -1113,6 +1114,7 @@ module.exports = {
 const db = require('../config/db');
 const h = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
+const { storedAmounts } = require('../utils/checkoutAmounts');
 const { avatarFor } = require('../utils/helpers');
 
 const dateLong = (d) =>
@@ -1133,7 +1135,7 @@ const getProfileAndTransactions = h(async (req, res) => {
 
   await db.query("UPDATE orders SET status = 'Dibatalkan' WHERE (buyer_id = ? OR seller_id = ?) AND status = 'Menunggu Pembayaran' AND batas_waktu < NOW()", [req.user.id, req.user.id]);
   const [orders] = await db.query(
-    `SELECT o.id, o.buyer_id, o.seller_id, p.status AS pembayaran_status, p.is_simulation, o.nama_produk, o.foto_produk, o.harga, c.waktu_pertemuan AS tanggal_jam_cod, o.status, o.created_at, s.nama AS penjual
+    `SELECT o.id, o.buyer_id, o.seller_id, p.status AS pembayaran_status, p.is_simulation, o.nama_produk, o.foto_produk, o.harga, o.jumlah, o.total_harga, p.platform_fee, c.waktu_pertemuan AS tanggal_jam_cod, o.status, o.created_at, s.nama AS penjual
      FROM orders o JOIN users s ON s.id = o.seller_id
      LEFT JOIN pembayaran p ON p.transaksi_id = o.id
      LEFT JOIN informasi_cod c ON c.transaksi_id = o.id
@@ -1153,6 +1155,11 @@ const getProfileAndTransactions = h(async (req, res) => {
       penjual: o.penjual,
       tanggalCod: dateMatch ? dateMatch[1].trim() : o.tanggal_jam_cod || 'Jadwal COD belum diatur',
       harga: o.harga,
+      subtotalHarga: storedAmounts(o).subtotal,
+      biayaAdmin: storedAmounts(o).adminFee,
+      totalHarga: storedAmounts(o).total,
+      penjualTerima: storedAmounts(o).sellerReceives,
+      biayaPenjualLama: storedAmounts(o).legacySellerFee,
       tanggalBeli: `Dibeli ${dateLong(o.created_at)}`,
       status: o.status === 'Selesai' ? 'Selesai' : o.status === 'Dibatalkan' ? 'Dibatalkan' : 'Berjalan',
       foto: o.foto_produk
@@ -1290,6 +1297,7 @@ const h = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
 const { newId, removeUploadedFile, removeReqFiles } = require('../utils/helpers');
 const { kirimNotifikasi } = require('../utils/notify');
+const { checkoutAmounts, storedAmounts } = require('../utils/checkoutAmounts');
 
 const isSimulation = () => process.env.MABAR_PAYMENT_MODE === 'simulation';
 const bankName = () => isSimulation() ? 'Bank Simulasi MABAR' : process.env.MABAR_BANK_NAME || '';
@@ -1325,6 +1333,10 @@ const toApi = (o) => ({
   pembeliId: o.buyer_id,
   jumlah: o.jumlah,
   totalHarga: o.total_harga,
+  subtotalHarga: storedAmounts(o).subtotal,
+  biayaAdmin: storedAmounts(o).adminFee,
+  penjualTerima: storedAmounts(o).sellerReceives,
+  biayaPenjualLama: storedAmounts(o).legacySellerFee,
   serahTerima: o.serah_terima,
   batasWaktu: o.batas_waktu,
   metodePembayaran: o.metode || 'QRIS',
@@ -1388,10 +1400,10 @@ const createOrder = h(async (req, res) => {
     });
   }
 
-  const [feeRows] = await conn.query('SELECT percentage FROM platform_fee_history WHERE active = 1 ORDER BY id DESC LIMIT 1');
-  const feePercent = feeRows[0] ? Number(feeRows[0].percentage) : 0;
-  const total = product.harga * 1;
-  const feeAmount = Math.round((total * feePercent) / 100);
+  const amounts = checkoutAmounts(product.harga);
+  const total = amounts.total;
+  const feeAmount = amounts.adminFee;
+  const feePercent = 0; // Flat fee, not a percentage.
 
   id = newId('ord');
   const now = new Date();
