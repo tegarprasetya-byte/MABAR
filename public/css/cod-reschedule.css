@@ -11,3 +11,15 @@
 .cod-change-dialog textarea:focus-visible,.btn-cod-change:focus-visible{outline:3px solid #f97316;outline-offset:2px}
 .cod-change-error{font-size:13px;color:#b91c1c;text-align:left;min-height:18px;margin:8px 0}
 .btn-cod-change:disabled,#btn-kirim-jadwal:disabled{opacity:.6;cursor:not-allowed}
+
+/* Align with user's Figma: reschedule above approval, amber reason card. */
+body.mabar-cod-reference .cod-state{padding:8px 0;background:transparent;border:0;color:#566762;font-size:13px;margin:0 0 10px}
+body.mabar-cod-reference .cod-state[data-state="warning"]{color:#8a4a0c}
+body.mabar-cod-reference .cod-change-note{background:#fff0d5;color:#25201b;border:1px solid #e8b681;border-radius:8px;font-size:14px}
+body.mabar-cod-reference .cod-change-note p{margin-top:4px}
+body.mabar-cod-reference #btn-kirim-jadwal{margin-top:10px!important}
+body.mabar-cod-reference .btn-cod-change{margin-top:20px;color:#fff}
+body.mabar-cod-reference #btn-cod-chat{color:#0f6b66}
+.cod-change-dialog textarea{background:#d6eae6;border:1px solid #809c96}
+.cod-change-dialog .mabar-popup-cancel{color:#111;box-shadow:3px 4px 0 #343434}
+@media(min-width:1101px){body.mabar-cod-reference .page-container{max-width:1440px;padding-inline:5%}body.mabar-cod-reference .checkout-grid{grid-template-columns:1.42fr 1fr;gap:24px}}
