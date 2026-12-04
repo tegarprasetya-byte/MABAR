@@ -48,12 +48,12 @@ registerForm.addEventListener('submit', async (e) => {
     }
 
     if (!response.ok) {
-      alert(result.message);
+      await MabarUI.alert(result.message);
       return;
     }
 
     showModal(modalRegisterSuccess);
   } catch (err) {
-    alert('Gagal mengirim data pendaftaran ke server.');
+    await MabarUI.alert('Gagal mengirim data pendaftaran ke server.');
   }
 });
