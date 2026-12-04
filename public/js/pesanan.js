@@ -41,7 +41,7 @@ nextButton.addEventListener('click', async () => {
     const result = await res.json();
     if (!res.ok || !result.success) { await MabarUI.alert(result.message || 'Pesanan gagal dibuat.'); return; }
     if (Number(result.data.totalHarga) !== quote.total) await MabarUI.alert('Total pesanan yang tersimpan berbeda dari ringkasan awal. Periksa nominal pada halaman pembayaran sebelum mengirim bukti.');
-    await MabarUI.success('Pesanan berhasil dibuat. Silakan pilih metode pembayaran.','Pesanan berhasil','Lanjut Pembayaran');
+    await MabarUI.success('Silakan Pilih Metode Pembayaran','Pesanan Berhasil Dibuat','Lanjutkan ke pembayaran');
     location.href = '/pembayaran.html?orderId=' + encodeURIComponent(result.data.id);
   } catch (_) { await MabarUI.alert('Gagal terhubung ke server.'); } finally { submitting = false; nextButton.disabled = false; }
 });
