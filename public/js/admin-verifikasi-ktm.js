@@ -88,7 +88,7 @@ async function submitKtmDecision(action) {
 
   const result = await res.json();
   if (!res.ok) {
-    alert(result.message);
+    await MabarUI.alert(result.message);
     return;
   }
 
