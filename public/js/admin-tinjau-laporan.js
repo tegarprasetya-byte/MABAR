@@ -86,11 +86,12 @@ document.getElementById('btn-save-decision').addEventListener('click', async () 
 
   const result = await res.json();
   if (!res.ok) {
-    alert(result.message);
+    await MabarUI.alert(result.message);
     return;
   }
 
-  showReportToast(selectedDecision, result.message);
+  await MabarUI.alert(result.message, selectedDecision === 'valid' ? 'success' : 'warning', 'Keputusan laporan tersimpan');
+  await loadReportDetail();
 });
 
 loadReportDetail();
