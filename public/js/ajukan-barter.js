@@ -8,7 +8,7 @@ async function initBarterPage() {
   const targetRes = await fetch(`/api/products/${targetId}`);
   const targetData = await targetRes.json();
   if (!targetData.success) {
-    alert(targetData.message);
+    await MabarUI.alert(targetData.message);
     window.location.href = '/beranda.html';
     return;
   }
@@ -70,7 +70,7 @@ document.getElementById('barter-form').addEventListener('submit', async (e) => {
   });
 
   const result = await res.json();
-  alert(result.message);
+  await MabarUI.result(res,result);
   if (result.success) {
     window.location.href = '/beranda.html';
   }
