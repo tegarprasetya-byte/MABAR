@@ -15,7 +15,7 @@ function syncButtons() {
   byId('btn-generate-proof').hidden = !options.simulation || !available(activeMethod);
   byId('btn-generate-proof').disabled = submitting;
   buktiInput.disabled = submitting;
-  buttons.forEach(b => b.textContent = submitting ? 'Mengirim…' : options.simulation ? 'Kirim Bukti Simulasi' : 'Kirim Bukti Bayar');
+  buttons.forEach(b => b.textContent = submitting ? 'Mengirim…' : 'Kirim Bukti');
 }
 function setProof(file) {
   proof = file;
@@ -37,7 +37,7 @@ async function loadOrder() {
     byId('qris-owner').textContent = options.simulation ? 'MABAR • Simulasi' : 'MABAR Official';
     byId('bank-owner').textContent = options.simulation ? 'MABAR • Simulasi' : 'MABAR Official';
     const qr = byId('qris-image');
-    if (options.simulation) { qr.hidden = true; byId('qris-unavailable').textContent = 'QRIS SIMULASI — tidak dapat dipindai'; }
+    if (options.simulation) { qr.hidden = true; byId('qris-unavailable').hidden=false; byId('qris-unavailable').innerHTML='<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><rect x="9" y="9" width="30" height="30" rx="2" stroke-width="5"/><rect x="61" y="9" width="30" height="30" rx="2" stroke-width="5"/><rect x="9" y="61" width="30" height="30" rx="2" stroke-width="5"/><path d="M20 20H28V28H20Z M72 20H80V28H72Z M20 72H28V80H20Z" stroke-width="5"/><path d="M50 48h40M50 61h40M50 74h40M50 87h40" stroke-width="5"/><path d="M6 94L94 6" stroke="#f97316" stroke-width="8"/></svg><span>QRIS SIMULASI<br>Tidak dapat dipindai</span>'; }
     else if (options.qrisImage) { qr.src = options.qrisImage; qr.hidden = false; byId('qris-unavailable').hidden = true; }
     byId('pay-foto').src = o.fotoProduk;
     byId('pay-nama').textContent = o.namaProduk;
@@ -82,14 +82,14 @@ byId('btn-generate-proof').addEventListener('click',()=>{
 });
 async function submitPaymentAndContinue(){
  if(submitting||!available(activeMethod))return;
- if(!proof){MabarUI.alert('Unggah bukti atau buat bukti simulasi terlebih dahulu.');return;}
+ if(!proof){MabarUI.alert('Unggah Bukti Terlebih Dahulu','error','Gagal');return;}
  submitting=true;syncButtons();
  try{
   const data=new FormData();data.append('metode',activeMethod);data.append('buktiBayar',proof);
   const res=await fetch('/api/orders/'+encodeURIComponent(orderId)+'/payment',{method:'PUT',body:data});
   const result=await res.json();
   if(!res.ok||!result.success){await MabarUI.alert(result.message||'Bukti gagal dikirim.');return;}
-  await MabarUI.success(result.message || 'Pembayaran simulasi berhasil divalidasi sistem.', 'Pembayaran berhasil', 'Atur Jadwal COD');
+  await MabarUI.success('Pembayaran simulasi berhasil. Silakan atur jadwal COD.','Pembayaran Berhasil','Atur Jadwal COD');
   location.href='/jadwal-cod.html?orderId='+encodeURIComponent(orderId);
  }catch(_){MabarUI.alert('Gagal terhubung ke server. Coba kembali.');}finally{submitting=false;syncButtons();}
 }
