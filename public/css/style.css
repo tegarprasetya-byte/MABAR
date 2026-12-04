@@ -3446,3 +3446,25 @@ button:active, a[class*="btn"]:active { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* MABAR feedback — accessible in-app dialogs, not browser alert boxes. */
+.mabar-popup{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-width:420px;max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #dcece9;border-radius:18px;background:#fff;color:#13232d;margin:auto;padding:28px 24px;text-align:center;box-shadow:0 16px 48px #13232d40;font-family:Inter,system-ui,sans-serif}
+.mabar-popup::backdrop{background:rgba(19,35,45,.55)}
+.mabar-popup-symbol{width:64px;height:64px;display:grid;place-items:center;margin:0 auto 16px;border-radius:50%;background:#dcece9;color:#0f6b66;font-size:36px;font-weight:800}
+.mabar-popup[data-kind="error"] .mabar-popup-symbol{background:#fee2e2;color:#b91c1c}
+.mabar-popup[data-kind="warning"] .mabar-popup-symbol{background:#ffedd5;color:#b45309}
+.mabar-popup h2{font-size:22px;line-height:1.25;margin:0 0 10px}
+.mabar-popup p{font-size:14px;line-height:1.65;color:#46545a;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 22px}
+.mabar-popup-actions{display:flex;gap:10px;justify-content:center}
+.mabar-popup-actions button{flex:1;min-height:44px;padding:10px 14px;border-radius:9px;font:700 14px Inter,sans-serif;cursor:pointer}
+.mabar-popup-ok{background:#0f6b66;color:#fff;border:1px solid #0f6b66}
+.mabar-popup[data-kind="warning"] .mabar-popup-ok{background:#f97316;color:#13232d;border-color:#f97316}
+.mabar-popup-cancel{background:#fff;color:#0f6b66;border:1px solid #0f6b66}
+.mabar-popup-cancel[hidden]{display:none}
+.mabar-popup button:focus-visible,.mabar-notice a:focus-visible,.mabar-notice button:focus-visible{outline:3px solid #f97316;outline-offset:3px}
+#mabar-notice-tray{position:fixed;right:16px;top:80px;width:min(360px,calc(100vw - 32px));z-index:10001;display:grid;gap:10px;pointer-events:none}
+.mabar-notice{pointer-events:auto;position:relative;background:#fff;border:1px solid #dcece9;border-left:4px solid #0f6b66;border-radius:12px;padding:14px 44px 14px 16px;box-shadow:0 8px 24px #13232d26;color:#13232d;font:14px/1.5 Inter,sans-serif;overflow-wrap:anywhere}
+.mabar-notice strong{display:block;color:#0f6b66;margin-bottom:4px}
+.mabar-notice p{margin:0 0 6px;font-size:13px}
+.mabar-notice a{font-weight:700;color:#0f6b66;text-decoration:underline}
+.mabar-notice button{position:absolute;right:7px;top:7px;width:32px;height:32px;min-width:32px;min-height:32px;border:0;border-radius:6px;background:#dcece9;color:#0f6b66;font-size:20px;cursor:pointer}
