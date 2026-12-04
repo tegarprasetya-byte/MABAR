@@ -55,7 +55,7 @@ document.querySelectorAll('.tab-btn').forEach((btn) => {
 
 window.toggleStatus = async (id) => {
   const res = await fetch(`/api/products/${id}/status`, { method: 'PATCH' });
-  if (!res.ok) alert((await res.json()).message);
+  await MabarUI.result(res,await res.json());
   loadMyProducts();
 };
 
@@ -76,7 +76,7 @@ document.getElementById('btn-cancel-delete').addEventListener('click', closeDele
 document.getElementById('btn-confirm-delete').addEventListener('click', async () => {
   if (!deleteTargetId) return;
   const res = await fetch(`/api/products/${deleteTargetId}`, { method: 'DELETE' });
-  if (!res.ok) alert((await res.json()).message);
+  if (!res.ok) await MabarUI.alert((await res.json()).message);
   closeDeleteModal();
   loadMyProducts();
 });
