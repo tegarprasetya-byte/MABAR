@@ -1313,7 +1313,7 @@ const ORDER_SQL = `
          p.status AS pembayaran_status, p.is_simulation,
          tb.nama_bank, tb.nomor_rekening, ew.nama_ewallet, ew.kode_qris,
          c.id AS cod_id, c.lokasi AS cod_lokasi, c.waktu_pertemuan, c.catatan AS cod_catatan,
-         c.penjual_setuju, c.status_cod
+         c.penjual_setuju, c.status_cod, c.change_reason, c.revision AS cod_revision
   FROM orders o
   JOIN users s ON s.id = o.seller_id
   LEFT JOIN pembayaran p ON p.transaksi_id = o.id
@@ -1352,6 +1352,8 @@ const toApi = (o) => ({
   jadwalTerkirim: Boolean(o.cod_id),
   penjualSetuju: Boolean(o.penjual_setuju),
   statusCod: o.status_cod || '',
+  alasanPerubahan: o.change_reason || '',
+  revisiCod: Number(o.cod_revision || 0),
   platformFeePercent: o.fee_percent || 0,
   platformFeeAmount: o.platform_fee || 0,
   status: o.status
@@ -1556,12 +1558,14 @@ const saveCodSchedule = h(async (req, res) => {
     throw new HttpError(409, 'Pesanan ini sudah dibatalkan.');
   }
 
-  const { lokasi, tanggalJam, catatan, penjualSetuju } = req.body;
+  const { lokasi, tanggalJam, catatan, penjualSetuju, revisiCod } = req.body;
+  if (!Number.isInteger(revisiCod) || revisiCod < 0 || revisiCod !== Number(order.cod_revision || 0)) throw new HttpError(409, 'Jadwal telah berubah. Muat ulang halaman sebelum melanjutkan.');
   const agreed = penjualSetuju === true || penjualSetuju === 'true';
   if (order.pembayaran_status !== 'Terkonfirmasi') throw new HttpError(409, 'Pembayaran harus divalidasi oleh sistem sebelum mengatur COD.');
   if (agreed && (req.user.id !== order.seller_id || !order.cod_id || lokasi.trim() !== order.cod_lokasi || tanggalJam.trim() !== order.waktu_pertemuan)) throw new HttpError(403, 'Penjual hanya boleh menyetujui jadwal yang telah diajukan.');
   if (!agreed && req.user.id !== order.buyer_id) throw new HttpError(403, 'Jadwal diajukan oleh pembeli.');
   if (order.status === 'COD Disetujui') throw new HttpError(409, 'Jadwal sudah disetujui.');
+  if (agreed && (order.status !== 'Menunggu Persetujuan COD' || order.status_cod !== 'Menunggu Persetujuan')) throw new HttpError(409, 'Tunggu pembeli mengirim pembaruan jadwal.');
   const values = [
     lokasi.trim().slice(0, 150), tanggalJam.trim().slice(0, 80), catatan ? catatan.trim() : '',
     agreed ? 1 : 0, agreed ? 'Disetujui' : 'Menunggu Persetujuan'
@@ -1571,12 +1575,15 @@ const saveCodSchedule = h(async (req, res) => {
   try {
     await conn.beginTransaction();
     const [lockedOrder] = await conn.query('SELECT status FROM orders WHERE id = ? FOR UPDATE', [order.id]);
-    if (!lockedOrder[0] || !['Sudah Dibayar','Menunggu Persetujuan COD'].includes(lockedOrder[0].status)) throw new HttpError(409, 'Status pesanan telah berubah.');
-    const [lockedCod] = await conn.query('SELECT id, lokasi, waktu_pertemuan FROM informasi_cod WHERE transaksi_id = ? FOR UPDATE', [order.id]);
-    if (agreed && (!lockedCod[0] || lockedCod[0].lokasi !== lokasi.trim() || lockedCod[0].waktu_pertemuan !== tanggalJam.trim())) throw new HttpError(409, 'Jadwal telah berubah. Muat ulang halaman.');
+    if (!lockedOrder[0] || !['Sudah Dibayar','Menunggu Persetujuan COD','Menunggu Pembaruan Jadwal'].includes(lockedOrder[0].status)) throw new HttpError(409, 'Status pesanan telah berubah.');
+    const [lockedCod] = await conn.query('SELECT id, lokasi, waktu_pertemuan, catatan, status_cod, revision FROM informasi_cod WHERE transaksi_id = ? FOR UPDATE', [order.id]);
+    if (Number(lockedCod[0]?.revision || 0) !== revisiCod) throw new HttpError(409, 'Jadwal telah berubah. Muat ulang halaman.');
+    if (agreed && (!lockedCod[0] || lockedOrder[0].status !== 'Menunggu Persetujuan COD' || lockedCod[0].status_cod !== 'Menunggu Persetujuan' || lockedCod[0].lokasi !== lokasi.trim() || lockedCod[0].waktu_pertemuan !== tanggalJam.trim())) throw new HttpError(409, 'Jadwal telah berubah. Muat ulang halaman.');
+    if (agreed) values[2] = lockedCod[0].catatan || '';
+    if (!agreed && lockedCod[0]?.status_cod === 'Menunggu Pembaruan Jadwal' && lockedCod[0].lokasi === lokasi.trim() && lockedCod[0].waktu_pertemuan === tanggalJam.trim()) throw new HttpError(400, 'Ubah lokasi atau waktu sesuai permintaan penjual sebelum mengirim ulang.');
     if (lockedCod[0]) {
       await conn.query(
-        'UPDATE informasi_cod SET lokasi = ?, waktu_pertemuan = ?, catatan = ?, penjual_setuju = ?, status_cod = ? WHERE id = ?',
+        'UPDATE informasi_cod SET lokasi = ?, waktu_pertemuan = ?, catatan = ?, penjual_setuju = ?, status_cod = ?, change_reason = NULL, revision = revision + 1 WHERE id = ?',
         [...values, lockedCod[0].id]
       );
     } else {
@@ -1610,6 +1617,29 @@ const saveCodSchedule = h(async (req, res) => {
   });
 });
 
+// Seller requests a change to the current, unapproved COD proposal.
+const requestCodChange = h(async (req, res) => {
+  const { alasan, revisiCod } = req.body || {};
+  if (typeof alasan !== 'string' || !alasan.trim() || alasan.trim().length > 500 || !Number.isInteger(revisiCod) || revisiCod < 1)
+    throw new HttpError(400, 'Isi alasan perubahan (1–500 karakter) dan muat jadwal terbaru.');
+  const order = await loadOrder(req.params.id, req.user);
+  if (!order || order.seller_id !== req.user.id) throw new HttpError(404, 'Pesanan tidak ditemukan.');
+  if (order.pembayaran_status !== 'Terkonfirmasi' || order.status !== 'Menunggu Persetujuan COD' || order.status_cod !== 'Menunggu Persetujuan' || Number(order.cod_revision) !== revisiCod)
+    throw new HttpError(409, 'Jadwal tidak lagi menunggu persetujuan. Muat ulang halaman.');
+  const conn = await db.pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [locked] = await conn.query('SELECT status FROM orders WHERE id = ? FOR UPDATE', [order.id]);
+    if (locked[0]?.status !== 'Menunggu Persetujuan COD') throw new HttpError(409, 'Status pesanan sudah berubah.');
+    const [changed] = await conn.query("UPDATE informasi_cod SET status_cod = 'Menunggu Pembaruan Jadwal', change_reason = ?, revision = revision + 1 WHERE transaksi_id = ? AND status_cod = 'Menunggu Persetujuan' AND penjual_setuju = 0 AND revision = ?", [alasan.trim(),order.id,revisiCod]);
+    if (changed.affectedRows !== 1) throw new HttpError(409, 'Jadwal sudah berubah. Muat ulang halaman.');
+    await conn.query("UPDATE orders SET status = 'Menunggu Pembaruan Jadwal' WHERE id = ?",[order.id]);
+    await conn.query('INSERT INTO notifications (user_id, jenis, isi_pesan, link, waktu, status_baca) VALUES (?, ?, ?, ?, ?, 0)', [order.buyer_id,'cod','Penjual meminta perubahan jadwal COD untuk "' + order.nama_produk + '". Buka detail untuk melihat alasan dan memperbarui jadwal.','/jadwal-cod.html?orderId='+order.id,new Date()]);
+    await conn.commit();
+  } catch (err) { await conn.rollback(); throw err; } finally { conn.release(); }
+  res.json({success:true,message:'Permintaan perubahan jadwal berhasil dikirim kepada pembeli.'});
+});
+
 // PATCH /api/orders/:id/complete - pembeli menandai barang sudah diterima (belum ada tombolnya di UI)
 const completeOrder = h(async (req, res) => {
   const order = await loadOrder(req.params.id, req.user);
@@ -1637,6 +1667,7 @@ module.exports = {
   submitPayment,
   cancelOrder,
   saveCodSchedule,
+  requestCodChange,
   completeOrder
 };
 
