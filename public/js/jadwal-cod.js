@@ -1,161 +1,72 @@
-const params = new URLSearchParams(window.location.search);
-const orderId = params.get('orderId');
-let otherUserId = null;
-let orderProductId = null;
-if (!orderId) window.location.href = '/beranda.html';
-
-async function openChatWithOther() {
-  if (!otherUserId) return;
-  const res = await fetch('/api/chats', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ userId: otherUserId })
-  });
-  const result = await res.json();
-  if (!res.ok) {
-    MabarUI.alert(result.message);
-    return;
-  }
-  window.location.href = orderProductId
-    ? `/chat.html?open=${result.data.id}&produk=${encodeURIComponent(orderProductId)}`
-    : `/chat.html?open=${result.data.id}`;
+const orderId = new URLSearchParams(location.search).get('orderId');
+const el = id => document.getElementById(id);
+const lokasiInput=el('cod-lokasi'), waktuInput=el('cod-waktu'), catatanInput=el('cod-catatan'), chkSetuju=el('chk-penjual-setuju');
+const primary=el('btn-kirim-jadwal'), requestButton=el('btn-request-cod-change'), chatButton=el('btn-cod-chat');
+const dialog=el('modal-cod-change'), reason=el('cod-change-input'), reasonError=el('cod-change-error');
+let order=null,isSeller=false,busy=false,action='',otherUserId=null;
+const money=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+function syncSummary(){
+ el('sum-cod-lokasi').textContent=lokasiInput.value||'—';
+ const t=waktuInput.value.split('T');el('sum-cod-tanggal').textContent=t[0]||'—';el('sum-cod-jam').textContent=t[1]?t[1]+' WIB':'—';
 }
-
-const appWrapper = document.getElementById('app-wrapper');
-const modalCodSent = document.getElementById('modal-cod-sent');
-const lokasiInput = document.getElementById('cod-lokasi');
-const waktuInput = document.getElementById('cod-waktu');
-const catatanInput = document.getElementById('cod-catatan');
-const chkSetuju = document.getElementById('chk-penjual-setuju');
-const btnKirimJadwal = document.getElementById('btn-kirim-jadwal');
-
-let isScheduleSent = false;
-let order = null;
-let isSeller = false;
-let busy = false;
-
-async function loadCodSummary() {
-  const res = await fetch(`/api/orders/${orderId}`);
-  const result = await res.json();
-  if (!result.success) {
-    await MabarUI.alert(result.message);
-    window.location.href = '/beranda.html';
-    return;
-  }
-
-  const o = result.data;
-  order = o;
-  if (o.paymentMode === 'simulation') {
-    const note = document.createElement('p'); note.setAttribute('role','status'); note.className = 'helper-note';
-    note.textContent = 'TRANSAKSI SIMULASI — tidak ada dana yang ditransfer. Validasi pembayaran dilakukan oleh sistem MABAR.';
-    btnKirimJadwal.before(note);
-  }
-  const me = window.mabarSession.user;
-  isSeller = me.id === o.penjualId;
-  const amountNote = document.createElement('p'); amountNote.className = 'helper-note';
-  const money = value => 'Rp' + Number(value || 0).toLocaleString('id-ID');
-  amountNote.textContent = 'Harga barang: ' + money(o.subtotalHarga ?? o.harga) + ' • Biaya admin pembeli: ' + money(o.biayaAdmin) + ' • Total pembeli: ' + money(o.totalHarga) + ' • Penerimaan penjual: ' + money(o.penjualTerima) + (o.paymentMode === 'simulation' ? ' (simulasi)' : '');
-  btnKirimJadwal.before(amountNote);
-  chkSetuju.disabled = !isSeller || !o.jadwalTerkirim || o.penjualSetuju;
-  if (o.pembayaranStatus !== 'Terkonfirmasi') {
-    const retry = !isSeller && (o.status === 'Menunggu Pembayaran' || (o.status === 'Sudah Dibayar' && o.paymentMode === 'simulation'));
-    btnKirimJadwal.textContent = retry ? 'Lanjut Pembayaran' : 'Menunggu Validasi Sistem';
-    btnKirimJadwal.disabled = !retry;
-  } else if (o.penjualSetuju) { btnKirimJadwal.textContent = isSeller ? 'Jadwal Disetujui' : 'Barang Sudah Diterima'; btnKirimJadwal.disabled = isSeller; }
-  else if (isSeller) { btnKirimJadwal.textContent = o.jadwalTerkirim ? 'Setujui Jadwal' : 'Menunggu Pengajuan COD'; btnKirimJadwal.disabled = !o.jadwalTerkirim; }
-  else { btnKirimJadwal.textContent = o.jadwalTerkirim ? 'Perbarui Jadwal' : 'Kirim Jadwal'; btnKirimJadwal.disabled = false; }
-  if (o.status === 'Selesai' || o.status === 'Dibatalkan') { btnKirimJadwal.disabled = true; btnKirimJadwal.textContent = o.status; }
-  if (o.pembayaranStatus === 'Terkonfirmasi') { const note = document.createElement('p'); note.className = 'helper-note'; note.textContent = 'Pembayaran terkonfirmasi oleh sistem. ' + (isSeller ? 'Tidak perlu memeriksa bukti bayar.' : 'Silakan atur jadwal COD.'); btnKirimJadwal.before(note); }
-  if (!isSeller && o.status === 'Menunggu Pembayaran') { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Batalkan Pesanan'; b.className = 'btn-report-red'; b.onclick = () => changeOrder('cancel'); btnKirimJadwal.after(b); }
-  otherUserId = me && me.id === o.pembeliId ? o.penjualId : o.pembeliId;
-  orderProductId = o.productId;
-  document.getElementById('cod-foto').src = o.fotoProduk;
-  document.getElementById('cod-nama').textContent = o.namaProduk;
-  document.getElementById('cod-penjual').textContent = `Penjual : ${esc(o.penjual)}`;
-  lokasiInput.value = o.lokasiCod;
-  waktuInput.value = o.tanggalJamCod;
-  catatanInput.value = o.catatanPenjual || '';
-  chkSetuju.checked = o.penjualSetuju;
-  syncSummaryPreview();
-  toggleEditLock();
+function state(message,warning=false){el('cod-state').textContent=message;el('cod-state').dataset.state=warning?'warning':'normal';}
+function render(){
+ const o=order,terminal=['Selesai','Dibatalkan'].includes(o.status),paid=o.pembayaranStatus==='Terkonfirmasi',change=o.status==='Menunggu Pembaruan Jadwal',approved=o.status==='COD Disetujui',pending=o.status==='Menunggu Persetujuan COD'&&o.statusCod==='Menunggu Persetujuan';
+ action='';primary.disabled=true;requestButton.hidden=true;
+ chatButton.hidden=!otherUserId;chatButton.textContent=isSeller?'Chat Pembeli':'Chat Penjual';
+ lokasiInput.disabled=waktuInput.disabled=catatanInput.disabled=terminal||!paid||isSeller||approved;
+ chkSetuju.checked=Boolean(o.penjualSetuju);chkSetuju.disabled=true;
+ el('cod-change-note').hidden=!change;el('cod-change-reason').textContent=change?o.alasanPerubahan:'';
+ if(terminal){state(o.status==='Selesai'?'Transaksi selesai.':'Pesanan dibatalkan.',o.status==='Dibatalkan');primary.textContent=o.status;}
+ else if(!paid){state('Menunggu validasi pembayaran oleh sistem.',true);primary.textContent=isSeller?'Menunggu Validasi Sistem':'Lanjut Pembayaran';if(!isSeller){action='pay';primary.disabled=false;}}
+ else if(approved){state('Jadwal COD telah disepakati.');primary.textContent=isSeller?'Jadwal Disetujui':'Barang Sudah Diterima';if(!isSeller){action='complete';primary.disabled=false;}}
+ else if(change){state(isSeller?'Permintaan dikirim. Menunggu pembeli memperbarui jadwal.':'Penjual meminta perubahan. Baca alasan, lalu perbarui lokasi atau waktu.',true);primary.textContent=isSeller?'Menunggu Pembaruan Jadwal':'Perbarui Jadwal';if(!isSeller){action='schedule';primary.disabled=false;}}
+ else if(isSeller){state(pending?'Pembeli mengajukan jadwal. Setujui atau minta perubahan.':'Pembayaran terkonfirmasi. Menunggu pengajuan COD.');primary.textContent=pending?'Setujui Jadwal':'Menunggu Pengajuan COD';if(pending){action='approve';primary.disabled=false;requestButton.hidden=false;}}
+ else{state(pending?'Menunggu persetujuan penjual. Jadwal masih bisa diperbarui.':'Pembayaran terkonfirmasi. Silakan ajukan jadwal COD.');primary.textContent=o.jadwalTerkirim?'Perbarui Jadwal':'Kirim Jadwal';action='schedule';primary.disabled=false;}
+ primary.disabled=primary.disabled||busy;requestButton.disabled=busy;chatButton.disabled=busy;
 }
-
-function syncSummaryPreview() {
-  document.getElementById('sum-cod-lokasi').textContent = lokasiInput.value || '-';
-
-  const rawTime = waktuInput.value.trim();
-  const match = rawTime.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/);
-  if (match) {
-    document.getElementById('sum-cod-tanggal').textContent = match[1];
-    document.getElementById('sum-cod-jam').textContent = match[2];
-  } else {
-    document.getElementById('sum-cod-tanggal').textContent = rawTime;
-    document.getElementById('sum-cod-jam').textContent = '-';
-  }
+async function load(){
+ if(!orderId){location.replace('/beranda.html');return;}
+ try{
+ const r=await fetch('/api/orders/'+encodeURIComponent(orderId)),d=await r.json();
+ if(!r.ok||!d.success){await MabarUI.alert(d.message||'Pesanan tidak tersedia.');location.replace('/profil.html');return;}
+ order=d.data;const me=window.mabarSession.user;
+ if(!me||(me.id!==order.pembeliId&&me.id!==order.penjualId)){await MabarUI.alert('Pesanan ini tidak dapat diakses.');location.replace('/profil.html');return;}
+ isSeller=me.id===order.penjualId;otherUserId=isSeller?order.pembeliId:order.penjualId;
+ el('cod-foto').src=order.fotoProduk;el('cod-nama').textContent=order.namaProduk;el('cod-penjual').textContent='Penjual: '+order.penjual;
+ lokasiInput.value=order.lokasiCod||'';waktuInput.value=order.tanggalJamCod||'';catatanInput.value=order.catatanPenjual||'';
+ let amounts=el('cod-amount-note');if(!amounts){amounts=document.createElement('p');amounts.id='cod-amount-note';amounts.className='helper-note';primary.before(amounts);}
+ amounts.textContent='Harga barang: '+money(order.subtotalHarga??order.harga)+' • Biaya admin pembeli: '+money(order.biayaAdmin)+' • Total pembeli: '+money(order.totalHarga)+' • Penerimaan penjual: '+money(order.penjualTerima)+(order.paymentMode==='simulation'?' (simulasi; tidak ada dana yang ditransfer)':'');
+ let cancel=el('btn-cod-cancel-order');if(!cancel){cancel=document.createElement('button');cancel.id='btn-cod-cancel-order';cancel.type='button';cancel.className='btn-report-red';cancel.textContent='Batalkan Pesanan';cancel.onclick=()=>changeOrder('cancel');primary.after(cancel);}
+ cancel.style.display=!isSeller&&order.status==='Menunggu Pembayaran'?'':'none';syncSummary();render();
+ }catch(_){state('Gagal memuat jadwal. Muat ulang halaman.',true);await MabarUI.alert('Gagal terhubung ke server.');}
 }
-
-function toggleEditLock() {
-  const locked = isSeller || chkSetuju.checked || order?.pembayaranStatus !== 'Terkonfirmasi';
-  lokasiInput.disabled = locked;
-  waktuInput.disabled = locked;
-  catatanInput.disabled = locked;
+async function submit(path,method,body,title){
+ if(busy)return;busy=true;render();
+ try{const r=await fetch('/api/orders/'+encodeURIComponent(orderId)+'/'+path,{method,...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});const d=await r.json();
+ if(!r.ok||!d.success){await MabarUI.alert(d.message||'Tindakan gagal.');if(r.status===409)await load();return;}
+ await MabarUI.success(d.message||'Berhasil.',title);await load();
+ }catch(_){await MabarUI.alert('Gagal terhubung ke server. Coba kembali.');}finally{busy=false;if(order)render();}
 }
-
-lokasiInput.addEventListener('input', syncSummaryPreview);
-waktuInput.addEventListener('input', syncSummaryPreview);
-chkSetuju.addEventListener('change', toggleEditLock);
-
-async function changeOrder(action) {
-  if (busy) return;
-  busy = true;
-  if (!await MabarUI.confirm(action === 'cancel' ? 'Batalkan pesanan ini?' : 'Pastikan barang sudah diterima dan sesuai. Selesaikan transaksi?')) { busy = false; return; }
-  try { const res = await fetch('/api/orders/' + encodeURIComponent(orderId) + '/' + action, {method:'PATCH'}); const data = await res.json(); await MabarUI.result(res,data); if (res.ok) location.reload(); } catch (_) { MabarUI.alert('Gagal terhubung ke server.'); } finally { busy = false; }
+async function changeOrder(kind){
+ if(busy)return;
+ if(!await MabarUI.confirm(kind==='cancel'?'Batalkan pesanan ini?':'Pastikan barang sudah diterima dan sesuai. Selesaikan transaksi?'))return;
+ await submit(kind,'PATCH',null,kind==='cancel'?'Pesanan dibatalkan':'Transaksi selesai');
 }
-btnKirimJadwal.addEventListener('click', async () => {
-  if (!order || busy) return;
-  if (!isSeller && order.pembayaranStatus !== 'Terkonfirmasi' && (order.status === 'Menunggu Pembayaran' || order.paymentMode === 'simulation')) { location.href = '/pembayaran.html?orderId=' + encodeURIComponent(orderId); return; }
-  if (!isSeller && order.status === 'COD Disetujui') return changeOrder('complete');
-  if (isSeller && !chkSetuju.checked) { MabarUI.alert('Centang persetujuan jadwal terlebih dahulu.'); return; }
-  if (isScheduleSent) {
-    openChatWithOther();
-    return;
-  }
-
-  busy = true;
-  try {
-  const res = await fetch(`/api/orders/${orderId}/schedule`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      lokasi: lokasiInput.value,
-      tanggalJam: waktuInput.value,
-      catatan: catatanInput.value,
-      penjualSetuju: chkSetuju.checked
-    })
-  });
-
-  const result = await res.json();
-  if (!res.ok) {
-    MabarUI.alert(result.message);
-    return;
-  }
-
-  await MabarUI.success(result.message, isSeller ? 'Jadwal disetujui' : 'Jadwal dikirim');
-  location.reload();
-  } catch (_) { await MabarUI.alert('Gagal terhubung ke server.'); } finally { busy = false; }
+primary.addEventListener('click',async()=>{
+ if(!order||busy||primary.disabled)return;
+ if(action==='pay'){location.href='/pembayaran.html?orderId='+encodeURIComponent(orderId);return;}
+ if(action==='complete'){await changeOrder('complete');return;}
+ const approve=action==='approve';
+ if(!approve&&action!=='schedule')return;
+ if(!lokasiInput.value.trim()||!waktuInput.value){await MabarUI.alert('Isi lokasi, tanggal, dan jam pertemuan.','warning','Jadwal belum lengkap');return;}
+ if(approve&&!await MabarUI.confirm('Setujui lokasi dan waktu pertemuan yang diajukan pembeli?','Setujui Jadwal COD'))return;
+ await submit('schedule','PUT',{lokasi:lokasiInput.value,tanggalJam:waktuInput.value,catatan:catatanInput.value,penjualSetuju:approve,revisiCod:order.revisiCod},approve?'Jadwal disetujui':'Jadwal berhasil dikirim');
 });
-
-document.getElementById('btn-close-cod-modal').addEventListener('click', () => {
-  appWrapper.classList.remove('blurred');
-  modalCodSent.classList.remove('active');
-  isScheduleSent = true;
-  btnKirimJadwal.textContent = 'Chat Penjual';
-});
-
-document.getElementById('btn-laporkan-masalah').addEventListener('click', () => {
-  const q = new URLSearchParams({ orderId });
-  if (orderProductId) q.set('productId', orderProductId);
-  window.location.href = `/laporkan.html?${q.toString()}`;
-});
-
-loadCodSummary();
+requestButton.onclick=()=>{if(busy||requestButton.hidden||!order)return;reason.value='';reasonError.textContent='';dialog.showModal();reason.focus();};
+el('btn-cod-change-cancel').onclick=()=>dialog.close();
+reason.oninput=()=>{reasonError.textContent='';};
+el('btn-cod-change-send').onclick=async()=>{const value=reason.value.trim();if(!value||value.length>500){reasonError.textContent='Isi alasan perubahan (1–500 karakter).';reason.focus();return;}dialog.close();await submit('schedule/change-request','PATCH',{alasan:value,revisiCod:order.revisiCod},'Permintaan berhasil dikirim');};
+chatButton.onclick=async()=>{if(!otherUserId||busy)return;busy=true;render();try{const r=await fetch('/api/chats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:otherUserId})});const d=await r.json();if(!r.ok||!d.success){await MabarUI.alert(d.message);return;}location.href='/chat.html?open='+encodeURIComponent(d.data.id)+(order.productId?'&produk='+encodeURIComponent(order.productId):'');}catch(_){await MabarUI.alert('Gagal membuka chat.');}finally{busy=false;render();}};
+el('btn-laporkan-masalah').onclick=()=>{if(!order)return;const q=new URLSearchParams({orderId});if(order.productId)q.set('productId',order.productId);location.href='/laporkan.html?'+q;};
+lokasiInput.addEventListener('input',syncSummary);waktuInput.addEventListener('input',syncSummary);load();
