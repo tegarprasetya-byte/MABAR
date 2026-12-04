@@ -110,6 +110,8 @@ CREATE TABLE informasi_cod (
   catatan TEXT NULL,
   penjual_setuju SMALLINT NOT NULL DEFAULT 0,
   status_cod VARCHAR(30) NOT NULL DEFAULT 'Menunggu Persetujuan',
+  change_reason VARCHAR(500) NULL,
+  revision INTEGER NOT NULL DEFAULT 1,
   CHECK ((barter_id IS NOT NULL) <> (transaksi_id IS NOT NULL)),
   FOREIGN KEY (barter_id) REFERENCES barters(id) ON DELETE CASCADE,
   FOREIGN KEY (transaksi_id) REFERENCES orders(id) ON DELETE CASCADE
