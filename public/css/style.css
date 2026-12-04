@@ -3468,3 +3468,22 @@ button:active, a[class*="btn"]:active { transform: translateY(1px); }
 .mabar-notice p{margin:0 0 6px;font-size:13px}
 .mabar-notice a{font-weight:700;color:#0f6b66;text-decoration:underline}
 .mabar-notice button{position:absolute;right:7px;top:7px;width:32px;height:32px;min-width:32px;min-height:32px;border:0;border-radius:6px;background:#dcece9;color:#0f6b66;font-size:20px;cursor:pointer}
+
+/* Client Figma export: TugasRPL (5), notification dialog visual system. */
+.mabar-popup{width:min(470px,calc(100% - 32px));max-width:470px;border:0;border-radius:18px;background:#fff;color:#111;padding:40px 30px 32px;box-shadow:none}
+body.mabar-order-reference .mabar-popup,body.mabar-payment-reference .mabar-popup,body.mabar-product-reference .mabar-popup{background:#d9d9d9}
+.mabar-popup::backdrop{background:rgba(0,0,0,.52);backdrop-filter:blur(2px)}
+.mabar-popup-symbol{width:114px;height:114px;border-radius:15px;background:#10756f;color:#fff;margin:0 auto 24px}
+.mabar-popup-symbol svg{width:100%;height:100%;display:block}
+.mabar-popup[data-kind="error"] .mabar-popup-symbol{background:#f10b0b;color:#fff}
+.mabar-popup[data-kind="warning"] .mabar-popup-symbol{background:#fff5e4;color:#f39554;border-radius:50%}
+.mabar-popup[data-kind="info"] .mabar-popup-symbol{background:#d6eae6;color:#0f6b66;border-radius:50%}
+.mabar-popup h2{font-size:23px;font-weight:700;color:#111;line-height:1.3;margin:0 0 12px}
+.mabar-popup p{font-size:18px;line-height:1.45;color:#111;margin:0 0 22px}
+.mabar-popup p[hidden]{display:none}
+.mabar-popup-actions{gap:12px;margin:14px auto 0;max-width:370px}
+.mabar-popup-actions button{min-height:46px;font-size:16px;border-radius:9px;box-shadow:3px 4px 0 #343434;font-weight:600}
+.mabar-popup-actions .mabar-popup-ok,.mabar-popup[data-kind="warning"] .mabar-popup-ok{background:#ff7b16;color:#17232c;border:1px solid #b95815}
+.mabar-popup-actions .mabar-popup-cancel{background:#fff;color:#0f6b66;border:1px solid #87918f;box-shadow:2px 4px 0 #0f6b66}
+.mabar-popup-actions .mabar-popup-cancel[hidden]+.mabar-popup-ok{flex:0 1 auto;min-width:160px;max-width:100%;padding-left:24px;padding-right:24px}
+@media(max-width:540px){.mabar-popup{padding:26px 20px 28px}.mabar-popup-symbol{width:82px;height:82px;margin-bottom:18px}.mabar-popup h2{font-size:20px}.mabar-popup p{font-size:15px}.mabar-popup-actions button{font-size:14px}.mabar-popup-actions{gap:10px}}
