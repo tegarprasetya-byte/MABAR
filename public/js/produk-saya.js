@@ -76,7 +76,9 @@ document.getElementById('btn-cancel-delete').addEventListener('click', closeDele
 document.getElementById('btn-confirm-delete').addEventListener('click', async () => {
   if (!deleteTargetId) return;
   const res = await fetch(`/api/products/${deleteTargetId}`, { method: 'DELETE' });
-  if (!res.ok) await MabarUI.alert((await res.json()).message);
+  const result = await res.json();
+  await MabarUI.result(res,result);
+  if (!res.ok) return;
   closeDeleteModal();
   loadMyProducts();
 });
