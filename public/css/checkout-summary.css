@@ -1,0 +1,13 @@
+/* Checkout summary: client reference, preserving MABAR colors and mobile layout. */
+.checkout-summary-item{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:14px;padding:8px 0 22px;margin-bottom:14px;border-bottom:1px solid #dce4e2}
+.checkout-summary-item img{width:72px;height:72px;object-fit:cover;border-radius:12px;background:#e5f0ed}
+.checkout-summary-info{display:grid;gap:6px;min-width:0;overflow-wrap:anywhere}
+.checkout-summary-info span{font-size:13px;color:#566762}
+.checkout-summary-item>strong,.checkout-admin-fee>strong{white-space:nowrap;align-self:start}
+.checkout-admin-fee{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 12px;margin:10px 0 18px;background:#fff2e4;border:1px solid #d99754;border-radius:10px;color:#222}
+.checkout-admin-fee p{font-size:13px;color:#655f58;margin:6px 0 0}
+.checkout-grand-total.total-pill-bar{background:#13232d;color:#fff;margin-top:12px}
+.checkout-grand-total.total-pill-bar .label,.checkout-grand-total.total-pill-bar .amount{color:#fff}
+.checkout-next.btn-checkout-teal{background:#f97316;color:#1d2529;border-color:#f97316}
+.checkout-next.btn-checkout-teal:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:480px){.checkout-summary-item{grid-template-columns:56px minmax(0,1fr);gap:10px}.checkout-summary-item img{width:56px;height:56px;grid-row:span 2}.checkout-summary-item>strong{grid-column:2}.checkout-admin-fee{gap:8px}.checkout-grand-total .amount{font-size:clamp(18px,5vw,24px)}}
