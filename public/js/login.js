@@ -34,6 +34,7 @@ loginForm.addEventListener('submit', async (e) => {
   if (!username || !password) {
     loginErrorText.textContent = 'Email/NPM dan kata sandi wajib diisi.';
     loginError.classList.add('show');
+    await MabarUI.alert(loginErrorText.textContent,'warning','Periksa data');
     return;
   }
   const submit = loginForm.querySelector('[type=submit]');
@@ -57,15 +58,18 @@ loginForm.addEventListener('submit', async (e) => {
     if (!response.ok) {
       loginErrorText.textContent = result.message || 'Login gagal. Coba lagi.';
       loginError.classList.add('show');
+      await MabarUI.alert(loginErrorText.textContent,'error','Login gagal');
       return;
     }
 
     loginError.classList.remove('show');
     window.mabarSession.save(result.token, result.user);
+    await MabarUI.success(result.message || 'Login berhasil.','Login berhasil');
     window.location.href = result.user.role === 'admin' ? '/admin-beranda.html' : '/beranda.html';
   } catch (err) {
     loginErrorText.textContent = 'Gagal terhubung ke server.';
     loginError.classList.add('show');
+    await MabarUI.alert(loginErrorText.textContent);
   } finally { submit.disabled = false; }
 });
 
@@ -100,6 +104,7 @@ sendCode.addEventListener('click', async () => {
     });
     const data = await res.json();
     feedback.textContent = data.message;
+    await MabarUI.result(res,data);
     if (res.ok) {
       document.getElementById('reset-verify').focus();
       setTimeout(() => { sendCode.disabled = false; }, 60000);
@@ -117,7 +122,7 @@ resetForm.addEventListener('submit', async (e) => {
   const confirmPassword = document.getElementById('confirm-password').value;
 
   if (!username || newPassword !== confirmPassword || !newPassword.trim() || newPassword.length < 6 || newPassword.length > 128) {
-    alert('Isi email akun dan pastikan kata sandi baru 6–128 karakter serta konfirmasinya sama.');
+    await MabarUI.alert('Isi email akun dan pastikan kata sandi baru 6–128 karakter serta konfirmasinya sama.');
     return;
   }
   const submit = resetForm.querySelector('[type=submit]');
@@ -139,6 +144,7 @@ resetForm.addEventListener('submit', async (e) => {
 
     if (!response.ok) {
       feedback.textContent = result.message;
+      await MabarUI.alert(result.message);
       return;
     }
 
@@ -148,9 +154,9 @@ resetForm.addEventListener('submit', async (e) => {
     usernameInput.value = username;
     passwordInput.value = '';
     resetForm.reset();
-    alert(result.message);
+    await MabarUI.success(result.message,'Kata sandi diperbarui');
     passwordInput.focus();
   } catch (err) {
-    alert('Gagal terhubung ke server.');
+    await MabarUI.alert('Gagal terhubung ke server.');
   } finally { submit.disabled = false; }
 });
