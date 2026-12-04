@@ -52,6 +52,10 @@ async function loadCodSummary() {
   }
   const me = window.mabarSession.user;
   isSeller = me.id === o.penjualId;
+  const amountNote = document.createElement('p'); amountNote.className = 'helper-note';
+  const money = value => 'Rp' + Number(value || 0).toLocaleString('id-ID');
+  amountNote.textContent = 'Harga barang: ' + money(o.subtotalHarga ?? o.harga) + ' • Biaya admin pembeli: ' + money(o.biayaAdmin) + ' • Total pembeli: ' + money(o.totalHarga) + ' • Penerimaan penjual: ' + money(o.penjualTerima) + (o.paymentMode === 'simulation' ? ' (simulasi)' : '');
+  btnKirimJadwal.before(amountNote);
   chkSetuju.disabled = !isSeller || !o.jadwalTerkirim || o.penjualSetuju;
   if (o.pembayaranStatus !== 'Terkonfirmasi') {
     btnKirimJadwal.textContent = isSeller && o.pembayaranStatus === 'Sudah Dibayar' ? (o.paymentMode === 'simulation' ? 'Konfirmasi Simulasi' : 'Konfirmasi Pembayaran') : o.status === 'Menunggu Pembayaran' && !isSeller ? 'Lanjut Pembayaran' : 'Menunggu Konfirmasi Pembayaran';
