@@ -1,0 +1,13 @@
+/* Match existing MABAR checkout cards and system dialogs. */
+.cod-state{padding:12px 14px;border-radius:10px;background:#e3f2ef;color:#0f6b66;font-weight:700;font-size:14px;line-height:1.5;margin:0 0 18px}
+.cod-state[data-state="warning"],.cod-change-note{background:#fff0e0;color:#8a4a0c;border:1px solid #edbd8a}
+.cod-change-note{border-radius:10px;padding:14px;margin-bottom:18px;font-size:14px;overflow-wrap:anywhere}
+.cod-change-note p{white-space:pre-wrap;margin:8px 0 0;line-height:1.5}
+.btn-cod-change{display:block;width:100%;min-height:44px;margin-top:12px;border:1px solid #f97316;border-radius:10px;background:#f97316;color:#13232d;font:700 14px/1.4 Inter,sans-serif;padding:12px;cursor:pointer}
+#btn-cod-chat{margin-top:12px}
+#btn-request-cod-change[hidden],#btn-cod-chat[hidden],.cod-change-note[hidden]{display:none}
+.cod-change-dialog label{display:block;text-align:left;margin-bottom:8px;font-weight:700;font-size:14px}
+.cod-change-dialog textarea{display:block;box-sizing:border-box;width:100%;padding:12px;border-radius:9px;border:1px solid #a8c8c2;resize:vertical;font:14px/1.5 Inter,sans-serif;color:#13232d;background:#f4faf8}
+.cod-change-dialog textarea:focus-visible,.btn-cod-change:focus-visible{outline:3px solid #f97316;outline-offset:2px}
+.cod-change-error{font-size:13px;color:#b91c1c;text-align:left;min-height:18px;margin:8px 0}
+.btn-cod-change:disabled,#btn-kirim-jadwal:disabled{opacity:.6;cursor:not-allowed}
