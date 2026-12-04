@@ -9,7 +9,7 @@ async function loadExistingProduct() {
   const result = await res.json();
 
   if (!result.success) {
-    alert(result.message);
+    await MabarUI.alert(result.message);
     window.location.href = '/produk-saya.html';
     return;
   }
@@ -51,11 +51,11 @@ document.getElementById('edit-product-form').addEventListener('submit', async (e
 
   const result = await res.json();
   if (!res.ok) {
-    alert(result.message);
+    await MabarUI.alert(result.message);
     return;
   }
 
-  alert(result.message);
+  await MabarUI.success(result.message);
   window.location.href = '/produk-saya.html';
 });
 
