@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MABAR - Jadwal COD (Langkah 3 dari 3)</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css?v=system-validation-1" />
-  <link rel="stylesheet" href="/css/cod-reschedule.css?v=1" />
+  <link rel="stylesheet" href="/css/style.css?v=figma-2" />
+  <link rel="stylesheet" href="/css/cod-reschedule.css?v=figma-2" />
 </head>
-<body>
+<body class="mabar-cod-reference">
   <div id="app-wrapper">
     <header class="navbar">
       <a href="/beranda.html" class="brand-logo">
@@ -54,7 +54,7 @@
         <section class="checkout-card">
           <h2 class="card-heading">Atur Pertemuan</h2>
           <div id="cod-state" class="cod-state" role="status">Memuat jadwal…</div>
-          <div id="cod-change-note" class="cod-change-note" hidden><strong>Alasan perubahan jadwal</strong><p id="cod-change-reason"></p></div>
+          <div id="cod-change-note" class="cod-change-note" hidden><strong>Penjual Meminta Perubahan. Alasan:</strong><p id="cod-change-reason"></p></div>
 
           <label class="cod-field-label" for="cod-lokasi">LOKASI</label>
           <div class="cod-icon-input">
@@ -109,12 +109,11 @@
             <strong id="sum-cod-jam">—</strong>
           </div>
 
+          <button type="button" id="btn-request-cod-change" class="btn-cod-change" hidden>Ajukan Perubahan Jadwal</button>
           <button type="button" id="btn-kirim-jadwal" disabled class="btn-checkout-teal" style="margin-top: 28px;">
             Kirim Jadwal ke Penjual
           </button>
 
-          <button type="button" id="btn-request-cod-change" class="btn-cod-change" hidden>Ajukan Perubahan Jadwal</button>
-          <button type="button" id="btn-cod-chat" class="btn-checkout-mint" hidden>Chat</button>
           <div class="cod-action-bottom">
             <label class="seller-agree-box">
               <span>Penjual Setuju</span>
@@ -124,13 +123,14 @@
               Laporkan Masalah
             </button>
           </div>
+          <button type="button" id="btn-cod-chat" class="btn-checkout-mint" hidden>Chat</button>
         </aside>
       </div>
     </main>
   </div>
 
   <dialog id="modal-cod-change" class="mabar-popup cod-change-dialog" data-kind="warning" aria-labelledby="cod-change-title" aria-describedby="cod-change-description">
-    <div class="mabar-popup-symbol" aria-hidden="true">!</div>
+    <div class="mabar-popup-symbol" aria-hidden="true"><svg viewBox="0 0 112 112"><path d="M46 24 H66 L62 67 H50 Z" fill="currentColor"/><circle cx="56" cy="84" r="10" fill="currentColor"/></svg></div>
     <h2 id="cod-change-title">Ajukan Perubahan Jadwal</h2>
     <p id="cod-change-description">Berikan alasan atau usulan waktu lain kepada pembeli.</p>
     <label for="cod-change-input">Alasan perubahan jadwal</label>
@@ -142,7 +142,7 @@
     </div>
   </dialog>
 
-  <script src="/js/api.js?v=system-validation-1"></script>
-  <script src="/js/jadwal-cod.js?v=cod-reschedule-1"></script>
+  <script src="/js/api.js?v=figma-2"></script>
+  <script src="/js/jadwal-cod.js?v=figma-2"></script>
 </body>
 </html>
