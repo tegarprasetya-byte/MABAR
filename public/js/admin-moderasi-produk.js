@@ -95,11 +95,11 @@ window.moderateItem = async (id, action) => {
 
   const result = await res.json();
   if (!res.ok) {
-    alert(result.message);
+    await MabarUI.alert(result.message);
     return;
   }
 
-  showAdminToast(action, result.message);
+  await MabarUI.alert(result.message, action === 'takedown' ? 'warning' : 'success', action === 'takedown' ? 'Produk ditarik' : 'Produk disetujui');
   await loadModerationProducts();
 };
 
