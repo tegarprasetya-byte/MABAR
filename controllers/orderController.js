@@ -3,6 +3,7 @@ const h = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
 const { newId, removeUploadedFile, removeReqFiles } = require('../utils/helpers');
 const { kirimNotifikasi } = require('../utils/notify');
+const { checkoutAmounts, storedAmounts } = require('../utils/checkoutAmounts');
 
 const bankName = () => process.env.MABAR_BANK_NAME || '';
 const bankAccount = () => process.env.MABAR_BANK_ACCOUNT || '';
@@ -37,6 +38,10 @@ const toApi = (o) => ({
   pembeliId: o.buyer_id,
   jumlah: o.jumlah,
   totalHarga: o.total_harga,
+  subtotalHarga: storedAmounts(o).subtotal,
+  biayaAdmin: storedAmounts(o).adminFee,
+  penjualTerima: storedAmounts(o).sellerReceives,
+  biayaPenjualLama: storedAmounts(o).legacySellerFee,
   serahTerima: o.serah_terima,
   batasWaktu: o.batas_waktu,
   metodePembayaran: o.metode || 'QRIS',
@@ -99,10 +104,10 @@ const createOrder = h(async (req, res) => {
     });
   }
 
-  const [feeRows] = await conn.query('SELECT percentage FROM platform_fee_history WHERE active = 1 ORDER BY id DESC LIMIT 1');
-  const feePercent = feeRows[0] ? Number(feeRows[0].percentage) : 0;
-  const total = product.harga * 1;
-  const feeAmount = Math.round((total * feePercent) / 100);
+  const amounts = checkoutAmounts(product.harga);
+  const total = amounts.total;
+  const feeAmount = amounts.adminFee;
+  const feePercent = 0; // Flat fee, not a percentage.
 
   id = newId('ord');
   const now = new Date();
