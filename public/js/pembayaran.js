@@ -42,10 +42,11 @@ async function loadOrder() {
     byId('pay-foto').src = o.fotoProduk;
     byId('pay-nama').textContent = o.namaProduk;
     byId('pay-penjual').textContent = 'Penjual : ' + o.penjual;
-    byId('pay-harga').textContent = rupiah(o.harga);
+    byId('pay-harga').textContent = rupiah(o.subtotalHarga ?? o.harga);
+    byId('pay-admin-fee').textContent = rupiah(o.biayaAdmin);
     byId('pay-serah-terima').textContent = o.serahTerima;
     byId('pay-total').textContent = rupiah(o.totalHarga);
-    byId('pay-fee').textContent = 'Biaya layanan ' + rupiah(o.platformFeeAmount) + ' dipotong dari penjual' + (options.simulation ? ' (simulasi)' : '');
+    byId('pay-fee').textContent = o.biayaPenjualLama > 0 ? 'Pesanan lama: nominal dan potongan sebelumnya tetap berlaku.' : 'Biaya admin ditambahkan ke total pembeli. Penjual menerima ' + rupiah(o.penjualTerima) + (options.simulation ? ' (simulasi).' : '.');
     syncButtons();
   } catch (_) { byId('payment-mode-note').textContent = 'Gagal memuat pesanan. Muat ulang halaman.'; }
 }
