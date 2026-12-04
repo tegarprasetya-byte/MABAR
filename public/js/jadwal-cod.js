@@ -121,6 +121,8 @@ btnKirimJadwal.addEventListener('click', async () => {
     return;
   }
 
+  busy = true;
+  try {
   const res = await fetch(`/api/orders/${orderId}/schedule`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -140,6 +142,7 @@ btnKirimJadwal.addEventListener('click', async () => {
 
   await MabarUI.success(result.message, isSeller ? 'Jadwal disetujui' : 'Jadwal dikirim');
   location.reload();
+  } catch (_) { await MabarUI.alert('Gagal terhubung ke server.'); } finally { busy = false; }
 });
 
 document.getElementById('btn-close-cod-modal').addEventListener('click', () => {
