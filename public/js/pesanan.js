@@ -1,54 +1,48 @@
-const params = new URLSearchParams(window.location.search);
-const productId = params.get('productId');
-if (!productId) window.location.href = '/beranda.html';
-
-const serahTerimaInput = document.getElementById('input-serah-terima');
-const summarySerahTerima = document.getElementById('summary-serah-terima');
+const productId = new URLSearchParams(location.search).get('productId');
+const el = id => document.getElementById(id);
+const serahTerimaInput = el('input-serah-terima');
+const nextButton = el('btn-lanjut-bayar');
+let quote = null, submitting = false;
+const rupiah = n => 'Rp' + Number(n).toLocaleString('id-ID');
 
 async function loadOrderProduct() {
-  const res = await fetch(`/api/products/${productId}`);
-  const result = await res.json();
-  if (!result.success) {
-    alert(result.message);
-    window.location.href = '/beranda.html';
-    return;
-  }
-
-  const p = result.data;
-  if (p.isMine || p.status !== 'Aktif') { alert('Produk tidak tersedia untuk dibeli.'); location.replace('/beranda.html'); return; }
-  const formattedPrice = 'Rp' + Number(p.harga).toLocaleString('id-ID');
-  document.getElementById('order-foto').src = p.foto;
-  document.getElementById('order-harga').textContent = formattedPrice;
-  document.getElementById('order-desc').textContent = p.deskripsi.split('\n')[0] || 'Tidak ada deskripsi';
-  document.getElementById('summary-harga').textContent = formattedPrice;
-  document.getElementById('summary-total').textContent = formattedPrice;
+  if (!productId) { location.replace('/beranda.html'); return; }
+  try {
+    const res = await fetch('/api/products/' + encodeURIComponent(productId));
+    const result = await res.json();
+    if (!res.ok || !result.success) { alert(result.message || 'Produk tidak tersedia.'); location.replace('/beranda.html'); return; }
+    const p = result.data;
+    if (p.isMine || p.status !== 'Aktif') { alert('Produk tidak tersedia untuk dibeli.'); location.replace('/beranda.html'); return; }
+    const q = p.checkout;
+    if (!q || ![q.subtotal,q.adminFee,q.total].every(Number.isSafeInteger) || q.total !== q.subtotal + q.adminFee) throw Error('Invalid checkout');
+    quote = q;
+    el('order-foto').src = p.foto;
+    el('order-harga').textContent = rupiah(q.subtotal);
+    el('order-desc').textContent = p.deskripsi.split('\n')[0] || 'Tidak ada deskripsi';
+    el('summary-foto').src = p.foto;
+    el('summary-nama').textContent = p.nama;
+    el('summary-penjual').textContent = 'Penjual: ' + p.penjual;
+    el('summary-item-price').textContent = rupiah(q.subtotal);
+    el('summary-harga').textContent = rupiah(q.subtotal);
+    el('summary-fee').textContent = rupiah(q.adminFee);
+    el('summary-total').textContent = rupiah(q.total);
+    nextButton.disabled = false;
+  } catch (_) { el('summary-nama').textContent = 'Gagal memuat ringkasan. Muat ulang halaman.'; }
 }
-
-serahTerimaInput.addEventListener('input', () => {
-  summarySerahTerima.textContent = serahTerimaInput.value.trim() || 'Area Kampus';
+serahTerimaInput.addEventListener('input', () => { el('summary-serah-terima').textContent = serahTerimaInput.value.trim() || 'Area Kampus'; });
+nextButton.addEventListener('click', async () => {
+  if (!quote || submitting) return;
+  submitting = true; nextButton.disabled = true;
+  try {
+    const res = await fetch('/api/orders', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ productId, serahTerima: serahTerimaInput.value })
+    });
+    const result = await res.json();
+    if (!res.ok || !result.success) { alert(result.message || 'Pesanan gagal dibuat.'); return; }
+    if (Number(result.data.totalHarga) !== quote.total) alert('Total pesanan yang tersimpan berbeda dari ringkasan awal. Periksa nominal pada halaman pembayaran sebelum mengirim bukti.');
+    location.href = '/pembayaran.html?orderId=' + encodeURIComponent(result.data.id);
+  } catch (_) { alert('Gagal terhubung ke server.'); } finally { submitting = false; nextButton.disabled = false; }
 });
-
-document.getElementById('btn-lanjut-bayar').addEventListener('click', async () => {
-  const res = await fetch('/api/orders', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      productId,
-      serahTerima: serahTerimaInput.value
-    })
-  });
-
-  const result = await res.json();
-  if (!res.ok) {
-    alert(result.message);
-    return;
-  }
-
-  window.location.href = `/pembayaran.html?orderId=${result.data.id}`;
-});
-
-document.getElementById('btn-batal-pesanan').addEventListener('click', () => {
-  window.location.href = `/detail-produk.html?id=${productId}`;
-});
-
+el('btn-batal-pesanan').addEventListener('click', () => { location.href = '/detail-produk.html?id=' + encodeURIComponent(productId || ''); });
 loadOrderProduct();
