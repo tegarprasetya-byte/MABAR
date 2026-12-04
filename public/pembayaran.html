@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MABAR - Pembayaran (Langkah 2 dari 3)</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css?v=system-validation-1" />
-  <link rel="stylesheet" href="/css/checkout-summary.css" />
+  <link rel="stylesheet" href="/css/style.css?v=figma-2" />
+  <link rel="stylesheet" href="/css/checkout-summary.css?v=figma-2" />
 </head>
-<body>
+<body class="mabar-payment-reference">
   <header class="navbar">
     <a href="/beranda.html" class="brand-logo">
       <div class="brand-wordmark">
@@ -86,7 +86,7 @@
       <!-- Kanan: Metode Pembayaran -->
       <section class="checkout-card">
         <h2 class="card-heading">Metode Pembayaran</h2>
-        <p id="payment-mode-note" role="status" style="padding:12px;border:1px solid #0F6B66;border-radius:8px;margin-bottom:16px;">Memuat metode pembayaran…</p>
+        <p id="payment-mode-note" class="payment-mode-note" role="status">Memuat metode pembayaran…</p>
 
         <div class="payment-tabs">
           <button type="button" class="payment-tab-btn active" data-method="QRIS">QRIS / e-wallet</button>
@@ -105,14 +105,14 @@
               <span>📄↑</span>
               <span class="proof-label">Unggah Bukti Bayar</span>
             </button>
-            <button type="button" class="btn-atur-jadwal" id="btn-submit-qris" disabled>Kirim Bukti Bayar</button>
+            <button type="button" class="btn-atur-jadwal" id="btn-submit-qris" disabled>Kirim Bukti</button>
           </div>
         </div>
 
         <!-- PANEL 2: TRANSFER BANK -->
         <div id="panel-bank" class="hidden">
           <div class="payment-inner-box">
-            <div id="bank-name">Bank belum tersedia</div>
+            <div class="bank-choice"><span class="bank-choice-name" id="bank-name">Bank belum tersedia</span><span class="bank-choice-selected">Dipilih</span></div>
           </div>
 
           <div style="font-size: 16px; font-weight: 700; color: #4B5563; margin-bottom: 10px;">Detail</div>
@@ -141,7 +141,7 @@
     </div>
   </main>
 
-  <script src="/js/api.js?v=system-validation-1"></script>
-  <script src="/js/pembayaran.js?v=system-validation-1"></script>
+  <script src="/js/api.js?v=figma-2"></script>
+  <script src="/js/pembayaran.js?v=figma-2"></script>
 </body>
 </html>
