@@ -6,6 +6,7 @@
   <title>MABAR - Pembayaran (Langkah 2 dari 3)</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/checkout-summary.css" />
 </head>
 <body>
   <header class="navbar">
@@ -55,14 +56,14 @@
         <div class="mini-product-header">
           <img id="pay-foto" src="" alt="Produk" />
           <div>
-            <strong id="pay-nama" style="font-size: 16px; display: block;">Jas Lab</strong>
-            <span id="pay-penjual" style="font-size: 12px; font-weight: 600; color: #374151;">Penjual : Agus S.ChatGPT</span>
+            <strong id="pay-nama" style="font-size: 16px; display: block;">Memuat produk…</strong>
+            <span id="pay-penjual" style="font-size: 12px; font-weight: 600; color: #374151;">Penjual: —</span>
           </div>
         </div>
 
         <div class="summary-row">
           <span>Harga Barang</span>
-          <strong id="pay-harga">Rp75.000</strong>
+          <strong id="pay-harga">—</strong>
         </div>
         <div class="summary-row">
           <span>Jumlah</span>
@@ -73,9 +74,10 @@
           <strong id="pay-serah-terima">Area Kampus</strong>
         </div>
 
-        <div class="total-pill-bar">
+        <div class="checkout-admin-fee"><div><strong>Biaya admin</strong><p>Untuk pemeliharaan sistem</p></div><strong id="pay-admin-fee">—</strong></div>
+        <div class="total-pill-bar checkout-grand-total">
           <span class="label">Total</span>
-          <span id="pay-total" class="amount">Rp75.000</span>
+          <span id="pay-total" class="amount">—</span>
         </div>
 
         <p class="helper-note" id="pay-fee">Memuat biaya layanan…</p>
@@ -140,6 +142,6 @@
   </main>
 
   <script src="/js/api.js"></script>
-  <script src="/js/pembayaran.js?v=simulation-1"></script>
+  <script src="/js/pembayaran.js?v=buyer-fee-1"></script>
 </body>
 </html>
