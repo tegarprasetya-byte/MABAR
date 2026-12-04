@@ -1,6 +1,7 @@
 const db = require('../config/db');
 const h = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
+const { checkoutAmounts } = require('../utils/checkoutAmounts');
 const { newId, makeThumb, removeUploadedFile, removeReqFiles } = require('../utils/helpers');
 
 const BASE_SQL = `
@@ -91,7 +92,7 @@ const getProductById = h(async (req, res) => {
   if (!row || (hidden && !allowed)) {
     throw new HttpError(404, 'Produk tidak ditemukan.');
   }
-  res.json({ success: true, data: toApi(row, req.user.id) });
+  res.json({ success: true, data: { ...toApi(row, req.user.id), checkout: checkoutAmounts(row.harga) } });
 });
 
 // POST /api/products
