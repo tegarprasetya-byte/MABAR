@@ -145,7 +145,7 @@ window.respondOffer = async (id, action) => {
 
   const result = await res.json();
   if (!res.ok) {
-    alert(result.message);
+    await MabarUI.alert(result.message);
     return;
   }
 
@@ -173,7 +173,7 @@ window.openChat = async (userId) => {
   });
   const result = await res.json();
   if (!res.ok) {
-    alert(result.message);
+    await MabarUI.alert(result.message);
     return;
   }
   window.location.href = `/chat.html?open=${result.data.id}`;
@@ -205,15 +205,15 @@ window.openBarterCod = (id) => {
     try {
       const res = await fetch('/api/barters/' + encodeURIComponent(id) + '/cod', {method:'PUT', headers:{'Content-Type':'application/json'},body:JSON.stringify({lokasi:form.elements.lokasi.value,tanggalJam:form.elements.tanggalJam.value,penjualSetuju:owner})});
       const data = await res.json();
-      alert(data.message);
+      await MabarUI.result(res,data);
       if (res.ok) { form.remove(); await loadBarters(); }
-    } catch (_) { alert('Gagal terhubung ke server.'); } finally { submit.disabled = false; }
+    } catch (_) { await MabarUI.alert('Gagal terhubung ke server.'); } finally { submit.disabled = false; }
   };
   listContainer.before(form);
   form.scrollIntoView({behavior:'smooth'});
 };
 
 window.completeBarter = async id => {
-  if (!confirm('Pastikan barang dan tambahan uang (jika ada) sudah diterima. Konfirmasi barter?')) return;
-  try { const res = await fetch('/api/barters/' + encodeURIComponent(id) + '/complete', {method:'PATCH'}); const data = await res.json(); alert(data.message); if (res.ok) await loadBarters(); } catch (_) { alert('Gagal terhubung ke server.'); }
+  if (!await MabarUI.confirm('Pastikan barang dan tambahan uang (jika ada) sudah diterima. Konfirmasi barter?')) return;
+  try { const res = await fetch('/api/barters/' + encodeURIComponent(id) + '/complete', {method:'PATCH'}); const data = await res.json(); await MabarUI.result(res,data); if (res.ok) await loadBarters(); } catch (_) { await MabarUI.alert('Gagal terhubung ke server.'); }
 };
