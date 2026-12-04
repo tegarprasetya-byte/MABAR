@@ -6,7 +6,7 @@
   let popupOpen = false;
   function showPopup(message, opts = {}) {
     return new Promise(resolve => {
-      popupQueue.push({message:String(message || 'Terjadi kesalahan. Silakan coba kembali.'),opts,resolve});
+      popupQueue.push({message:String(message === '' && opts.title ? '' : message || 'Terjadi kesalahan. Silakan coba kembali.'),opts,resolve});
       nextPopup();
     });
   }
@@ -20,11 +20,18 @@
     dialog.setAttribute('aria-labelledby','mabar-popup-title');
     dialog.setAttribute('aria-describedby','mabar-popup-message');
     dialog.innerHTML='<div class="mabar-popup-symbol" aria-hidden="true"></div><h2 id="mabar-popup-title"></h2><p id="mabar-popup-message"></p><div class="mabar-popup-actions"><button type="button" class="mabar-popup-cancel">Batal</button><button type="button" class="mabar-popup-ok"></button></div>';
-    dialog.querySelector('.mabar-popup-symbol').textContent=({success:'✓',error:'×',warning:'!',info:'i'})[kind];
+    const icons={
+      success:'<svg viewBox="0 0 112 112" aria-hidden="true"><path d="M17 50 L45 78 L95 28" stroke="#fff" stroke-width="17" fill="none" stroke-linecap="square" stroke-linejoin="miter"/></svg>',
+      error:'<svg viewBox="0 0 112 112" aria-hidden="true"><path d="M29 29 L83 83 M83 29 L29 83" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round"/></svg>',
+      warning:'<svg viewBox="0 0 112 112" aria-hidden="true"><path d="M46 24 H66 L62 67 H50 Z" fill="currentColor"/><circle cx="56" cy="84" r="10" fill="currentColor"/></svg>',
+      info:'<svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="32" r="9" fill="currentColor"/><path d="M48 48 H64 V84 H48 Z" fill="currentColor"/></svg>'
+    };
+    dialog.querySelector('.mabar-popup-symbol').innerHTML=icons[kind];
     dialog.querySelector('h2').textContent=opts.title || ({success:'Berhasil',error:'Gagal',warning:'Perhatian',info:'Informasi'})[kind];
     dialog.querySelector('p').textContent=message;
+    dialog.querySelector('p').hidden=!message;
     const ok=dialog.querySelector('.mabar-popup-ok'), cancel=dialog.querySelector('.mabar-popup-cancel');
-    ok.textContent=opts.button || (opts.confirm?'Lanjutkan':'OK');
+    ok.textContent=opts.button || (opts.confirm?'Lanjutkan':'Ok');
     cancel.hidden=!opts.confirm;
     const previous=document.activeElement;
     let answer=false;
