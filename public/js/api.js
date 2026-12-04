@@ -1,6 +1,65 @@
 // Dimuat di SEMUA halaman sebelum script halaman: sesi login, header Authorization otomatis,
 // guard halaman, tombol lihat-password, tombol keluar, dan notifikasi (lonceng).
 (function () {
+  // Shared, accessible in-app feedback; never use the browser's alert/confirm dialogs.
+  const popupQueue = [];
+  let popupOpen = false;
+  function showPopup(message, opts = {}) {
+    return new Promise(resolve => {
+      popupQueue.push({message:String(message || 'Terjadi kesalahan. Silakan coba kembali.'),opts,resolve});
+      nextPopup();
+    });
+  }
+  function nextPopup() {
+    if (popupOpen || !popupQueue.length || !document.body) return;
+    popupOpen = true;
+    const {message,opts,resolve}=popupQueue.shift();
+    const kind=['success','error','warning','info'].includes(opts.kind)?opts.kind:'info';
+    const dialog=document.createElement('dialog');
+    dialog.className='mabar-popup';dialog.dataset.kind=kind;
+    dialog.setAttribute('aria-labelledby','mabar-popup-title');
+    dialog.setAttribute('aria-describedby','mabar-popup-message');
+    dialog.innerHTML='<div class="mabar-popup-symbol" aria-hidden="true"></div><h2 id="mabar-popup-title"></h2><p id="mabar-popup-message"></p><div class="mabar-popup-actions"><button type="button" class="mabar-popup-cancel">Batal</button><button type="button" class="mabar-popup-ok"></button></div>';
+    dialog.querySelector('.mabar-popup-symbol').textContent=({success:'✓',error:'×',warning:'!',info:'i'})[kind];
+    dialog.querySelector('h2').textContent=opts.title || ({success:'Berhasil',error:'Gagal',warning:'Perhatian',info:'Informasi'})[kind];
+    dialog.querySelector('p').textContent=message;
+    const ok=dialog.querySelector('.mabar-popup-ok'), cancel=dialog.querySelector('.mabar-popup-cancel');
+    ok.textContent=opts.button || (opts.confirm?'Lanjutkan':'OK');
+    cancel.hidden=!opts.confirm;
+    const previous=document.activeElement;
+    let answer=false;
+    ok.onclick=()=>{answer=true;dialog.close();};
+    cancel.onclick=()=>dialog.close();
+    dialog.addEventListener('cancel',ev=>{ev.preventDefault();dialog.close();});
+    dialog.addEventListener('close',()=>{dialog.remove();popupOpen=false;resolve(answer);if(previous?.isConnected)previous.focus({preventScroll:true});nextPopup();},{once:true});
+    document.body.appendChild(dialog);dialog.showModal();(opts.confirm?cancel:ok).focus();
+  }
+  window.MabarUI={
+    alert:(message,kind='error',title)=>showPopup(message,{kind,title}),
+    success:(message,title,button)=>showPopup(message,{kind:'success',title,button}),
+    confirm:(message,title)=>showPopup(message,{kind:'warning',title:title||'Konfirmasi',confirm:true}),
+    result:(response,data)=>showPopup(data?.message,{kind:response.ok?'success':'error'}),
+    notice:(message,link)=>{
+      const tray=document.getElementById('mabar-notice-tray') || Object.assign(document.createElement('div'),{id:'mabar-notice-tray'});
+      if(!tray.isConnected){tray.setAttribute('aria-live','polite');document.body.appendChild(tray);}
+      while(tray.children.length>=3)tray.firstChild.remove();
+      const card=document.createElement('div');card.className='mabar-notice';
+      const head=document.createElement('strong');head.textContent='Notifikasi MABAR';
+      const body=document.createElement('p');body.textContent=message;
+      const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Tutup notifikasi');close.onclick=()=>card.remove();
+      card.append(head,body,close);
+      if(typeof link==='string' && /^\/(?!\/)[a-zA-Z0-9_-]+(?:\.html)?(?:\?[^\s]*)?$/.test(link)){const a=document.createElement('a');a.textContent='Lihat detail';a.href=link;card.appendChild(a);}
+      tray.appendChild(card);setTimeout(()=>card.remove(),12000);
+    }
+  };
+  // Replace native HTML form validation bubbles, preserving constraint validation.
+  let invalidQueued=false;
+  document.addEventListener('invalid',event=>{
+    event.preventDefault();if(invalidQueued)return;invalidQueued=true;
+    const input=event.target;
+    showPopup(input.validationMessage || 'Lengkapi data dengan benar.',{kind:'warning',title:'Periksa data'}).then(()=>{invalidQueued=false;if(input.isConnected)input.focus();});
+  },true);
+  document.addEventListener('DOMContentLoaded',nextPopup);
   const TOKEN_KEY = 'mabar_token';
   const USER_KEY = 'mabar_user';
   // Cloudflare Pages canonicalizes .html URLs to extensionless paths.
@@ -241,8 +300,17 @@
       });
 
       // Badge: sinkronkan saat halaman dibuka dan tiap 30 detik
+      const seenKey = 'mabar_notice_seen_' + user.id;
+      let seen = new Set();
+      try { seen = new Set(JSON.parse(sessionStorage.getItem(seenKey) || '[]')); } catch (_) {}
       const syncBadge = async function () {
         const result = await load();
+        if (result && Array.isArray(result.data)) {
+          const incoming = result.data.filter(n => !n.statusBaca && !seen.has(String(n.id)) && n.jenis !== 'chat');
+          incoming.slice(0,3).reverse().forEach(n => MabarUI.notice(n.isiPesan,n.link));
+          result.data.forEach(n=>seen.add(String(n.id)));
+          try { sessionStorage.setItem(seenKey,JSON.stringify([...seen].slice(-500))); } catch (_) {}
+        }
         document.querySelectorAll('.btn-notif > span:last-child').forEach(function (b) {
           const n = (result && result.unread) || 0;
           b.textContent = n > 99 ? '99+' : String(n);
