@@ -6,7 +6,7 @@ const buttons = [byId('btn-submit-qris'),byId('btn-submit-bank')];
 let activeMethod = 'QRIS', options = {}, order = null, proof = null, submitting = false;
 const rupiah = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
 function available(method) {
-  return Boolean(order && order.status === 'Menunggu Pembayaran' && order.pembeliId === window.mabarSession.user?.id &&
+  return Boolean(order && (order.status === 'Menunggu Pembayaran' || (order.status === 'Sudah Dibayar' && order.paymentMode === 'simulation' && order.pembayaranStatus !== 'Terkonfirmasi')) && order.pembeliId === window.mabarSession.user?.id &&
     (options.simulation || (method === 'QRIS' ? options.qrisImage : options.bankName && options.bankAccount)));
 }
 function syncButtons() {
@@ -30,8 +30,8 @@ async function loadOrder() {
     if (!res.ok || !result.success) { byId('payment-mode-note').textContent = result.message || 'Pesanan tidak tersedia.'; return; }
     const o = result.data; order = o;
     options = o.paymentOptions || {};
-    if (o.pembayaranStatus === 'Terkonfirmasi' || o.status !== 'Menunggu Pembayaran') { location.replace('/jadwal-cod.html?orderId=' + encodeURIComponent(orderId)); return; }
-    byId('payment-mode-note').textContent = options.simulation ? 'MODE SIMULASI — tidak ada transfer uang. Buat atau unggah gambar bukti uji, lalu kirim untuk dikonfirmasi penjual.' : 'Bayar hanya melalui metode yang telah dikonfigurasi.';
+    if (o.pembayaranStatus === 'Terkonfirmasi' || (o.status !== 'Menunggu Pembayaran' && !(o.status === 'Sudah Dibayar' && o.paymentMode === 'simulation'))) { location.replace('/jadwal-cod.html?orderId=' + encodeURIComponent(orderId)); return; }
+    byId('payment-mode-note').textContent = options.simulation ? 'MODE SIMULASI — tidak ada transfer uang. Buat atau unggah gambar bukti uji, lalu kirim untuk divalidasi otomatis oleh sistem.' : 'Bayar hanya melalui metode yang telah dikonfigurasi.';
     byId('bank-name').textContent = options.bankName || 'Bank belum tersedia';
     byId('display-rekening').textContent = options.simulation ? 'DEMO — bukan rekening' : options.bankAccount || 'Belum dikonfigurasi';
     byId('qris-owner').textContent = options.simulation ? 'MABAR • Simulasi' : 'MABAR Official';
@@ -61,14 +61,14 @@ tabButtons.forEach(btn => btn.addEventListener('click', () => {
 for(const id of ['btn-proof-qris','btn-proof-bank']) byId(id).addEventListener('click',()=>{ if(available(activeMethod)&&!submitting)buktiInput.click(); });
 buktiInput.addEventListener('change',()=>{
   const f=buktiInput.files[0]; if(!f)return;
-  if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024||!f.size){buktiInput.value='';setProof(null);alert('Pilih JPG, PNG, atau WEBP maksimal 5 MB.');return;}
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024||!f.size){buktiInput.value='';setProof(null);MabarUI.alert('Pilih JPG, PNG, atau WEBP maksimal 5 MB.');return;}
   setProof(f);
 });
 byId('btn-generate-proof').addEventListener('click',()=>{
   if(!options.simulation||!available(activeMethod)||submitting)return;
   const method=activeMethod;
   const canvas=document.createElement('canvas');canvas.width=800;canvas.height=440;
-  const ctx=canvas.getContext('2d'); if(!ctx){alert('Tidak dapat membuat gambar. Unggah gambar uji.');return;}
+  const ctx=canvas.getContext('2d'); if(!ctx){MabarUI.alert('Tidak dapat membuat gambar. Unggah gambar uji.');return;}
   ctx.fillStyle='#ffffff';ctx.fillRect(0,0,800,440);
   ctx.fillStyle='#0F6B66';ctx.fillRect(0,0,800,88);
   ctx.fillStyle='#ffffff';ctx.font='bold 32px sans-serif';ctx.fillText('MABAR — BUKTI SIMULASI',32,55);
@@ -82,16 +82,16 @@ byId('btn-generate-proof').addEventListener('click',()=>{
 });
 async function submitPaymentAndContinue(){
  if(submitting||!available(activeMethod))return;
- if(!proof){alert('Unggah bukti atau buat bukti simulasi terlebih dahulu.');return;}
+ if(!proof){MabarUI.alert('Unggah bukti atau buat bukti simulasi terlebih dahulu.');return;}
  submitting=true;syncButtons();
  try{
   const data=new FormData();data.append('metode',activeMethod);data.append('buktiBayar',proof);
   const res=await fetch('/api/orders/'+encodeURIComponent(orderId)+'/payment',{method:'PUT',body:data});
   const result=await res.json();
-  if(!res.ok||!result.success){alert(result.message||'Bukti gagal dikirim.');return;}
-  alert(result.message||'Bukti tersimpan. Tunggu konfirmasi penjual.');
+  if(!res.ok||!result.success){await MabarUI.alert(result.message||'Bukti gagal dikirim.');return;}
+  await MabarUI.success(result.message || 'Pembayaran simulasi berhasil divalidasi sistem.', 'Pembayaran berhasil', 'Atur Jadwal COD');
   location.href='/jadwal-cod.html?orderId='+encodeURIComponent(orderId);
- }catch(_){alert('Gagal terhubung ke server. Coba kembali.');}finally{submitting=false;syncButtons();}
+ }catch(_){MabarUI.alert('Gagal terhubung ke server. Coba kembali.');}finally{submitting=false;syncButtons();}
 }
 buttons.forEach(b=>b.addEventListener('click',submitPaymentAndContinue));
 loadOrder();
