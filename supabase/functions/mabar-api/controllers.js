@@ -1309,7 +1309,7 @@ const BATAS_BAYAR_JAM = 24;
 // Transaksi (orders) + Pembayaran (+ subtipe TransferBank / EWalletQRIS) + InformasiCOD
 const ORDER_SQL = `
   SELECT o.*, s.nama AS penjual_nama,
-         p.id AS pembayaran_id, p.metode, p.bukti_bayar, p.fee_percent, p.platform_fee,
+         p.id AS pembayaran_id, p.metode, p.bukti_bayar, p.jumlah AS jumlah_pembayaran, p.fee_percent, p.platform_fee,
          p.status AS pembayaran_status, p.is_simulation,
          tb.nama_bank, tb.nomor_rekening, ew.nama_ewallet, ew.kode_qris,
          c.id AS cod_id, c.lokasi AS cod_lokasi, c.waktu_pertemuan, c.catatan AS cod_catatan,
@@ -1478,6 +1478,9 @@ const submitPayment = h(async (req, res) => {
     throw new HttpError(400, 'Metode atau bukti simulasi tidak valid, atau pembayaran telah terkonfirmasi.');
   }
   if (order.bukti_bayar && !order.is_simulation) { removeReqFiles(req); throw new HttpError(409, 'Pembayaran nyata lama tidak dapat diubah menjadi simulasi.'); }
+  if (Number(order.jumlah_pembayaran) !== Number(order.total_harga) || !Number.isSafeInteger(Number(order.total_harga)) || Number(order.total_harga) < 0) {
+    removeReqFiles(req); throw new HttpError(409, 'Nominal pembayaran tidak sesuai dengan pesanan. Hubungi admin.');
+  }
   const bukti = '/uploads/' + req.file.filename;
 
   const conn = await db.pool.getConnection();
