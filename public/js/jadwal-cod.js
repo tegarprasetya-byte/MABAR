@@ -7,7 +7,7 @@ let order=null,isSeller=false,busy=false,action='',otherUserId=null;
 const money=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
 function syncSummary(){
  el('sum-cod-lokasi').textContent=lokasiInput.value||'—';
- const t=waktuInput.value.split('T');el('sum-cod-tanggal').textContent=t[0]||'—';el('sum-cod-jam').textContent=t[1]?t[1]+' WIB':'—';
+ const t=waktuInput.value.split('T');el('sum-cod-tanggal').textContent=t[0]?t[0].split('-').reverse().join('-'):'—';el('sum-cod-jam').textContent=t[1]?t[1]+' WIB':'—';
 }
 function state(message,warning=false){el('cod-state').textContent=message;el('cod-state').dataset.state=warning?'warning':'normal';}
 function render(){
@@ -45,13 +45,13 @@ async function submit(path,method,body,title){
  if(busy)return;busy=true;render();
  try{const r=await fetch('/api/orders/'+encodeURIComponent(orderId)+'/'+path,{method,...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});const d=await r.json();
  if(!r.ok||!d.success){await MabarUI.alert(d.message||'Tindakan gagal.');if(r.status===409)await load();return;}
- await MabarUI.success(d.message||'Berhasil.',title);await load();
+ await MabarUI.success(path==='complete'?'Pesanan Selesai':d.message||'Berhasil.',title);await load();
  }catch(_){await MabarUI.alert('Gagal terhubung ke server. Coba kembali.');}finally{busy=false;if(order)render();}
 }
 async function changeOrder(kind){
  if(busy)return;
  if(!await MabarUI.confirm(kind==='cancel'?'Batalkan pesanan ini?':'Pastikan barang sudah diterima dan sesuai. Selesaikan transaksi?'))return;
- await submit(kind,'PATCH',null,kind==='cancel'?'Pesanan dibatalkan':'Transaksi selesai');
+ await submit(kind,'PATCH',null,kind==='cancel'?'Pesanan dibatalkan':'Berhasil');
 }
 primary.addEventListener('click',async()=>{
  if(!order||busy||primary.disabled)return;
@@ -59,14 +59,14 @@ primary.addEventListener('click',async()=>{
  if(action==='complete'){await changeOrder('complete');return;}
  const approve=action==='approve';
  if(!approve&&action!=='schedule')return;
- if(!lokasiInput.value.trim()||!waktuInput.value){await MabarUI.alert('Isi lokasi, tanggal, dan jam pertemuan.','warning','Jadwal belum lengkap');return;}
+ if(!lokasiInput.value.trim()||!waktuInput.value){await MabarUI.alert('Lengkapi Jadwal Sebelum Kirim ke penjual.','warning','Jadwal Belum Lengkap');return;}
  if(approve&&!await MabarUI.confirm('Setujui lokasi dan waktu pertemuan yang diajukan pembeli?','Setujui Jadwal COD'))return;
- await submit('schedule','PUT',{lokasi:lokasiInput.value,tanggalJam:waktuInput.value,catatan:catatanInput.value,penjualSetuju:approve,revisiCod:order.revisiCod},approve?'Jadwal disetujui':'Jadwal berhasil dikirim');
+ await submit('schedule','PUT',{lokasi:lokasiInput.value,tanggalJam:waktuInput.value,catatan:catatanInput.value,penjualSetuju:approve,revisiCod:order.revisiCod},approve?'Jadwal Disetujui':'Jadwal Berhasil Dikirim');
 });
 requestButton.onclick=()=>{if(busy||requestButton.hidden||!order)return;reason.value='';reasonError.textContent='';dialog.showModal();reason.focus();};
 el('btn-cod-change-cancel').onclick=()=>dialog.close();
 reason.oninput=()=>{reasonError.textContent='';};
-el('btn-cod-change-send').onclick=async()=>{const value=reason.value.trim();if(!value||value.length>500){reasonError.textContent='Isi alasan perubahan (1–500 karakter).';reason.focus();return;}dialog.close();await submit('schedule/change-request','PATCH',{alasan:value,revisiCod:order.revisiCod},'Permintaan berhasil dikirim');};
+el('btn-cod-change-send').onclick=async()=>{const value=reason.value.trim();if(!value||value.length>500){reasonError.textContent='Isi alasan perubahan (1–500 karakter).';reason.focus();return;}dialog.close();await submit('schedule/change-request','PATCH',{alasan:value,revisiCod:order.revisiCod},'Permintaan Berhasil dikirim');};
 chatButton.onclick=async()=>{if(!otherUserId||busy)return;busy=true;render();try{const r=await fetch('/api/chats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:otherUserId})});const d=await r.json();if(!r.ok||!d.success){await MabarUI.alert(d.message);return;}location.href='/chat.html?open='+encodeURIComponent(d.data.id)+(order.productId?'&produk='+encodeURIComponent(order.productId):'');}catch(_){await MabarUI.alert('Gagal membuka chat.');}finally{busy=false;render();}};
 el('btn-laporkan-masalah').onclick=()=>{if(!order)return;const q=new URLSearchParams({orderId});if(order.productId)q.set('productId',order.productId);location.href='/laporkan.html?'+q;};
 lokasiInput.addEventListener('input',syncSummary);waktuInput.addEventListener('input',syncSummary);load();
