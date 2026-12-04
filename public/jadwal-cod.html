@@ -6,6 +6,7 @@
   <title>MABAR - Jadwal COD (Langkah 3 dari 3)</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/style.css?v=system-validation-1" />
+  <link rel="stylesheet" href="/css/cod-reschedule.css?v=1" />
 </head>
 <body>
   <div id="app-wrapper">
@@ -52,6 +53,8 @@
         <!-- Kiri: Atur Pertemuan -->
         <section class="checkout-card">
           <h2 class="card-heading">Atur Pertemuan</h2>
+          <div id="cod-state" class="cod-state" role="status">Memuat jadwal…</div>
+          <div id="cod-change-note" class="cod-change-note" hidden><strong>Alasan perubahan jadwal</strong><p id="cod-change-reason"></p></div>
 
           <label class="cod-field-label" for="cod-lokasi">LOKASI</label>
           <div class="cod-icon-input">
@@ -59,7 +62,7 @@
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
               <circle cx="12" cy="10" r="3"></circle>
             </svg>
-            <input type="text" id="cod-lokasi" placeholder="Lokasi pertemuan" />
+            <input type="text" id="cod-lokasi" maxlength="150" placeholder="Lokasi pertemuan" disabled />
           </div>
 
           <label class="cod-field-label" for="cod-waktu">TANGGAL DAN JAM</label>
@@ -70,14 +73,14 @@
               <line x1="8" y1="2" x2="8" y2="6"></line>
               <line x1="3" y1="10" x2="21" y2="10"></line>
             </svg>
-            <input type="datetime-local" id="cod-waktu" />
+            <input type="datetime-local" id="cod-waktu" disabled />
           </div>
 
           <label class="cod-field-label" for="cod-catatan">CATATAN UNTUK PENJUAL</label>
-          <textarea id="cod-catatan" class="cod-textarea"></textarea>
+          <textarea id="cod-catatan" class="cod-textarea" maxlength="1000" disabled></textarea>
 
           <p class="helper-note" style="font-weight: 600; color: #4B5563;">
-            Jadwal bisa diubah sampai Penjual setuju
+            Jadwal dapat diperbarui oleh pembeli sebelum disetujui penjual.
           </p>
         </section>
 
@@ -106,14 +109,16 @@
             <strong id="sum-cod-jam">—</strong>
           </div>
 
-          <button type="button" id="btn-kirim-jadwal" class="btn-checkout-teal" style="margin-top: 28px;">
+          <button type="button" id="btn-kirim-jadwal" disabled class="btn-checkout-teal" style="margin-top: 28px;">
             Kirim Jadwal ke Penjual
           </button>
 
+          <button type="button" id="btn-request-cod-change" class="btn-cod-change" hidden>Ajukan Perubahan Jadwal</button>
+          <button type="button" id="btn-cod-chat" class="btn-checkout-mint" hidden>Chat</button>
           <div class="cod-action-bottom">
             <label class="seller-agree-box">
               <span>Penjual Setuju</span>
-              <input type="checkbox" id="chk-penjual-setuju" />
+              <input type="checkbox" id="chk-penjual-setuju" disabled />
             </label>
             <button type="button" id="btn-laporkan-masalah" class="btn-report-red">
               Laporkan Masalah
@@ -124,21 +129,20 @@
     </main>
   </div>
 
-  <!-- MODAL: JADWAL BERHASIL DIKIRIM -->
-  <div id="modal-cod-sent" class="modal-backdrop">
-    <div class="modal-delete-card" style="padding: 44px 36px;">
-      <svg width="86" height="86" viewBox="0 0 88 88" fill="none">
-        <rect width="88" height="88" rx="14" fill="#0F766E"/>
-        <path d="M24 45L38 59L65 30" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <p class="modal-status-text" style="margin: 24px 0 28px;">Jadwal Berhasil Dikirim</p>
-      <button type="button" id="btn-close-cod-modal" class="btn-orange-shadow" style="padding: 11px 38px;">
-        Kembali
-      </button>
+  <dialog id="modal-cod-change" class="mabar-popup cod-change-dialog" data-kind="warning" aria-labelledby="cod-change-title" aria-describedby="cod-change-description">
+    <div class="mabar-popup-symbol" aria-hidden="true">!</div>
+    <h2 id="cod-change-title">Ajukan Perubahan Jadwal</h2>
+    <p id="cod-change-description">Berikan alasan atau usulan waktu lain kepada pembeli.</p>
+    <label for="cod-change-input">Alasan perubahan jadwal</label>
+    <textarea id="cod-change-input" maxlength="500" rows="4" placeholder="Contoh: Ada jadwal kuliah, mohon ubah ke pukul 15.00 WIB."></textarea>
+    <div id="cod-change-error" class="cod-change-error" role="alert"></div>
+    <div class="mabar-popup-actions">
+      <button type="button" id="btn-cod-change-cancel" class="mabar-popup-cancel">Batal</button>
+      <button type="button" id="btn-cod-change-send" class="mabar-popup-ok">Kirim Permintaan</button>
     </div>
-  </div>
+  </dialog>
 
   <script src="/js/api.js?v=system-validation-1"></script>
-  <script src="/js/jadwal-cod.js?v=system-validation-1"></script>
+  <script src="/js/jadwal-cod.js?v=cod-reschedule-1"></script>
 </body>
 </html>
