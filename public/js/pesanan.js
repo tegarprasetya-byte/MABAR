@@ -10,9 +10,9 @@ async function loadOrderProduct() {
   try {
     const res = await fetch('/api/products/' + encodeURIComponent(productId));
     const result = await res.json();
-    if (!res.ok || !result.success) { alert(result.message || 'Produk tidak tersedia.'); location.replace('/beranda.html'); return; }
+    if (!res.ok || !result.success) { await MabarUI.alert(result.message || 'Produk tidak tersedia.'); location.replace('/beranda.html'); return; }
     const p = result.data;
-    if (p.isMine || p.status !== 'Aktif') { alert('Produk tidak tersedia untuk dibeli.'); location.replace('/beranda.html'); return; }
+    if (p.isMine || p.status !== 'Aktif') { await MabarUI.alert('Produk tidak tersedia untuk dibeli.'); location.replace('/beranda.html'); return; }
     const q = p.checkout;
     if (!q || ![q.subtotal,q.adminFee,q.total].every(Number.isSafeInteger) || q.total !== q.subtotal + q.adminFee) throw Error('Invalid checkout');
     quote = q;
@@ -39,10 +39,11 @@ nextButton.addEventListener('click', async () => {
       body: JSON.stringify({ productId, serahTerima: serahTerimaInput.value })
     });
     const result = await res.json();
-    if (!res.ok || !result.success) { alert(result.message || 'Pesanan gagal dibuat.'); return; }
-    if (Number(result.data.totalHarga) !== quote.total) alert('Total pesanan yang tersimpan berbeda dari ringkasan awal. Periksa nominal pada halaman pembayaran sebelum mengirim bukti.');
+    if (!res.ok || !result.success) { await MabarUI.alert(result.message || 'Pesanan gagal dibuat.'); return; }
+    if (Number(result.data.totalHarga) !== quote.total) await MabarUI.alert('Total pesanan yang tersimpan berbeda dari ringkasan awal. Periksa nominal pada halaman pembayaran sebelum mengirim bukti.');
+    await MabarUI.success('Pesanan berhasil dibuat. Silakan pilih metode pembayaran.','Pesanan berhasil','Lanjut Pembayaran');
     location.href = '/pembayaran.html?orderId=' + encodeURIComponent(result.data.id);
-  } catch (_) { alert('Gagal terhubung ke server.'); } finally { submitting = false; nextButton.disabled = false; }
+  } catch (_) { await MabarUI.alert('Gagal terhubung ke server.'); } finally { submitting = false; nextButton.disabled = false; }
 });
 el('btn-batal-pesanan').addEventListener('click', () => { location.href = '/detail-produk.html?id=' + encodeURIComponent(productId || ''); });
 loadOrderProduct();
