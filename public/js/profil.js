@@ -46,7 +46,8 @@ function renderTransactions(list) {
           </div>
 
           <div class="trx-price-right">
-            <div class="amount">Rp${Number(trx.harga).toLocaleString('id-ID')}</div>
+            <div class="amount">Rp${Number(trx.isBuyer ? (trx.totalHarga ?? trx.harga) : (trx.penjualTerima ?? trx.harga)).toLocaleString('id-ID')}</div>
+            <div class="bought-date">${trx.isBuyer ? "Total pembeli" : "Penerimaan penjual"}${trx.paymentMode === "simulation" ? " (simulasi)" : ""}</div>
             <div class="bought-date">${esc(trx.tanggalBeli)}</div>
           </div>
         </div>
