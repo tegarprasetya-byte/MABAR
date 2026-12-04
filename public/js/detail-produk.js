@@ -8,7 +8,7 @@ async function loadDetail() {
   const result = await res.json();
 
   if (!result.success) {
-    alert(result.message);
+    await MabarUI.alert(result.message);
     window.location.href = '/beranda.html';
     return;
   }
@@ -41,7 +41,7 @@ document.getElementById('btn-chat').addEventListener('click', async () => {
   });
   const result = await res.json();
   if (!res.ok) {
-    alert(result.message);
+    await MabarUI.alert(result.message);
     return;
   }
   window.location.href = `/chat.html?open=${result.data.id}&produk=${encodeURIComponent(productId)}`;
