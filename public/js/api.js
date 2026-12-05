@@ -59,6 +59,12 @@
       tray.appendChild(card);setTimeout(()=>card.remove(),12000);
     }
   };
+  // Safe in-app fallback even before the notification panel is initialized.
+  // The real notification handler replaces this after session initialization.
+  document.querySelectorAll('.btn-notif').forEach(btn => {
+    btn.removeAttribute('onclick');
+    btn.onclick = () => window.MabarUI.alert('Notifikasi sedang dimuat. Silakan coba kembali.', 'info', 'Notifikasi');
+  });
   // Replace native HTML form validation bubbles, preserving constraint validation.
   let invalidQueued=false;
   document.addEventListener('invalid',event=>{
@@ -298,7 +304,18 @@
           const r = btn.getBoundingClientRect();
           panel.style.top = (r.bottom + 8) + 'px';
           panel.style.left = Math.max(8, Math.min(window.innerWidth - 338, r.right - 330)) + 'px';
-          render(await load());
+          const result = await load();
+          if (!result || !Array.isArray(result.data)) {
+            panel.style.display = 'none';
+            await MabarUI.alert('Notifikasi belum dapat dimuat. Silakan coba kembali.', 'warning', 'Notifikasi');
+            return;
+          }
+          if (!result.data.length) {
+            panel.style.display = 'none';
+            await MabarUI.alert('Belum ada notifikasi baru.', 'info', 'Notifikasi');
+            return;
+          }
+          render(result);
           panel.style.display = 'block';
         };
       });
