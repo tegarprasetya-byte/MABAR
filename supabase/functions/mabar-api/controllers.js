@@ -243,31 +243,21 @@ const getKtmList = h(async (req, res) => {
   });
 });
 
-// PATCH /api/admin/ktm/:id/verify  -> langsung mengubah status akun di tabel users
-const verifyKtm = h(async (req, res) => {
-  const id = Number(req.params.id);
-  const [rows] = await db.query("SELECT id, nama, npm FROM users WHERE id = ? AND role = 'user' AND status = 'pending'", [id]);
-  const user = rows[0];
-  if (!user) throw new HttpError(404, 'Pengajuan KTM tidak ditemukan atau sudah diproses.');
-
-  const { action, reason = '' } = req.body;
-  const approve = action === 'approve';
-
-  await db.query('UPDATE users SET status = ?, reject_reason = ? WHERE id = ?', [
-    approve ? 'verified' : 'rejected',
-    approve ? '' : String(reason).trim().slice(0, 255),
-    id
-  ]);
-  await kirimNotifikasi(
-    id, 'verifikasi',
-    approve ? 'KTM kamu terverifikasi. Selamat datang di MABAR!' : `Verifikasi KTM ditolak: ${String(reason).trim().slice(0, 150) || 'data tidak sesuai'}.`
-  );
-
-  res.json({
-    success: true,
-    message: approve ? 'KTM terverifikasi' : 'KTM ditolak',
-    data: { id: String(id), nama: user.nama, status: approve ? 'verified' : 'rejected' }
+// PATCH /api/admin/ktm/:id/verify
+const verifyKtm=h(async(req,res)=>{
+  const id=Number(req.params.id),{action,reason=''}=req.body||{};
+  if(!Number.isInteger(id)||id<1||id>2147483647||!['approve','reject'].includes(action)||(action==='reject'&&(typeof reason!=='string'||!reason.trim()||reason.length>255)))throw new HttpError(400,'Data verifikasi tidak valid.');
+  const approve=action==='approve';
+  const data=await inTransaction(async conn=>{
+    const [rows]=await conn.query("SELECT id,nama FROM users WHERE id=? AND role='user' AND status='pending' FOR UPDATE",[id]);
+    const u=rows[0];if(!u)throw new HttpError(404,'Pengajuan KTM tidak ditemukan atau sudah diproses.');
+    const status=approve?'verified':'rejected';
+    const [changed]=await conn.query("UPDATE users SET status=?,reject_reason=? WHERE id=? AND status='pending'",[status,approve?'':reason.trim(),id]);
+    if(!changed.affectedRows)throw new HttpError(409,'Pengajuan KTM sudah diproses.');
+    await notify(conn,id,approve?'KTM kamu terverifikasi. Selamat datang di MABAR!':'Verifikasi KTM ditolak: '+reason.trim().slice(0,150)+'.',null,'verifikasi');
+    return {id:String(id),nama:u.nama,status};
   });
+  res.json({success:true,message:approve?'KTM terverifikasi':'KTM ditolak',data});
 });
 
 async function readPlatformFee() {
