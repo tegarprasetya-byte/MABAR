@@ -20,7 +20,7 @@ async function loadMyProducts() {
       (item) => `
       <div class="my-product-row">
         <div class="my-product-left">
-          <img src="${item.foto}" alt="${esc(item.nama)}" class="my-product-thumb" />
+          <img data-product-photo="${esc(item.foto)}" alt="${esc(item.nama)}" class="my-product-thumb" />
           <div class="my-product-meta">
             <h3>${esc(item.nama)}</h3>
             <div class="price">Rp ${Number(item.harga).toLocaleString('id-ID')}</div>
@@ -42,6 +42,7 @@ async function loadMyProducts() {
     `
     )
     .join('');
+  listContainer.querySelectorAll('[data-product-photo]').forEach(img=>mabarProductImage(img,img.dataset.productPhoto));
 }
 
 document.querySelectorAll('.tab-btn').forEach((btn) => {
