@@ -21,7 +21,7 @@ async function api(path,options){
  return result;
 }
 function error(err){return MabarUI.alert(err.message||'Gagal terhubung ke server.','error','Gagal');}
-function listen(id,fn){$(id).addEventListener('input',fn);$(id).addEventListener('change',fn);}
+function listen(id,fn){const control=$(id);control.addEventListener(control.tagName==='SELECT'?'change':'input',fn);}
 function image(img,path){
  if(typeof path!=='string'||!path){img.remove();return;}
  if(path.startsWith('/uploads/')){
