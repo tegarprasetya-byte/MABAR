@@ -44,7 +44,7 @@
   window.MabarUI={
     alert:(message,kind='error',title)=>showPopup(message,{kind,title}),
     success:(message,title,button)=>showPopup(message,{kind:'success',title,button}),
-    confirm:(message,title)=>showPopup(message,{kind:'warning',title:title||'Konfirmasi',confirm:true}),
+    confirm:(message,title,button)=>showPopup(message,{kind:'warning',title:title||'Konfirmasi',confirm:true,button}),
     result:(response,data)=>showPopup(data?.message,{kind:response.ok?'success':'error'}),
     notice:(message,link)=>{
       const tray=document.getElementById('mabar-notice-tray') || Object.assign(document.createElement('div'),{id:'mabar-notice-tray'});
