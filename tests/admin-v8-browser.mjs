@@ -103,5 +103,32 @@ try{
    await p.goto(base+'/admin-daftar-laporan.html');await p.waitForURL(/\/beranda\.html/);
   }finally{await student.close();}
  });
+ await check('Profile photo default, upload, persistence, access control and reset',async()=>{
+  const student=await browser.newContext({viewport:{width:390,height:844}});const p=await student.newPage();
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP/0AAAAASUVORK5CYII=','base64');
+  const profile=()=>p.evaluate(async()=> (await (await fetch('/api/profile')).json()).user);
+  const open=()=>p.locator('#btn-open-edit-profile').click();
+  const submit=async()=>{await p.locator('#edit-profile-form [type=submit]').click();await expect(p.locator('dialog.mabar-popup[open] h2')).toHaveText('Berhasil');await p.locator('dialog.mabar-popup[open] .mabar-popup-ok').click();};
+  try{
+   await login(p,'reporter@example.test');await p.goto(base+'/profil.html');await expect(p.locator('#profile-name')).toHaveText('Pelapor Uji');
+   expect((await profile()).foto_profil).toBe('/images/default-avatar.svg');
+   await open();await expect(p.locator('#edit-avatar-preview')).toHaveAttribute('src','/images/default-avatar.svg');
+   await p.locator('#input-edit-foto').setInputFiles({name:'bad.txt',mimeType:'text/plain',buffer:Buffer.from('invalid')});
+   await expect(p.locator('dialog.mabar-popup[open] h2')).toHaveText('Perhatian');await p.locator('dialog.mabar-popup[open] .mabar-popup-ok').click();
+   await p.locator('#input-edit-foto').setInputFiles({name:'avatar.png',mimeType:'image/png',buffer:png});await expect(p.locator('#edit-avatar-preview')).toHaveAttribute('src',/^blob:/);
+   await p.screenshot({path:'browser-preview/13-edit-foto-profil.png',fullPage:true});
+   await submit();const saved=(await profile()).foto_profil;expect(saved).toMatch(/^\/uploads\/profile-.*\.png$/);
+   await expect(p.locator('#profile-avatar')).toHaveAttribute('src',/^blob:/);await expect(p.locator('.user-avatar-sm img')).toHaveAttribute('src',/^blob:/);
+   expect((await ctx.request.get(base+saved)).status()).toBe(401);
+   const other=await browser.newContext();const q=await other.newPage();try{await login(q,'seller@example.test');expect(await q.evaluate(async url=>(await fetch(url)).status,saved)).toBe(404);}finally{await other.close();}
+   expect(await page.evaluate(async url=>(await fetch(url)).status,saved)).toBe(200);
+   await p.reload();await expect(p.locator('#profile-avatar')).toHaveAttribute('src',/^blob:/);await expect.poll(()=>p.locator('#profile-avatar').evaluate(img=>img.complete&&img.naturalWidth>0)).toBeTruthy();
+   await p.goto(base+'/login.html?logout=1');await login(p,'reporter@example.test');await p.goto(base+'/profil.html');await expect(p.locator('#profile-avatar')).toHaveAttribute('src',/^blob:/);
+   await open();await submit();expect((await profile()).foto_profil).toBe(saved);
+   await open();await p.locator('#btn-default-avatar').click();await submit();expect((await profile()).foto_profil).toBe('/images/default-avatar.svg');await expect(p.locator('#profile-avatar')).toHaveAttribute('src','/images/default-avatar.svg');
+   expect(await p.evaluate(async url=>(await fetch(url)).status,saved)).toBe(404);
+   await p.screenshot({path:'browser-preview/14-foto-profil-default.png',fullPage:true});
+  }finally{await student.close();}
+ });
  await check('No native browser dialogs or uncaught JS errors',async()=>{expect(nativeDialogs).toBe(0);expect(errors).toEqual([]);});
 }catch(err){console.log('FAILED PAGE',page.url());console.log('PAGE TEXT',(await page.locator('body').innerText().catch(()=>'' )).slice(0,1000));console.log('JS ERRORS',errors);await shot('failure').catch(()=>{});throw err;}finally{await browser.close();}
