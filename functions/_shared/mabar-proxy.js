@@ -2,11 +2,16 @@
 export async function proxyMabar({request,env}){
  const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
  const unavailable=()=>Response.json({success:false,status:'unavailable',database:'unavailable',mode:'unavailable',message:'Backend MABAR belum tersedia. Coba lagi sebentar.'},{status:503,headers});
- if(env.SUPABASE_URL!=='https://phxcpslspoybulpqftmd.supabase.co'||!env.SUPABASE_PUBLISHABLE_KEY)return unavailable();
  const incoming=new URL(request.url);
- const target=new URL(env.SUPABASE_URL+'/functions/v1/mabar-api'+incoming.pathname);
+ const productionUrl='https://phxcpslspoybulpqftmd.supabase.co';
+ // Never forward a Pages preview to the production database, even if bindings are inherited.
+ const production=incoming.hostname==='mabar-7sx.pages.dev';
+ const base=production?env.SUPABASE_URL:env.MABAR_PREVIEW_SUPABASE_URL;
+ const key=production?env.SUPABASE_PUBLISHABLE_KEY:env.MABAR_PREVIEW_PUBLISHABLE_KEY;
+ if(!key||typeof base!=='string'||!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(base)||(production?base!==productionUrl:base===productionUrl))return unavailable();
+ const target=new URL(base+'/functions/v1/mabar-api'+incoming.pathname);
  target.search=incoming.search;
- const outgoing=new Headers({apikey:env.SUPABASE_PUBLISHABLE_KEY});
+ const outgoing=new Headers({apikey:key});
  const type=request.headers.get('Content-Type');
  const auth=request.headers.get('Authorization');
  if(type)outgoing.set('Content-Type',type);
