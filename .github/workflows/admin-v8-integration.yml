@@ -41,3 +41,46 @@ jobs:
       - run: node --test tests/admin-v8-integration.mjs
       - name: Check frontend scripts
         run: find public/js -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Install isolated browser runner
+        run: |
+          npm install --no-save --package-lock=false postgres@3.4.7 @playwright/test@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Initialize independent browser-test database
+        run: |
+          createdb -h 127.0.0.1 -U postgres mabar_browser
+          psql -h 127.0.0.1 -U postgres -d mabar_browser -v ON_ERROR_STOP=1 -f database/postgres/schema.sql
+          psql -h 127.0.0.1 -U postgres -d mabar_browser -v ON_ERROR_STOP=1 -f database/postgres/payment-simulation.sql
+          psql -h 127.0.0.1 -U postgres -d mabar_browser -v ON_ERROR_STOP=1 -f database/postgres/admin-prototype-v8.sql
+          psql -h 127.0.0.1 -U postgres -d mabar_browser -v ON_ERROR_STOP=1 -c "CREATE SCHEMA storage; CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);"
+          psql -h 127.0.0.1 -U postgres -d mabar_browser -v ON_ERROR_STOP=1 -f database/postgres/runtime.sql
+      - name: Browser E2E with actual Edge handler
+        env:
+          MABAR_TEST_DATABASE_URL: postgresql://postgres:local-test-only@127.0.0.1:5432/mabar_browser
+          SUPABASE_DB_URL: postgresql://postgres:local-test-only@127.0.0.1:5432/mabar_browser
+          SUPABASE_URL: http://127.0.0.1:4173
+          SUPABASE_SERVICE_ROLE_KEY: local-storage-fixture-only
+        run: |
+          export MABAR_BROWSER_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$MABAR_BROWSER_PASSWORD"
+          node tests/admin-v8-browser-server.mjs > /tmp/mabar-browser-server.log 2>&1 &
+          SERVER_PID=$!
+          deno run --allow-env --allow-net --allow-read supabase/functions/mabar-api/index.ts > /tmp/mabar-edge.log 2>&1 &
+          EDGE_PID=$!
+          trap 'kill $SERVER_PID $EDGE_PID 2>/dev/null || true; cat /tmp/mabar-edge.log /tmp/mabar-browser-server.log' EXIT
+          for n in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4173/health | grep -q '"database":"connected"'; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:4173/health
+          node tests/admin-v8-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mabar-v8-browser-preview
+          path: browser-preview/
+          retention-days: 7
+          if-no-files-found: warn
