@@ -2,7 +2,9 @@ const db = require('../config/db');
 const h = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
 const { storedAmounts } = require('../utils/checkoutAmounts');
-const { avatarFor } = require('../utils/helpers');
+const { removeReqFiles, removeUploadedFile } = require('../utils/helpers');
+const fs = require('fs');
+const path = require('path');
 
 const dateLong = (d) =>
   new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -13,7 +15,8 @@ const userPayload = (u) => ({
   email: u.email,
   npm: u.npm,
   role: u.role,
-  avatar: avatarFor(u.nama)
+  foto_profil: u.foto_profil || '/images/default-avatar.svg',
+  avatar: u.foto_profil || '/images/default-avatar.svg'
 });
 
 // GET /api/profile?status=Semua|Berjalan|Selesai
@@ -61,6 +64,11 @@ const getProfileAndTransactions = h(async (req, res) => {
 
 // PUT /api/profile
 const updateProfile = h(async (req, res) => {
+  let conn, committed=false;
+  try {
+  if(req.file){const header=Buffer.alloc(12);const fd=fs.openSync(path.join(__dirname,'..','uploads',req.file.filename),'r');let count;try{count=fs.readSync(fd,header,0,12,0);}finally{fs.closeSync(fd);}
+    const detected=count>=3&&header[0]===255&&header[1]===216&&header[2]===255?'image/jpeg':count>=8&&header.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))?'image/png':count>=12&&header.toString('ascii',0,4)==='RIFF'&&header.toString('ascii',8,12)==='WEBP'?'image/webp':'';
+    if(!detected||detected!==req.file.mimetype)throw new HttpError(400,'Format gambar harus JPG, PNG, atau WEBP.');}
   const nama = req.body.nama.trim();
   const npm = req.body.npm.trim();
   const email = req.body.email.trim().toLowerCase();
@@ -74,13 +82,23 @@ const updateProfile = h(async (req, res) => {
     throw new HttpError(409, clash[0].email.toLowerCase() === email ? 'Email sudah dipakai akun lain.' : 'NPM sudah dipakai akun lain.');
   }
 
-  await db.query('UPDATE users SET nama = ?, npm = ?, email = ? WHERE id = ?', [nama, npm, email, req.user.id]);
+  const reset=req.body.resetFoto==='true'||req.body.resetFoto===true;
+  if(req.file&&reset)throw new HttpError(400,'Pilih ganti foto atau gunakan foto default.');
+  conn=await db.pool.getConnection();await conn.beginTransaction();
+  const [previous]=await conn.query('SELECT foto_profil FROM users WHERE id=? FOR UPDATE',[req.user.id]);
+  if(!previous[0])throw new HttpError(404,'Akun tidak ditemukan.');
+  const oldPhoto=previous[0].foto_profil||'/images/default-avatar.svg';
+  const foto_profil=req.file?'/uploads/'+req.file.filename:reset?'/images/default-avatar.svg':oldPhoto;
+  await conn.query('UPDATE users SET nama=?,foto_profil=? WHERE id=?',[nama,foto_profil,req.user.id]);
+  await conn.commit();committed=true;
+  if(oldPhoto!==foto_profil&&/^\/uploads\/profile-[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(oldPhoto))removeUploadedFile(oldPhoto);
 
   res.json({
     success: true,
     message: 'Profil berhasil diperbarui!',
-    user: userPayload({ ...req.user, nama, npm, email })
+    user: userPayload({ ...req.user, nama, npm, email, foto_profil })
   });
+  }catch(err){if(!committed){if(conn)await conn.rollback();removeReqFiles(req);}throw err;}finally{if(conn)conn.release();}
 });
 
 module.exports = { getProfileAndTransactions, updateProfile };

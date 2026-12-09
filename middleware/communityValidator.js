@@ -36,16 +36,16 @@ const validateChatMessage = (req, res, next) => {
 const validateProfileUpdate = (req, res, next) => {
   const { nama, npm, email } = req.body || {};
   if (![nama, npm, email].every(v => typeof v === 'string' && v.trim())) {
-    return res.status(400).json({
+    removeReqFiles(req); return res.status(400).json({
       success: false,
       message: 'Semua kolom profil wajib diisi.'
     });
   }
   if (!EMAIL_RE.test(String(email).trim())) {
-    return res.status(400).json({ success: false, message: 'Format email tidak valid.' });
+    removeReqFiles(req); return res.status(400).json({ success: false, message: 'Format email tidak valid.' });
   }
   if (String(nama).trim().length > 120 || email.trim().length > 150 || String(npm).trim().length > 30) {
-    return res.status(400).json({ success: false, message: 'Ada kolom profil yang terlalu panjang.' });
+    removeReqFiles(req); return res.status(400).json({ success: false, message: 'Ada kolom profil yang terlalu panjang.' });
   }
   next();
 };

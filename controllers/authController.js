@@ -8,6 +8,7 @@ const publicUser = (u) => ({
   nama: u.nama,
   npm: u.npm,
   email: u.email,
+  foto_profil: u.foto_profil || '/images/default-avatar.svg',
   role: u.role
 });
 

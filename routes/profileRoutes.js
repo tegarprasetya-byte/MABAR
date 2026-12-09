@@ -4,6 +4,7 @@ const { validateProfileUpdate } = require('../middleware/communityValidator');
 const { getProfileAndTransactions, updateProfile } = require('../controllers/profileController');
 
 router.get('/', getProfileAndTransactions);
-router.put('/', validateProfileUpdate, updateProfile);
+const upload = require('../middleware/uploadMiddleware');
+router.put('/', upload.single('fotoProfil'), validateProfileUpdate, updateProfile);
 
 module.exports = router;

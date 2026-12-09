@@ -10,7 +10,7 @@ async function requireAuth(req, res, next) {
     }
 
     const [rows] = await db.query(
-      'SELECT id, nama, npm, email, role, status, suspended_until, password_hash FROM users WHERE id = ?',
+      'SELECT id, nama, npm, email, role, status, suspended_until, foto_profil, password_hash FROM users WHERE id = ?',
       [payload.id]
     );
     const user = rows[0];

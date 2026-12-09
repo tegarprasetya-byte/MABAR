@@ -15,6 +15,7 @@ const storage = multer.diskStorage({
   filename: (req, file, cb) => {
     let prefix = 'ktm';
     if (file.fieldname === 'foto') prefix = 'produk';
+    if (file.fieldname === 'fotoProfil') prefix = 'profile';
     if (file.fieldname === 'buktiBayar') prefix = 'bukti';
     if (file.fieldname === 'bukti') prefix = 'report';
 

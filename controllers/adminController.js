@@ -197,7 +197,7 @@ const getReport=h(async(req,res)=>{
   const [files]=await db.query('SELECT path FROM report_evidence WHERE report_id=? ORDER BY id',[req.params.id]);
   res.json({success:true,data:{...reportData(rows[0]),buktiList:files.map(f=>f.path)}});
 });
-const USER_SQL=`SELECT u.id,u.nama,u.npm,u.email,u.role,u.status,u.reject_reason,u.suspended_until,u.created_at,
+const USER_SQL=`SELECT u.id,u.nama,u.npm,u.email,u.role,u.status,u.reject_reason,u.suspended_until,u.created_at,u.foto_profil,
  (SELECT COUNT(*) FROM reports r WHERE r.reported_user_id=u.id AND r.decision='valid') AS violations FROM users u`;
 const userData=u=>({...u,violations:Number(u.violations),verification:u.role==='admin'?'Admin':u.status==='verified'?'Terverifikasi':u.status==='rejected'?'Ditolak':'Menunggu',accountStatus:u.suspended_until&&new Date(u.suspended_until)>new Date()?'Dibatasi':u.status==='verified'?'Aktif':'Belum Aktif'});
 const getUsers=h(async(req,res)=>{
