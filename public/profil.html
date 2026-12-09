@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MABAR - Profil & Riwayat Transaksi</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css?v=system-popup-2" />
+  <link rel="stylesheet" href="/css/style.css?v=profile-photo-1" />
 </head>
 <body>
   <div id="app-wrapper">
@@ -47,7 +47,7 @@
     <main class="profile-wrapper">
       <!-- Kartu Profil -->
       <section class="profile-card">
-        <img id="profile-avatar" class="profile-avatar-float" src="" alt="Foto Profil" />
+        <img id="profile-avatar" class="profile-avatar-float" src="/images/default-avatar.svg" alt="Foto Profil" />
         <div class="profile-card-top">
           <h1 id="profile-name" class="profile-user-name">—</h1>
         </div>
@@ -82,6 +82,13 @@
       <h2 class="modal-reset-title" style="text-align: center; margin-bottom: 22px;">Edit Profile</h2>
 
       <form id="edit-profile-form">
+        <div class="profile-photo-edit">
+          <img id="edit-avatar-preview" src="/images/default-avatar.svg" alt="Pratinjau foto profil" />
+          <div><label for="input-edit-foto" class="profile-photo-label">Ganti Foto Profil</label>
+          <input id="input-edit-foto" type="file" accept="image/jpeg,image/png,image/webp" />
+          <small>JPG, PNG, WEBP • Maksimal 5 MB</small>
+          <button id="btn-default-avatar" type="button" class="profile-photo-reset">Gunakan foto default</button></div>
+        </div>
         <div class="underline-input-row">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
@@ -118,7 +125,7 @@
     </div>
   </div>
 
-  <script src="/js/api.js?v=admin-v8-images-1"></script>
-  <script src="/js/profil.js?v=admin-v8-images-1"></script>
+  <script src="/js/api.js?v=profile-photo-1"></script>
+  <script src="/js/profil.js?v=profile-photo-1"></script>
 </body>
 </html>

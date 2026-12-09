@@ -3487,3 +3487,15 @@ body.mabar-order-reference .mabar-popup,body.mabar-payment-reference .mabar-popu
 .mabar-popup-actions .mabar-popup-cancel{background:#fff;color:#0f6b66;border:1px solid #87918f;box-shadow:2px 4px 0 #0f6b66}
 .mabar-popup-actions .mabar-popup-cancel[hidden]+.mabar-popup-ok{flex:0 1 auto;min-width:160px;max-width:100%;padding-left:24px;padding-right:24px}
 @media(max-width:540px){.mabar-popup{padding:26px 20px 28px}.mabar-popup-symbol{width:82px;height:82px;margin-bottom:18px}.mabar-popup h2{font-size:20px}.mabar-popup p{font-size:15px}.mabar-popup-actions button{font-size:14px}.mabar-popup-actions{gap:10px}}
+
+/* Profile photo: retain MABAR's existing card and modal. */
+.profile-avatar-float{object-fit:cover;background:#DCECE9;}
+.profile-photo-edit{display:flex;align-items:center;gap:14px;margin:0 0 20px;min-width:0;}
+.profile-photo-edit img{width:72px;height:72px;flex:0 0 72px;border-radius:50%;object-fit:cover;border:2px solid #0F6B66;background:#DCECE9;}
+.profile-photo-edit>div{min-width:0;display:grid;gap:6px;}
+.profile-photo-label{font-size:13px;font-weight:700;color:#0F6B66;}
+.profile-photo-edit input{font-size:12px;max-width:100%;}
+.profile-photo-edit small{font-size:11px;color:#546663;}
+.profile-photo-reset{color:#0F6B66;background:none;border:0;padding:2px 0;text-align:left;font:600 12px Inter,sans-serif;cursor:pointer;text-decoration:underline;}
+.user-avatar-sm{overflow:hidden;}
+.edit-profile-modal{max-height:calc(100dvh - 24px);overflow-y:auto;}

@@ -118,6 +118,31 @@
     } catch (_) { img.alt=(img.alt||'Foto produk')+' (tidak dapat dimuat)'; }
   };
 
+  // Profile images are private and fetched with the current session.
+  window.mabarAvatar = async function(img,path) {
+    const fallback='/images/default-avatar.svg';
+    if(!img)return;
+    const request=String(Number(img.dataset.avatarRequest||0)+1);
+    img.dataset.avatarRequest=request;
+    img.src=fallback;
+    if(!/^\/uploads\/profile-[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(path||''))return;
+    try{
+      const url=await window.privateImage(path);
+      if(!img.isConnected||img.dataset.avatarRequest!==request){URL.revokeObjectURL(url);return;}
+      const revoke=()=>URL.revokeObjectURL(url);
+      img.addEventListener('load',revoke,{once:true});
+      img.addEventListener('error',()=>{revoke();img.src=fallback;},{once:true});
+      img.src=url;
+    }catch(_){}
+  };
+  window.mabarRefreshNavAvatar=function(user){
+    const avatar=document.querySelector('.user-pill .user-avatar-sm');
+    if(!avatar)return;
+    const img=document.createElement('img');
+    img.alt='';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;';
+    avatar.replaceChildren(img);
+    window.mabarAvatar(img,user?.foto_profil);
+  };
   originalPreviewCheck();
   async function originalPreviewCheck() {
     try {
@@ -243,7 +268,7 @@
       pill.title = 'Lihat profil';
 
       const avatar = pill.querySelector('.user-avatar-sm');
-      if (avatar) avatar.textContent = (user.nama || '?').charAt(0).toUpperCase();
+      if (avatar) window.mabarRefreshNavAvatar(user);
       const spans = pill.querySelectorAll('span');
       const label = spans[spans.length - 1];
       if (label && label !== avatar) label.textContent = user.nama;

@@ -46,7 +46,8 @@ async function users(){
 }
 async function userDetail(){
  const u=(await api('/users/'+encodeURIComponent(id||''))).data;
- $('user-detail').innerHTML='<div class="av8-profile"><div class="av8-avatar" aria-hidden="true">'+e((u.nama||'?').charAt(0).toUpperCase())+'</div><div class="av8-profile-main">'+badge(u.verification)+'<h2>'+e(u.nama)+'</h2><p>NPM: '+e(u.npm)+'</p><p>'+e(u.email)+'</p></div><div>'+badge(u.accountStatus)+'</div></div><div class="av8-info-grid">'+field('Pelanggaran terbukti',u.violations)+field('Peran',u.role==='admin'?'Admin':'Mahasiswa')+field('Terdaftar',date(u.created_at))+(u.reject_reason?field('Alasan penolakan',u.reject_reason):'')+(u.accountStatus==='Dibatasi'?field('Dibatasi hingga',date(u.suspended_until)):'')+'</div>';
+ $('user-detail').innerHTML='<div class="av8-profile"><img class="av8-avatar" id="admin-user-avatar" alt="Foto profil" style="object-fit:cover" src="/images/default-avatar.svg"><div class="av8-profile-main">'+badge(u.verification)+'<h2>'+e(u.nama)+'</h2><p>NPM: '+e(u.npm)+'</p><p>'+e(u.email)+'</p></div><div>'+badge(u.accountStatus)+'</div></div><div class="av8-info-grid">'+field('Pelanggaran terbukti',u.violations)+field('Peran',u.role==='admin'?'Admin':'Mahasiswa')+field('Terdaftar',date(u.created_at))+(u.reject_reason?field('Alasan penolakan',u.reject_reason):'')+(u.accountStatus==='Dibatasi'?field('Dibatasi hingga',date(u.suspended_until)):'')+'</div>';
+ mabarAvatar($('admin-user-avatar'),u.foto_profil);
  $('history-rows').innerHTML=u.history.map(r=>'<tr><td><strong>'+e(r.jenis)+'</strong><small>'+e(r.id)+'</small></td><td>'+e(date(r.created_at))+'</td><td>'+badge(r.statusLabel)+'</td><td>'+e(r.statusLabel==='Menunggu'?'Belum diputuskan':r.sanction)+'</td><td>'+btn(reportUrl(r,u.id),r.statusLabel==='Menunggu'?'Tinjau':'Lihat')+'</td></tr>').join('');
  if(!u.history.length)empty('history-rows',5,'Belum ada riwayat laporan terhadap pengguna ini.');
 }

@@ -4,14 +4,28 @@ const modalEditProfile = document.getElementById('modal-edit-profile');
 
 let activeStatus = 'Semua';
 let currentUser = {};
+let resetFoto=false, previewUrl=null, saving=false;
+const photoInput=document.getElementById('input-edit-foto');
+const photoPreview=document.getElementById('edit-avatar-preview');
+const defaultPhoto='/images/default-avatar.svg';
+function clearPreview(){if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;photoInput.value='';resetFoto=false;}
+photoInput.addEventListener('change',async()=>{
+  if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;
+  const file=photoInput.files[0];
+  if(!file){mabarAvatar(photoPreview,resetFoto?defaultPhoto:currentUser.foto_profil);return;}
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024||!file.size){photoInput.value='';mabarAvatar(photoPreview,resetFoto?defaultPhoto:currentUser.foto_profil);await MabarUI.alert('Pilih gambar JPG, PNG, atau WEBP maksimal 5 MB.','warning');return;}
+  resetFoto=false;photoPreview.dataset.avatarRequest=String(Number(photoPreview.dataset.avatarRequest||0)+1);previewUrl=URL.createObjectURL(file);photoPreview.src=previewUrl;
+});
+document.getElementById('btn-default-avatar').addEventListener('click',()=>{clearPreview();resetFoto=true;mabarAvatar(photoPreview,defaultPhoto);});
 
 async function loadProfileData() {
   const res = await fetch(`/api/profile?status=${activeStatus}`);
   const result = await res.json();
-  if (!result.success) return;
+  if (!res.ok || !result.success) throw new Error(result.message || 'Profil tidak dapat dimuat.');
 
   currentUser = result.user;
-  document.getElementById('profile-avatar').src = currentUser.avatar;
+  mabarAvatar(document.getElementById('profile-avatar'), currentUser.foto_profil);
+  mabarRefreshNavAvatar(currentUser);
   document.getElementById('profile-name').textContent = currentUser.nama;
   document.getElementById('profile-email').textContent = currentUser.email;
   document.getElementById('profile-npm').textContent = currentUser.npm;
@@ -71,11 +85,13 @@ document.querySelectorAll('.history-pill-btn').forEach((btn) => {
     document.querySelectorAll('.history-pill-btn').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
     activeStatus = btn.dataset.status;
-    loadProfileData();
+    loadProfileData().catch(err=>MabarUI.alert(err.message));
   });
 });
 
 document.getElementById('btn-open-edit-profile').addEventListener('click', () => {
+  if(!currentUser.id||saving)return;
+  clearPreview();mabarAvatar(photoPreview,currentUser.foto_profil);
   document.getElementById('input-edit-nama').value = currentUser.nama || '';
   document.getElementById('input-edit-npm').value = currentUser.npm || '';
   document.getElementById('input-edit-email').value = currentUser.email || '';
@@ -85,49 +101,37 @@ document.getElementById('btn-open-edit-profile').addEventListener('click', () =>
 });
 
 modalEditProfile.addEventListener('click', (e) => {
-  if (e.target === modalEditProfile) {
+  if (e.target === modalEditProfile && !saving) {
+    clearPreview();
     appWrapper.classList.remove('blurred');
     modalEditProfile.classList.remove('active');
   }
 });
 
 document.getElementById('edit-profile-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-
-  const payload = {
-    nama: document.getElementById('input-edit-nama').value,
-    npm: document.getElementById('input-edit-npm').value,
-    email: document.getElementById('input-edit-email').value
-  };
-
-  const res = await fetch('/api/profile', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
-
-  const result = await res.json();
-  if (!res.ok) {
-    await MabarUI.alert(result.message);
-    return;
-  }
-    if (result.user) {
-    window.mabarSession.save(
-      window.mabarSession.token,
-      Object.assign({}, window.mabarSession.user, {
-        nama: result.user.nama, npm: result.user.npm, email: result.user.email
-      })
-    );
-    const pillAvatar = document.querySelector('.user-pill .user-avatar-sm');
-    const pillName = document.querySelector('.user-pill span:last-child');
-    if (pillAvatar) pillAvatar.textContent = result.user.nama.charAt(0).toUpperCase();
-    if (pillName && pillName !== pillAvatar) pillName.textContent = result.user.nama;
-  }
-
-  appWrapper.classList.remove('blurred');
-  modalEditProfile.classList.remove('active');
-  await MabarUI.success(result.message || 'Profil berhasil diperbarui.');
-  loadProfileData();
+  e.preventDefault();if(saving)return;
+  const form=e.currentTarget;
+  const payload=new FormData();
+  payload.set('nama',document.getElementById('input-edit-nama').value);
+  payload.set('npm',document.getElementById('input-edit-npm').value);
+  payload.set('email',document.getElementById('input-edit-email').value);
+  if(photoInput.files[0])payload.set('fotoProfil',photoInput.files[0]);
+  else if(resetFoto)payload.set('resetFoto','true');
+  saving=true;form.querySelectorAll('input,button').forEach(el=>el.disabled=true);
+  try{
+    const res=await fetch('/api/profile',{method:'PUT',body:payload});
+    const result=await res.json();
+    if(!res.ok||!result.success)throw new Error(result.message||'Gagal menyimpan profil.');
+    currentUser=result.user;
+    window.mabarSession.save(window.mabarSession.token,{...window.mabarSession.user,...result.user});
+    mabarRefreshNavAvatar(currentUser);
+    const pillName=document.querySelector('.user-pill span:last-child');
+    if(pillName)pillName.textContent=currentUser.nama;
+    mabarAvatar(document.getElementById('profile-avatar'),currentUser.foto_profil);
+    document.getElementById('profile-name').textContent=currentUser.nama;
+    clearPreview();appWrapper.classList.remove('blurred');modalEditProfile.classList.remove('active');
+    await MabarUI.success(result.message||'Profil berhasil diperbarui.');
+  }catch(err){await MabarUI.alert(err.message||'Gagal menyimpan profil.');}
+  finally{saving=false;form.querySelectorAll('input,button').forEach(el=>el.disabled=false);}
 });
-
-loadProfileData();
+loadProfileData().catch(err=>MabarUI.alert(err.message));

@@ -1,7 +1,7 @@
 name: MABAR admin v8 PostgreSQL integration
 on:
   push:
-    branches: [revisi/admin-prototype-v8]
+    branches: [revisi/admin-prototype-v8, revisi/foto-profil]
   workflow_dispatch:
 permissions:
   contents: read
@@ -38,6 +38,7 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d mabar_test -v ON_ERROR_STOP=1 -c "CREATE ROLE anon; CREATE ROLE authenticated;"
           psql -h 127.0.0.1 -U postgres -d mabar_test -v ON_ERROR_STOP=1 -f database/postgres/schema.sql
           psql -h 127.0.0.1 -U postgres -d mabar_test -v ON_ERROR_STOP=1 -f database/postgres/admin-prototype-v8.sql
+          psql -h 127.0.0.1 -U postgres -d mabar_test -v ON_ERROR_STOP=1 -f database/postgres/profile-photo.sql
       - run: node --test tests/admin-v8-integration.mjs
       - name: Check frontend scripts
         run: find public/js -name '*.js' -print0 | xargs -0 -n1 node --check
@@ -55,6 +56,7 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d mabar_browser -v ON_ERROR_STOP=1 -f database/postgres/schema.sql
           psql -h 127.0.0.1 -U postgres -d mabar_browser -v ON_ERROR_STOP=1 -f database/postgres/payment-simulation.sql
           psql -h 127.0.0.1 -U postgres -d mabar_browser -v ON_ERROR_STOP=1 -f database/postgres/admin-prototype-v8.sql
+          psql -h 127.0.0.1 -U postgres -d mabar_browser -v ON_ERROR_STOP=1 -f database/postgres/profile-photo.sql
           psql -h 127.0.0.1 -U postgres -d mabar_browser -v ON_ERROR_STOP=1 -c "CREATE SCHEMA storage; CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);"
           psql -h 127.0.0.1 -U postgres -d mabar_browser -v ON_ERROR_STOP=1 -f database/postgres/runtime.sql
       - name: Browser E2E with actual Edge handler
