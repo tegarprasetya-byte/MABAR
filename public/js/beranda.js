@@ -29,7 +29,7 @@ async function fetchProducts() {
 
   const res = await fetch(`/api/products?${params.toString()}`);
   const result = await res.json();
-  allProducts = (result.data || []).filter((p) => p.status === 'Aktif');
+  allProducts = (result.data || []).filter((p) => ['Aktif','Dilaporkan'].includes(p.status));
   currentPage = 1;
   renderCatalog();
 }
