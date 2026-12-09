@@ -30,6 +30,6 @@ document.getElementById('add-product-form').addEventListener('submit', async (e)
     return;
   }
 
-  await MabarUI.success('','Produk Berhasil Ditambahkan','Ok');
+  await MabarUI.success('Produk menunggu persetujuan admin sebelum tampil di katalog.','Produk Berhasil Ditambahkan','Ok');
   window.location.href = '/produk-saya.html';
 });
