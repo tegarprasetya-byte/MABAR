@@ -1,0 +1,22 @@
+name: Export MABAR public assets for PHP
+on:
+  push:
+    branches: [export/php-local]
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Export only tracked frontend and SQL schema
+        run: |
+          mkdir -p export
+          git archive HEAD public database/schema.sql database/migrations | tar -x -C export
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mabar-php-source-assets
+          path: export/
+          retention-days: 1
