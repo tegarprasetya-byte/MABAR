@@ -1,6 +1,6 @@
 const validateProductModeration = (req, res, next) => {
   const { action } = req.body || {};
-  if (!action || !['approve', 'takedown'].includes(action)) {
+  if (!action || !['approve', 'takedown', 'activate'].includes(action)) {
     return res.status(400).json({
       success: false,
       message: 'Aksi moderasi produk tidak valid.'
