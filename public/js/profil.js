@@ -31,7 +31,7 @@ function renderTransactions(list) {
       <article class="trx-card">
         <div class="trx-card-top">
           <div class="trx-item-left">
-            <img src="${trx.foto}" alt="${esc(trx.namaProduk)}" class="trx-thumb" />
+            <img data-product-photo="${esc(trx.foto)}" alt="${esc(trx.namaProduk)}" class="trx-thumb" />
             <div>
               <strong style="font-size: 16px; display: block;">${esc(trx.namaProduk)}</strong>
               <div class="trx-meta-line">
@@ -63,6 +63,7 @@ function renderTransactions(list) {
     `
     )
     .join('');
+  trxListEl.querySelectorAll('[data-product-photo]').forEach(img=>mabarProductImage(img,img.dataset.productPhoto));
 }
 
 document.querySelectorAll('.history-pill-btn').forEach((btn) => {
