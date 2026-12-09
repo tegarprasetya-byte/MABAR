@@ -10,10 +10,15 @@ const modalRejected = document.getElementById('modal-ktm-rejected');
 
 let ktmList = [];
 let selectedKtmId = null;
+let ktmBusy=false;
+const approveBtn=document.getElementById('btn-ktm-approve'),rejectBtn=document.getElementById('btn-ktm-reject');
+function syncKtmButtons(){approveBtn.disabled=ktmBusy||!selectedKtmId;rejectBtn.disabled=ktmBusy||!selectedKtmId||!rejectReasonInput.value.trim();}
+rejectReasonInput.addEventListener('input',syncKtmButtons);
 
 async function loadKtmSubmissions() {
   const res = await fetch('/api/admin/ktm');
   const result = await res.json();
+  if(!res.ok||!result.success)throw new Error(result.message||'Gagal memuat pengajuan KTM.');
   ktmList = result.data || [];
 
   if (!selectedKtmId && ktmList.length > 0) {
@@ -45,6 +50,7 @@ function renderSelectedDetail() {
     detailNim.textContent = '-';
     rejectReasonInput.value = '';
     previewBox.innerHTML = '<span style="font-weight: 600;">Tidak ada pengajuan KTM yang menunggu.</span>';
+    syncKtmButtons();
     return;
   }
 
@@ -52,6 +58,7 @@ function renderSelectedDetail() {
   detailNama.textContent = current.nama;
   detailNim.textContent = current.nim;
   rejectReasonInput.value = current.alasanPenolakan || '';
+  syncKtmButtons();
 
   if (current.ktmUrl) {
     previewBox.textContent = "Memuat KTM…";
@@ -69,14 +76,16 @@ function renderSelectedDetail() {
 }
 
 window.selectStudent = (id) => {
+  if(ktmBusy)return;
   selectedKtmId = id;
   renderStudentList();
   renderSelectedDetail();
 };
 
 async function submitKtmDecision(action) {
-  if (!selectedKtmId) return;
-
+  if (!selectedKtmId||ktmBusy||(action==='reject'&&!rejectReasonInput.value.trim())) return;
+  ktmBusy=true;syncKtmButtons();
+  try {
   const res = await fetch(`/api/admin/ktm/${selectedKtmId}/verify`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
@@ -100,6 +109,7 @@ async function submitKtmDecision(action) {
   }
 
   await loadKtmSubmissions();
+  } catch(err){await MabarUI.alert(err.message||'Gagal memproses KTM.');} finally {ktmBusy=false;syncKtmButtons();}
 }
 
 document.getElementById('btn-ktm-approve').addEventListener('click', () => submitKtmDecision('approve'));
@@ -111,4 +121,4 @@ window.closeKtmModal = () => {
   modalRejected.classList.remove('active');
 };
 
-loadKtmSubmissions();
+loadKtmSubmissions().catch(err=>MabarUI.alert(err.message||'Gagal memuat pengajuan KTM.'));
