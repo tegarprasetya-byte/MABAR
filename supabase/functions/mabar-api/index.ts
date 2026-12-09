@@ -61,8 +61,8 @@ async function limitPublicAuth(db,secret,path,body){
 async function health(){
  if(!sql)return json({status:'unavailable',database:'unconfigured'},503);
  try{
-  const [r]=await sql`SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='mabar' AND table_name IN ('users','products','orders','barters','pembayaran','pembayaran_transfer_bank','pembayaran_ewallet_qris','informasi_cod','conversations','messages','reports','report_evidence','platform_fee_history','notifications','password_reset_codes','runtime_secrets','request_limits')`;
-  return json({status:r.n===17?'ok':'unavailable',database:r.n===17?'connected':'incomplete',mode:'application'},r.n===17?200:503);
+  const [r]=await sql`SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='mabar' AND table_name IN ('users','products','orders','barters','pembayaran','pembayaran_transfer_bank','pembayaran_ewallet_qris','informasi_cod','conversations','messages','reports','report_evidence','platform_fee_history','notifications','password_reset_codes','runtime_secrets','request_limits','product_moderation_history')`;
+  return json({status:r.n===18?'ok':'unavailable',database:r.n===18?'connected':'incomplete',mode:'application'},r.n===18?200:503);
  }catch(_){return json({status:'unavailable',database:'unavailable'},503)}
 }
 Deno.serve(async request=>{
