@@ -95,7 +95,7 @@ async function reportDetail(){
   const body={decision:selected(),sanction:sanction.value,adminNote:note.value.trim()};
   busy=true;sync();form.querySelectorAll('input,textarea').forEach(el=>el.disabled=true);
   try{const result=await api('/reports/'+encodeURIComponent(id)+'/decision',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    await MabarUI.success(result.message,'Laporan Berhasil Disimpan','Ok');location.href=$('report-back').href;
+    await MabarUI.success('','Laporan Berhasil Disimpan','Ok');location.href=$('report-back').href;
   }catch(err){await error(err);if(err.status===409){location.replace(link('admin-detail-laporan','id',id)+(origin?'&fromUser='+encodeURIComponent(origin):''));return;}busy=false;form.querySelectorAll('input,textarea').forEach(el=>el.disabled=false);sync();}
  };
  sync();
