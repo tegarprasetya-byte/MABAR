@@ -54,6 +54,7 @@ function renderCatalog() {
         <div class="badge-row">
           <span class="tag-pill">${esc(item.kondisi)}</span>
           <span class="tag-pill">${esc(item.kategori)}</span>
+          ${item.status==='Dilaporkan'?'<span class="tag-pill">Sedang ditinjau</span>':''}
         </div>
         <div class="product-card-seller">${esc(item.penjual)}</div>
       </a>
