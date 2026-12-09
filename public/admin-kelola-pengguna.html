@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MABAR Admin - Verifikasi KTM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css?v=admin-v8" />
+<link rel="stylesheet" href="/css/admin-v8.css?v=1"></head>
+<body class="admin-v8" data-admin-page="users">
+  <div id="app-wrapper">
+    <header class="admin-navbar">
+<a href="/admin-beranda.html" class="admin-brand">MABAR</a>
+<div class="admin-nav-right"><a href="/admin-beranda.html" class="admin-nav-link">Dashboard</a>
+<a href="/admin-moderasi-produk.html" class="admin-nav-link">Moderasi Produk</a>
+<a href="/admin-kelola-pengguna.html" class="admin-nav-link active" aria-current="page">Kelola Pengguna</a>
+<a href="/admin-daftar-laporan.html" class="admin-nav-link">Daftar Laporan</a><span class="admin-role-badge">ADMIN</span></div></header>
+
+    <main class="page-container admin-v8-main">
+      <h1 class="section-heading">Kelola Pengguna</h1><p class="av8-subtitle">Periksa identitas mahasiswa yang baru mendaftar dan kelola pengguna.</p><div class="av8-tabs" role="tablist" aria-label="Kelola pengguna"><button type="button" role="tab" id="tab-ktm" aria-selected="true" aria-controls="ktm-panel">Verifikasi KTM</button><button type="button" role="tab" id="tab-users" aria-selected="false" aria-controls="users-panel">Semua Pengguna</button></div><section id="ktm-panel" role="tabpanel" aria-labelledby="tab-ktm">
+
+      <div class="ktm-layout">
+        <!-- Kiri: Daftar Mahasiswa -->
+        <aside id="ktm-student-list" class="ktm-student-list"></aside>
+
+        <!-- Kanan: Detail & Preview KTM -->
+        <section class="ktm-detail-card">
+          <div id="ktm-preview-box" class="ktm-preview-box">
+            <svg width="74" height="62" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <span style="font-size: 24px; font-weight: 500; margin-top: 4px;">KTM</span>
+          </div>
+
+          <div class="ktm-meta-grid">
+            <div>
+              <div class="ktm-meta-label">Nama</div>
+              <div id="ktm-detail-nama" class="ktm-meta-value">—</div>
+            </div>
+            <div>
+              <div class="ktm-meta-label">NPM</div>
+              <div id="ktm-detail-nim" class="ktm-meta-value">—</div>
+            </div>
+            
+          </div>
+
+          <label for="ktm-reject-reason" style="font-size: 16px; font-weight: 700; color: #000000;">
+            Alasan &nbsp;penolakan
+          </label>
+          <input
+            type="text"
+            id="ktm-reject-reason"
+            class="ktm-reject-input"
+            maxlength="255" placeholder="Isi jika KTM ditolak"
+          />
+
+          <div class="ktm-action-row">
+            <button type="button" disabled id="btn-ktm-reject" class="btn-ktm-reject">Tolak</button>
+            <button type="button" disabled id="btn-ktm-approve" class="btn-ktm-approve">Setujui</button>
+          </div>
+        </section>
+      </div>
+    </section><section id="users-panel" role="tabpanel" aria-labelledby="tab-users" hidden><div class="av8-card av8-table-card"><div class="av8-filter"><label class="av8-sr-only" for="user-search">Cari pengguna</label><input id="user-search" placeholder="Cari nama, NPM atau email pengguna"><label class="av8-sr-only" for="user-status">Status akun</label><select id="user-status"><option value="">Semua status akun</option><option>Aktif</option><option>Dibatasi</option><option>Belum Aktif</option></select><label class="av8-sr-only" for="user-verification">Status verifikasi</label><select id="user-verification"><option value="">Semua verifikasi</option><option>Terverifikasi</option><option>Menunggu</option><option>Ditolak</option><option>Admin</option></select></div><div class="av8-scroll"><table class="av8-table"><thead><tr><th>Pengguna</th><th>Verifikasi KTM</th><th>Status Akun</th><th>Pelanggaran Terbukti</th><th>Aksi</th></tr></thead><tbody id="users-rows"></tbody></table></div></div></section></main>
+  </div>
+
+  <!-- MODAL 1: KTM TERVERIFIKASI -->
+  <div id="modal-ktm-approved" class="modal-backdrop">
+    <div class="modal-report-sent">
+      <div class="modal-report-sent-row">
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+          <rect width="64" height="64" rx="14" fill="#000000"/>
+          <path d="M18 33L28 43L46 23" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>KTM terverifikasi</span>
+      </div>
+      <div style="display: flex; justify-content: flex-end;">
+        <button type="button" class="btn-report-back-orange" onclick="closeKtmModal()">Kembali</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: KTM DITOLAK -->
+  <div id="modal-ktm-rejected" class="modal-backdrop">
+    <div class="modal-report-sent">
+      <div class="modal-report-sent-row">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <path d="M12 12L36 36M36 12L12 36" stroke="#000000" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <span>KTM ditolak</span>
+      </div>
+      <div style="display: flex; justify-content: flex-end;">
+        <button type="button" class="btn-report-back-orange" onclick="closeKtmModal()">Kembali</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js?v=admin-v8"></script>
+  <script src="/js/admin-verifikasi-ktm.js?v=admin-v8"></script>
+<script src="/js/admin-v8.js?v=1"></script></body>
+</html>
