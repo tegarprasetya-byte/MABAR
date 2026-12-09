@@ -1,5 +1,6 @@
 const params = new URLSearchParams(window.location.search);
-const productId = params.get('id') || 'prod-1';
+const productId = params.get('id');
+if (!productId) location.replace('/produk-saya.html');
 
 const editFotoInput = document.getElementById('edit-foto-input');
 const editFotoPreview = document.getElementById('edit-foto-preview');
@@ -59,4 +60,4 @@ document.getElementById('edit-product-form').addEventListener('submit', async (e
   window.location.href = '/produk-saya.html';
 });
 
-loadExistingProduct();
+if(productId)loadExistingProduct();
