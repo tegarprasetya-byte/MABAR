@@ -12,6 +12,7 @@ let nativeDialogs=0;
 const errors=[];
 page.on('dialog',d=>{nativeDialogs++;d.dismiss();});
 page.on('pageerror',e=>errors.push(e.message));
+page.on('response',r=>{if(r.request().isNavigationRequest())console.log('NAV',r.status(),r.url());});
 const check=async(name,fn)=>{await fn();console.log('PASS: '+name);};
 const popup=page.locator('dialog.mabar-popup[open]');
 const ok=async(title)=>{await expect(popup.locator('h2')).toHaveText(title);await popup.locator('.mabar-popup-ok').click();};
@@ -45,7 +46,7 @@ try{
   await page.locator('#tab-users').click();await expect(row('users-rows','Penjual Uji')).toBeVisible();await shot('03-semua-pengguna');
   await page.locator('#user-search').fill('Penjual Uji');await expect(page.locator('#users-rows tr')).toHaveCount(1);
   await page.locator('#user-verification').selectOption('Ditolak');await expect(page.locator('#users-rows')).toContainText('Tidak ada pengguna');
-  await page.locator('#user-verification').selectOption('Terverifikasi');await row('users-rows','Penjual Uji').getByRole('link',{name:'Lihat'}).click();await expect(page.locator('#user-detail')).toContainText('Penjual Uji');await expect(page.locator('#history-rows tr')).toHaveCount(2);
+  await page.locator('#user-verification').selectOption('Terverifikasi');const detailLink=row('users-rows','Penjual Uji').getByRole('link',{name:'Lihat'});await expect(detailLink).toHaveAttribute('href','/admin-detail-pengguna.html?id=903');await detailLink.click();await page.waitForURL(/admin-detail-pengguna\.html\?id=903/);await expect(page.locator('#user-detail')).toContainText('Penjual Uji');await expect(page.locator('#history-rows tr')).toHaveCount(2);
  });
  await check('Report filters, valid decision, evidence and disabled save',async()=>{
   await nav('Daftar Laporan');await expect(row('report-rows','r-valid')).toBeVisible();await shot('04-daftar-laporan');
@@ -92,4 +93,4 @@ try{
   }finally{await student.close();}
  });
  await check('No native browser dialogs or uncaught JS errors',async()=>{expect(nativeDialogs).toBe(0);expect(errors).toEqual([]);});
-}finally{await browser.close();}
+}catch(err){console.log('FAILED PAGE',page.url());console.log('PAGE TEXT',(await page.locator('body').innerText().catch(()=>'' )).slice(0,1000));console.log('JS ERRORS',errors);await shot('failure').catch(()=>{});throw err;}finally{await browser.close();}
