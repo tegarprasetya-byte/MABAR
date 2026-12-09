@@ -33,7 +33,7 @@ async function load(){
  order=d.data;const me=window.mabarSession.user;
  if(!me||(me.id!==order.pembeliId&&me.id!==order.penjualId)){await MabarUI.alert('Pesanan ini tidak dapat diakses.');location.replace('/profil.html');return;}
  isSeller=me.id===order.penjualId;otherUserId=isSeller?order.pembeliId:order.penjualId;
- el('cod-foto').src=order.fotoProduk;el('cod-nama').textContent=order.namaProduk;el('cod-penjual').textContent='Penjual: '+order.penjual;
+ mabarProductImage(el('cod-foto'),order.fotoProduk);el('cod-nama').textContent=order.namaProduk;el('cod-penjual').textContent='Penjual: '+order.penjual;
  lokasiInput.value=order.lokasiCod||'';waktuInput.value=order.tanggalJamCod||'';catatanInput.value=order.catatanPenjual||'';
  let amounts=el('cod-amount-note');if(!amounts){amounts=document.createElement('p');amounts.id='cod-amount-note';amounts.className='helper-note';primary.before(amounts);}
  amounts.textContent='Harga barang: '+money(order.subtotalHarga??order.harga)+' • Biaya admin pembeli: '+money(order.biayaAdmin)+' • Total pembeli: '+money(order.totalHarga)+' • Penerimaan penjual: '+money(order.penjualTerima)+(order.paymentMode==='simulation'?' (simulasi; tidak ada dana yang ditransfer)':'');
