@@ -1,7 +1,7 @@
 async function loadAdminDashboard() {
   const res = await fetch('/api/admin/dashboard');
   const result = await res.json();
-  if (!result.success) return;
+  if (!res.ok || !result.success) throw new Error(result.message || 'Gagal memuat dashboard.');
 
   document.getElementById('stat-ktm').textContent = result.stats.ktmMenunggu;
   document.getElementById('stat-produk').textContent = result.stats.produkDilaporkan;
@@ -23,4 +23,4 @@ async function loadAdminDashboard() {
     .join('');
 }
 
-loadAdminDashboard();
+loadAdminDashboard().catch(err=>MabarUI.alert(err.message||'Gagal memuat dashboard.'));
