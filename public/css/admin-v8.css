@@ -1,0 +1,58 @@
+/* MABAR prototype v8 – extend existing Inter / teal / mint / orange design. */
+.admin-v8{background:#DCECE9;color:#121818}
+.admin-v8-main{max-width:1440px;margin-inline:auto;padding:32px 5% 60px}
+.admin-v8-main .section-heading{margin-bottom:4px;font-size:30px;line-height:1.2}
+.av8-subtitle{color:#364744;margin:0 0 22px;font-size:15px}
+.av8-card{background:#fff;border:1px solid #c6d9d5;border-radius:9px;padding:24px;box-shadow:0 2px 3px #143c351c;margin-bottom:20px;min-width:0}
+.av8-card h2{font-size:22px;font-weight:800;margin:0 0 18px}.av8-card h3{font-size:16px;font-weight:700;margin:18px 0 10px}
+.av8-table-card{min-height:370px}
+.av8-filter{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.av8-filter input{flex:2 1 240px}.av8-filter select{flex:1 1 160px}
+.av8-filter input,.av8-filter select,.av8-decision select,.av8-decision textarea{width:100%;border:1px solid #93b7b1;border-radius:5px;background:#fff;color:#111;padding:11px 12px;font:inherit;min-height:44px}
+.av8-filter input:focus,.av8-filter select:focus,.av8-decision textarea:focus,.av8-decision select:focus{outline:2px solid #0f6b66;outline-offset:1px}
+.av8-scroll{overflow-x:auto;max-width:100%}
+.av8-table{border-collapse:collapse;width:100%;text-align:left;min-width:640px}
+.av8-table th{font-size:13px;font-weight:750;padding:12px 6px;border-bottom:1px solid #6c7975}
+.av8-table td{padding:12px 6px;border-bottom:1px solid #c3cdca;vertical-align:middle;font-size:14px;overflow-wrap:anywhere}
+.av8-table th:last-child,.av8-table td:last-child{text-align:center}
+.av8-table small,.av8-history-line small{display:block;font-size:12px;color:#4b5552;margin-top:3px}
+.av8-center{text-align:center}.av8-empty{text-align:center!important;color:#657571;padding:36px!important}
+.av8-button,.av8-action,.av8-tabs button{display:inline-flex;align-items:center;justify-content:center;border:1px solid #83aaa4;border-radius:5px;min-height:36px;padding:8px 20px;background:#fff;color:#111;font:600 14px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.av8-button:hover,.av8-tabs button:hover{background:#eff8f5}.av8-action{background:#0f6b66;color:#fff;border-color:#0f6b66;min-width:100px}
+.av8-action.av8-activate{background:#123f87;border-color:#123f87}
+.av8-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 20px}
+.av8-tabs button{font-size:18px;font-weight:700;min-height:48px}
+.av8-tabs button[aria-selected=true]{background:#0f6b66;color:#fff;border-color:#0f6b66}
+.av8-badge{display:inline-block;min-width:86px;border-radius:99px;padding:5px 14px;text-align:center;background:#e5e7e6;color:#333;font:700 12px Inter,sans-serif;white-space:nowrap}
+.av8-badge[data-status=Aktif],.av8-badge[data-status=Valid],.av8-badge[data-status=Terverifikasi]{background:#D6EAE6;color:#0f514b}
+.av8-badge[data-status=Baru],.av8-badge[data-status=Menunggu],.av8-badge[data-status=Ditarik],.av8-badge[data-status=Dibatasi],.av8-badge[data-status=Dilaporkan]{background:#FFD3B4;color:#733410}
+.av8-badge[data-status="Tidak Valid"]{background:#d9d9d9;color:#111}
+.av8-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.av8-two{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:16px;align-items:start}
+.av8-report-card{border-color:#cda882}
+.av8-field{margin:0 0 15px;overflow-wrap:anywhere;white-space:pre-wrap;font-size:14px;line-height:1.5}
+.av8-field strong{display:block;font-size:14px;margin-bottom:4px}
+.av8-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+.av8-decision fieldset{border:0;padding:0;margin:0 0 14px;min-width:0}
+.av8-decision label:not(.av8-radio){display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
+.av8-radio{display:flex;align-items:center;gap:8px;border:1px solid #93b7b1;border-radius:5px;padding:9px;margin:6px 0;font-size:14px}
+.av8-radio.selected{background:#D6EAE6}
+.av8-radio input{accent-color:#0f6b66}
+.av8-actions{display:flex;justify-content:flex-end;margin-top:24px}
+.av8-decision select:disabled{background:#ddd;color:#555;opacity:1}.av8-decision textarea{resize:vertical;min-height:100px}
+.admin-v8 button:disabled{opacity:.55;cursor:not-allowed}
+.av8-evidence{display:flex;gap:12px;flex-wrap:wrap}.av8-evidence img{width:150px;height:115px;object-fit:contain;border:1px solid #ddd;border-radius:6px;background:#f5f8f7}
+.av8-profile{display:flex;gap:22px;align-items:center;margin-bottom:18px}.av8-profile-main{flex:1;min-width:0;overflow-wrap:anywhere}
+.av8-avatar{display:grid;place-items:center;flex:0 0 112px;width:112px;height:112px;border-radius:50%;background:#0f6b66;color:#fff;font-size:44px;font-weight:700}
+.av8-profile h2{margin:8px 0 3px;font-size:26px}.av8-profile p{margin:3px 0}
+.av8-product{display:flex;gap:12px;align-items:center}.av8-product img{width:78px;height:64px;object-fit:cover;border-radius:6px;background:#e8f2ef}
+.av8-inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-start}
+.av8-product-detail{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px}
+.av8-product-detail h2{font-size:25px;margin:0 0 8px}.av8-price{color:#0f6b66;margin:6px 0 12px}
+.av8-image-card{background:#fff;border:1px solid #b9d0ca;border-radius:10px;overflow:hidden;align-self:start}
+.av8-image-card img{width:100%;max-height:600px;object-fit:contain;display:block}
+.av8-product-detail .av8-card{margin:14px 0;padding:18px}.av8-history-line{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid #d7e2df;padding:10px 0;overflow-wrap:anywhere}
+.av8-sr-only{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.admin-v8 [hidden]{display:none!important}
+@media(max-width:860px){.admin-v8-main{padding:22px 4% 40px}.admin-v8-main .section-heading{font-size:24px}.av8-two,.av8-product-detail{grid-template-columns:1fr;gap:12px}.av8-card{padding:16px}.av8-tabs button{font-size:15px;min-height:42px}.av8-avatar{flex-basis:72px;width:72px;height:72px;font-size:30px}.av8-profile{gap:12px}.av8-profile h2{font-size:21px}.av8-filter input,.av8-filter select{flex-basis:100%}.av8-heading{align-items:center}.av8-info-grid{column-gap:12px}}
+@media(max-width:420px){.av8-info-grid{grid-template-columns:1fr}.av8-profile{flex-wrap:wrap}.av8-button{padding:8px 13px}}
