@@ -120,13 +120,13 @@ try{
    await submit();const saved=(await profile()).foto_profil;expect(saved).toMatch(/^\/uploads\/profile-.*\.png$/);
    await expect(p.locator('#profile-avatar')).toHaveAttribute('src',/^blob:/);await expect(p.locator('.user-avatar-sm img')).toHaveAttribute('src',/^blob:/);
    expect((await ctx.request.get(base+saved)).status()).toBe(401);
-   const other=await browser.newContext();const q=await other.newPage();try{await login(q,'seller@example.test');expect(await q.evaluate(async url=>(await fetch(url)).status,saved)).toBe(404);}finally{await other.close();}
-   expect(await page.evaluate(async url=>(await fetch(url)).status,saved)).toBe(200);
+   const other=await browser.newContext();const q=await other.newPage();try{await login(q,'seller@example.test');expect(await q.evaluate(async url=>(await fetch(url,{headers:{Authorization:'Bearer '+window.mabarSession.token}})).status,saved)).toBe(404);}finally{await other.close();}
+   expect(await page.evaluate(async url=>(await fetch(url,{headers:{Authorization:'Bearer '+window.mabarSession.token}})).status,saved)).toBe(200);
    await p.reload();await expect(p.locator('#profile-avatar')).toHaveAttribute('src',/^blob:/);await expect.poll(()=>p.locator('#profile-avatar').evaluate(img=>img.complete&&img.naturalWidth>0)).toBeTruthy();
    await p.goto(base+'/login.html?logout=1');await login(p,'reporter@example.test');await p.goto(base+'/profil.html');await expect(p.locator('#profile-avatar')).toHaveAttribute('src',/^blob:/);
    await open();await submit();expect((await profile()).foto_profil).toBe(saved);
    await open();await p.locator('#btn-default-avatar').click();await submit();expect((await profile()).foto_profil).toBe('/images/default-avatar.svg');await expect(p.locator('#profile-avatar')).toHaveAttribute('src','/images/default-avatar.svg');
-   expect(await p.evaluate(async url=>(await fetch(url)).status,saved)).toBe(404);
+   expect(await p.evaluate(async url=>(await fetch(url,{headers:{Authorization:'Bearer '+window.mabarSession.token}})).status,saved)).toBe(404);
    await p.screenshot({path:'browser-preview/14-foto-profil-default.png',fullPage:true});
   }finally{await student.close();}
  });
