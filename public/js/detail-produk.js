@@ -17,7 +17,7 @@ async function loadDetail() {
   sellerId = p.sellerId;
   ['btn-beli','btn-barter'].forEach(id => { document.getElementById(id).hidden = p.isMine || p.status !== 'Aktif'; });
   ['btn-chat','btn-lapor'].forEach(id => { document.getElementById(id).hidden = p.isMine; });
-  document.getElementById('detail-foto').src = p.foto;
+  mabarProductImage(document.getElementById('detail-foto'),p.foto);
   document.getElementById('detail-nama').textContent = p.nama;
   document.getElementById('detail-harga').textContent = 'Rp ' + Number(p.harga).toLocaleString('id-ID');
   document.getElementById('detail-kondisi').textContent = p.kondisi;
