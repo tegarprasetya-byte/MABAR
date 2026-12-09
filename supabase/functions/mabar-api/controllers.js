@@ -189,7 +189,7 @@ async function notify(conn,userId,message,link=null,kind='laporan'){
   await conn.query('INSERT INTO notifications (user_id,jenis,isi_pesan,link,waktu,status_baca) VALUES (?,?,?,?,?,0)',[userId,kind,String(message).slice(0,300),link,new Date()]);
 }
 async function auditModeration(conn,p,adminId,action,next,reportId=null){
-  await conn.query('INSERT INTO product_moderation_history (product_id,admin_id,report_id,action,previous_status,next_status) VALUES (?,?,?,?,?,?)',[p.id,adminId,reportId,action,p.status,next]);
+  await conn.query('INSERT INTO product_moderation_history (product_id,product_ref,admin_id,report_id,action,previous_status,next_status) VALUES (?,?,?,?,?,?,?)',[p.id,p.id,adminId,reportId,action,p.status,next]);
 }
 const getModerationProducts=h(async(req,res)=>{
   const [rows]=await db.query(`SELECT p.id,p.user_id,p.nama,p.kategori,p.harga,p.kondisi,p.deskripsi,p.foto,p.status,u.nama AS penjual,u.status AS seller_verification FROM products p JOIN users u ON u.id=p.user_id ORDER BY p.created_at DESC,p.id DESC`);
@@ -339,7 +339,7 @@ const getUsers=h(async(req,res)=>{
   res.json({success:true,data:rows.map(userData)});
 });
 const getUser=h(async(req,res)=>{
-  if(!/^\d+$/.test(String(req.params.id)))throw new HttpError(400,'ID pengguna tidak valid.');
+  if(!/^\d+$/.test(String(req.params.id))||Number(req.params.id)>2147483647||Number(req.params.id)<1)throw new HttpError(400,'ID pengguna tidak valid.');
   const [rows]=await db.query(USER_SQL+' WHERE u.id=?',[Number(req.params.id)]);
   if(!rows[0])throw new HttpError(404,'Pengguna tidak ditemukan.');
   const [history]=await db.query(REPORT_SQL+" WHERE r.reported_user_id=? ORDER BY r.created_at DESC,r.id DESC",[Number(req.params.id)]);
@@ -355,6 +355,7 @@ const submitReportDecision=h(async(req,res)=>{
     const [rows]=await conn.query('SELECT * FROM reports WHERE id=? FOR UPDATE',[req.params.id]);
     const r=rows[0];if(!r)throw new HttpError(404,'Laporan tidak ditemukan.');
     if(r.decision)throw new HttpError(409,'Laporan sudah diputuskan.');
+    if(valid&&(!r.reported_user_id||!['Produk','Transaksi'].includes(r.source)))throw new HttpError(409,'Identitas terlapor atau sumber laporan belum tercatat secara lengkap.');
     if(valid&&sanction==='Tangguhkan Akun Sementara'){
       const [users]=await conn.query("SELECT id,suspended_until FROM users WHERE id=? AND role='user' FOR UPDATE",[r.reported_user_id]);
       if(!users[0])throw new HttpError(409,'Akun terlapor tidak tersedia untuk sanksi ini.');
@@ -1013,7 +1014,7 @@ const updateProduct = h(async (req, res) => {
     throw new HttpError(403, 'Kamu hanya bisa mengubah produk milikmu sendiri.');
   }
 
-  if (!['Aktif','Baru'].includes(row.status)) { removeReqFiles(req); throw new HttpError(409, 'Hanya produk aktif yang bisa diubah.'); }
+  if (!['Aktif','Baru'].includes(row.status)) { removeReqFiles(req); throw new HttpError(409, 'Hanya produk baru atau aktif yang bisa diubah.'); }
   const { nama, kategori, harga, kondisi, deskripsi } = req.body;
   const newFoto = req.file ? `/uploads/${req.file.filename}` : row.foto;
 
@@ -1062,7 +1063,7 @@ const deleteProduct = h(async (req, res) => {
   if (!row) throw new HttpError(404, 'Produk tidak ditemukan.');
   if (row.user_id !== req.user.id) throw new HttpError(403, 'Kamu hanya bisa menghapus produk milikmu sendiri.');
 
-  const [related] = await db.query('SELECT id FROM orders WHERE product_id = ? UNION ALL SELECT id FROM barters WHERE target_product_id = ? OR offered_product_id = ? UNION ALL SELECT id FROM reports WHERE product_id = ? UNION ALL SELECT CAST(id AS varchar(40)) FROM product_moderation_history WHERE product_id = ? LIMIT 1', [row.id, row.id, row.id, row.id,row.id]);
+  const [related] = await db.query('SELECT id FROM orders WHERE product_id = ? UNION ALL SELECT id FROM barters WHERE target_product_id = ? OR offered_product_id = ? UNION ALL SELECT id FROM reports WHERE product_id = ? LIMIT 1', [row.id, row.id, row.id, row.id]);
   if (related.length || !['Aktif','Baru','Terjual'].includes(row.status)) throw new HttpError(409, 'Produk memiliki riwayat transaksi, barter, atau laporan dan tidak boleh dihapus.');
   await db.query('DELETE FROM products WHERE id = ? AND user_id = ?', [row.id, req.user.id]);
   removeUploadedFile(row.foto);
