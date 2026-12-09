@@ -24,7 +24,7 @@ async function loadExistingProduct() {
   const radio = document.querySelector(`input[name="kondisi"][value="${esc(p.kondisi)}"]`);
   if (radio) radio.checked = true;
 
-  editFotoPreview.innerHTML = `<img src="${p.foto}" alt="${esc(p.nama)}" />`;
+  const img=document.createElement("img");img.alt=p.nama;editFotoPreview.replaceChildren(img);mabarProductImage(img,p.foto);
 }
 
 document.getElementById('btn-edit-foto').addEventListener('click', () => {
