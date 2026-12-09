@@ -11,13 +11,13 @@ const password=process.env.MABAR_BROWSER_PASSWORD;
 if(!password||password.length<16)throw Error('Use a generated ephemeral test password.');
 const salt=randomBytes(16).toString('hex'),hash='scrypt$'+salt+'$'+scryptSync(password,salt,64).toString('hex');
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP/0AAAAASUVORK5CYII=','base64');
-const files=new Map([['ktm-test.png',png],['report-test.png',png],['product-test.png',png]]);
+const files=new Map([['ktm-test.png',png],['report-test.png',png],['product-test.png',png],['product-new-test.png',png]]);
 await sql.begin(async t=>{
  await t.unsafe("SET LOCAL search_path TO mabar,pg_catalog");
  for(const [id,nama,npm,email,role,status,ktm] of [[901,'Admin Uji','901','admin@example.test','admin','verified',null],[902,'Pelapor Uji','902','reporter@example.test','user','verified',null],[903,'Penjual Uji','903','seller@example.test','user','verified',null],[904,'KTM Menunggu','904','pending@example.test','user','pending','/uploads/ktm-test.png'],[905,'KTM Ditolak Uji','905','reject@example.test','user','pending','/uploads/ktm-test.png']]){
   await t.unsafe('INSERT INTO users(id,nama,npm,email,password_hash,role,status,ktm_path,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,NOW())',[id,nama,npm,email,hash,role,status,ktm]);
  }
- await t.unsafe("INSERT INTO products(id,user_id,nama,kategori,harga,kondisi,deskripsi,foto,status,created_at) VALUES ('p-new',903,'Buku Baru Uji','Buku',10000,'Bekas','Produk pengujian','/uploads/product-test.png','Baru',NOW()),('p-live',903,'Buku Aktif Uji','Buku',12000,'Bekas','Produk pengujian','/uploads/product-test.png','Aktif',NOW())");
+ await t.unsafe("INSERT INTO products(id,user_id,nama,kategori,harga,kondisi,deskripsi,foto,status,created_at) VALUES ('p-new',903,'Buku Baru Uji','Buku',10000,'Bekas','Produk pengujian','/uploads/product-new-test.png','Baru',NOW()),('p-live',903,'Buku Aktif Uji','Buku',12000,'Bekas','Produk pengujian','/uploads/product-test.png','Aktif',NOW())");
  await t.unsafe("INSERT INTO reports(id,reporter_id,reported_user_id,product_id,source,jenis,deskripsi,created_at) VALUES ('r-valid',902,903,'p-live','Produk','Kendala COD','Deskripsi pengujian valid',NOW()),('r-invalid',902,903,'p-live','Produk','Dugaan Penipuan','Deskripsi pengujian tidak valid',NOW())");
  await t.unsafe("INSERT INTO report_evidence(report_id,path) VALUES ('r-valid','/uploads/report-test.png')");
 });await sql.end();

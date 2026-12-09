@@ -85,6 +85,17 @@ try{
   }
   await go('/admin-kelola-pengguna.html?tab=semua');await expect(row('users-rows','Penjual Uji')).toBeVisible();await shot('12-mobile-pengguna');
  });
+ await check('New product photo stays private and accessible to its owner',async()=>{
+  const seller=await browser.newContext({viewport:{width:1440,height:900}});const p=await seller.newPage();
+  try{await login(p,'seller@example.test');
+   const photo=await p.evaluate(async()=>{const f=new FormData();f.set('nama','Produk Baru Foto Uji');f.set('kategori','Buku');f.set('harga','10000');f.set('kondisi','Bekas');f.set('deskripsi','Produk khusus pengujian');const raw=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP/0AAAAASUVORK5CYII='),c=>c.charCodeAt(0));f.set('foto',new File([raw],'test.png',{type:'image/png'}));const r=await fetch('/api/products',{method:'POST',body:f});const j=await r.json();return {status:r.status,data:j.data};});
+   expect(photo.status).toBe(201);expect(photo.data.status).toBe('Baru');
+   const anonymous=await ctx.request.get(base+photo.data.foto);expect(anonymous.status()).toBe(401);
+   await p.goto(base+'/produk-saya.html');const card=p.locator('.my-product-row').filter({hasText:'Produk Baru Foto Uji'});await expect(card).toBeVisible();
+   await expect(card.locator('img')).toHaveAttribute('src',/^blob:/);
+   expect(await card.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0)).toBeTruthy();
+  }finally{await seller.close();}
+ });
  await check('Student cannot access admin endpoint, sees actual product catalogue',async()=>{
   const student=await browser.newContext({viewport:{width:1440,height:900}});const p=await student.newPage();
   try{await login(p,'reporter@example.test');await expect(p.locator('#catalog-grid')).toContainText('Buku Aktif Uji');
