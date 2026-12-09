@@ -15,7 +15,7 @@ const seller={id:903,role:'user',nama:'Terlapor Test'};
 async function withTx(fn){return sql.begin(async tx=>{
  await tx.unsafe('SET LOCAL search_path TO mabar,pg_catalog');
  const db=makeDb(tx);
- const storage={middleware:{single:()=>()=>{},array:()=>()=>{}},remove(){},delete(){}};
+ const storage={middleware:{single:()=>()=>{},array:()=>()=>{}},remove(){},delete(){},markDiscard(){}};
  const load=loadModules({db,storage,authSecret:'test-only-ephemeral-secret-32-characters',environment:{MABAR_PAYMENT_MODE:'simulation'}});
  const admin=load('controllers/adminController'),reports=load('controllers/reportController'),products=load('controllers/productController');
  async function invoke(handler,req={}){const res=response();await handler({user:adminUser,body:{},query:{},params:{},...req},res,err=>{if(err)throw err});return res.body;}
