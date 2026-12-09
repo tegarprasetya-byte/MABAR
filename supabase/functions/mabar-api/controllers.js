@@ -12,6 +12,7 @@ const publicUser = (u) => ({
   nama: u.nama,
   npm: u.npm,
   email: u.email,
+  foto_profil: u.foto_profil || '/images/default-avatar.svg',
   role: u.role
 });
 
@@ -321,7 +322,7 @@ const getReport=h(async(req,res)=>{
   const [files]=await db.query('SELECT path FROM report_evidence WHERE report_id=? ORDER BY id',[req.params.id]);
   res.json({success:true,data:{...reportData(rows[0]),buktiList:files.map(f=>f.path)}});
 });
-const USER_SQL=`SELECT u.id,u.nama,u.npm,u.email,u.role,u.status,u.reject_reason,u.suspended_until,u.created_at,
+const USER_SQL=`SELECT u.id,u.nama,u.npm,u.email,u.role,u.status,u.reject_reason,u.suspended_until,u.created_at,u.foto_profil,
  (SELECT COUNT(*) FROM reports r WHERE r.reported_user_id=u.id AND r.decision='valid') AS violations FROM users u`;
 const userData=u=>({...u,violations:Number(u.violations),verification:u.role==='admin'?'Admin':u.status==='verified'?'Terverifikasi':u.status==='rejected'?'Ditolak':'Menunggu',accountStatus:u.suspended_until&&new Date(u.suspended_until)>new Date()?'Dibatasi':u.status==='verified'?'Aktif':'Belum Aktif'});
 const getUsers=h(async(req,res)=>{
@@ -1076,7 +1077,7 @@ const db = require('../config/db');
 const h = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
 const { storedAmounts } = require('../utils/checkoutAmounts');
-const { avatarFor } = require('../utils/helpers');
+const storage = require('../config/storage');
 
 const dateLong = (d) =>
   new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -1087,7 +1088,8 @@ const userPayload = (u) => ({
   email: u.email,
   npm: u.npm,
   role: u.role,
-  avatar: avatarFor(u.nama)
+  foto_profil: u.foto_profil || '/images/default-avatar.svg',
+  avatar: u.foto_profil || '/images/default-avatar.svg'
 });
 
 // GET /api/profile?status=Semua|Berjalan|Selesai
@@ -1149,12 +1151,19 @@ const updateProfile = h(async (req, res) => {
     throw new HttpError(409, clash[0].email.toLowerCase() === email ? 'Email sudah dipakai akun lain.' : 'NPM sudah dipakai akun lain.');
   }
 
-  await db.query('UPDATE users SET nama = ?, npm = ?, email = ? WHERE id = ?', [nama, npm, email, req.user.id]);
+  const reset = req.body.resetFoto === 'true' || req.body.resetFoto === true;
+  if (req.file && reset) throw new HttpError(400, 'Pilih ganti foto atau gunakan foto default.');
+  const [previous] = await db.query('SELECT foto_profil FROM users WHERE id = ? FOR UPDATE', [req.user.id]);
+  if (!previous[0]) throw new HttpError(404, 'Akun tidak ditemukan.');
+  const oldPhoto = previous[0].foto_profil || '/images/default-avatar.svg';
+  const foto_profil = req.file ? '/uploads/' + req.file.filename : reset ? '/images/default-avatar.svg' : oldPhoto;
+  await db.query('UPDATE users SET nama = ?, foto_profil = ? WHERE id = ?', [nama, foto_profil, req.user.id]);
+  if (oldPhoto !== foto_profil) storage.markReplacedProfile(oldPhoto);
 
   res.json({
     success: true,
     message: 'Profil berhasil diperbarui!',
-    user: userPayload({ ...req.user, nama, npm, email })
+    user: userPayload({ ...req.user, nama, npm, email, foto_profil })
   });
 });
 
@@ -1640,7 +1649,7 @@ const accessUpload = h(async (req,res) => {
  const file=req.params.filename;
  if(!/^[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(file)) return res.sendStatus(404);
  const url='/uploads/'+file;
- if(!/^(ktm|bukti|report)-/i.test(file)){
+ if(!/^(ktm|bukti|report|profile)-/i.test(file)){
    const [rows]=await db.query("SELECT id FROM products WHERE foto = ? AND status IN ('Aktif','Dilaporkan','Terjual','Direservasi') LIMIT 1",[url]);
    if(rows.length) return res.file(await storage.download(file),false);
  }
@@ -1652,7 +1661,8 @@ const accessUpload = h(async (req,res) => {
  const [pay]=await db.query('SELECT p.id FROM pembayaran p JOIN orders o ON o.id=p.transaksi_id WHERE p.bukti_bayar = ? AND (o.buyer_id = ? OR o.seller_id = ? OR ? = 1) LIMIT 1',[url,me,me,admin]);
  const [report]=await db.query('SELECT e.id FROM report_evidence e JOIN reports r ON r.id=e.report_id WHERE e.path = ? AND (r.reporter_id = ? OR ? = 1) LIMIT 1',[url,me,admin]);
  const [product]=await db.query('SELECT id FROM products WHERE foto = ? AND (user_id = ? OR ? = 1) UNION ALL SELECT id FROM orders WHERE foto_produk = ? AND (buyer_id = ? OR seller_id = ? OR ? = 1) LIMIT 1',[url,me,admin,url,me,me,admin]);
- if(!ktm.length&&!pay.length&&!report.length&&!product.length) return res.sendStatus(404);
+ const [profile]=await db.query('SELECT id FROM users WHERE foto_profil=? AND (id=? OR ?=1) LIMIT 1',[url,me,admin]);
+ if(!ktm.length&&!pay.length&&!report.length&&!product.length&&!profile.length) return res.sendStatus(404);
  return res.file(await storage.download(file),true);
 });
 module.exports={accessUpload};

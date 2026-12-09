@@ -33,13 +33,13 @@ export async function parseBody(request,req){
 export function makeStorage({url,key}){
  const base=url+'/storage/v1/object/';
  const headers={apikey:key,...(key.startsWith('eyJ')?{Authorization:'Bearer '+key}:{})};
- const fresh=new Set(),discard=new Set();
+ const fresh=new Set(),discard=new Set(),replacedProfiles=new Set();
  async function upload(field,file){
   if(file.size<=0||file.size>MAX_FILE)throw fail(400,'Ukuran file maksimal 5 MB.');
   const bytes=new Uint8Array(await file.arrayBuffer());
   const type=actualType(bytes);
   if(!type||file.type!==type)throw fail(400,'Format gambar harus JPG, PNG, atau WEBP.');
-  const prefix={ktm:'ktm',foto:'produk',buktiBayar:'bukti',bukti:'report'}[field];
+  const prefix={ktm:'ktm',foto:'produk',buktiBayar:'bukti',bukti:'report',fotoProfil:'profile'}[field];
   if(!prefix)throw fail(400,'Jenis file tidak valid.');
   const filename=prefix+'-'+crypto.randomUUID()+'.'+allowed[type];
   const r=await fetch(base+'mabar-private/'+filename,{method:'POST',headers:{...headers,'Content-Type':type,'x-upsert':'false'},body:bytes,signal:AbortSignal.timeout(15000)});
@@ -54,9 +54,10 @@ export function makeStorage({url,key}){
  return {
   middleware:{single:field=>middleware(field,false),array:(field,max)=>middleware(field,true,max)},
   markDiscard(path){const file=String(path||'').split('/').pop();if(fresh.has(file))discard.add(file);},
+  markReplacedProfile(path){const file=String(path||'').split('/').pop();if(/^profile-[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(file))replacedProfiles.add(file);},
   async download(file){const r=await fetch(base+'authenticated/mabar-private/'+encodeURIComponent(file),{headers,signal:AbortSignal.timeout(10000)});if(!r.ok)throw fail(r.status===404?404:503,'File tidak tersedia.');return r;},
   async cleanup(success){
-   const names=[...fresh].filter(f=>!success||discard.has(f));
+   const names=[...new Set([...fresh].filter(f=>!success||discard.has(f)).concat(success?[...replacedProfiles]:[]))];
    if(!names.length)return;
    try{await fetch(base+'mabar-private',{method:'DELETE',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({prefixes:names}),signal:AbortSignal.timeout(5000)});}catch(_){}
   }
