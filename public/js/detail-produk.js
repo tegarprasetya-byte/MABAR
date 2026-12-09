@@ -22,6 +22,7 @@ async function loadDetail() {
   document.getElementById('detail-harga').textContent = 'Rp ' + Number(p.harga).toLocaleString('id-ID');
   document.getElementById('detail-kondisi').textContent = p.kondisi;
   document.getElementById('detail-kategori').textContent = p.kategori;
+  if(p.status==='Dilaporkan'){const note=document.createElement('p');note.className='helper-note';note.textContent='Produk sedang dalam tinjauan admin. Pemesanan baru belum tersedia.';document.getElementById('detail-kategori').parentElement.after(note);}
   document.getElementById('detail-deskripsi').textContent = p.deskripsi || '-';
   document.getElementById('detail-seller-initial').textContent = p.penjual.charAt(0).toUpperCase();
   document.getElementById('detail-seller-name').textContent = p.penjual;
