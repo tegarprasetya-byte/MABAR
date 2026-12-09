@@ -103,6 +103,21 @@
     return URL.createObjectURL(await res.blob());
   };
 
+  // A product in Baru/Ditarik may only be visible to its owner, an admin,
+  // or an authorized transaction participant. Load its file with the session.
+  window.mabarProductImage = async function (img, path) {
+    if (!img || typeof path !== 'string' || !path) return;
+    if (!path.startsWith('/uploads/')) { img.src=path; return; }
+    try {
+      const url=await window.privateImage(path);
+      if (!img.isConnected) { URL.revokeObjectURL(url); return; }
+      const revoke=()=>URL.revokeObjectURL(url);
+      img.addEventListener('load',revoke,{once:true});
+      img.addEventListener('error',revoke,{once:true});
+      img.src=url;
+    } catch (_) { img.alt=(img.alt||'Foto produk')+' (tidak dapat dimuat)'; }
+  };
+
   originalPreviewCheck();
   async function originalPreviewCheck() {
     try {
