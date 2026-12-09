@@ -39,7 +39,7 @@ async function loadOrder() {
     const qr = byId('qris-image');
     if (options.simulation) { qr.hidden = true; byId('qris-unavailable').hidden=false; byId('qris-unavailable').innerHTML='<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><rect x="9" y="9" width="30" height="30" rx="2" stroke-width="5"/><rect x="61" y="9" width="30" height="30" rx="2" stroke-width="5"/><rect x="9" y="61" width="30" height="30" rx="2" stroke-width="5"/><path d="M20 20H28V28H20Z M72 20H80V28H72Z M20 72H28V80H20Z" stroke-width="5"/><path d="M50 48h40M50 61h40M50 74h40M50 87h40" stroke-width="5"/><path d="M6 94L94 6" stroke="#f97316" stroke-width="8"/></svg><span>QRIS SIMULASI<br>Tidak dapat dipindai</span>'; }
     else if (options.qrisImage) { qr.src = options.qrisImage; qr.hidden = false; byId('qris-unavailable').hidden = true; }
-    byId('pay-foto').src = o.fotoProduk;
+    mabarProductImage(byId('pay-foto'),o.fotoProduk);
     byId('pay-nama').textContent = o.namaProduk;
     byId('pay-penjual').textContent = 'Penjual : ' + o.penjual;
     byId('pay-harga').textContent = rupiah(o.subtotalHarga ?? o.harga);
