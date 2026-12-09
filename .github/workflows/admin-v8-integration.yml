@@ -1,0 +1,43 @@
+name: MABAR admin v8 PostgreSQL integration
+on:
+  push:
+    branches: [revisi/admin-prototype-v8]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: mabar_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      MABAR_TEST_DATABASE_URL: postgresql://postgres:local-test-only@127.0.0.1:5432/mabar_test
+      PGPASSWORD: local-test-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm install --no-save --package-lock=false postgres@3.4.7
+      - name: Apply schema and migration to ephemeral PostgreSQL
+        run: |
+          psql -h 127.0.0.1 -U postgres -d mabar_test -v ON_ERROR_STOP=1 -c "CREATE ROLE anon; CREATE ROLE authenticated;"
+          psql -h 127.0.0.1 -U postgres -d mabar_test -v ON_ERROR_STOP=1 -f database/postgres/schema.sql
+          psql -h 127.0.0.1 -U postgres -d mabar_test -v ON_ERROR_STOP=1 -f database/postgres/admin-prototype-v8.sql
+      - run: node --test tests/admin-v8-integration.mjs
+      - name: Check frontend scripts
+        run: find public/js -name '*.js' -print0 | xargs -0 -n1 node --check
