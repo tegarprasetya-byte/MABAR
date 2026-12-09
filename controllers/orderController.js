@@ -358,7 +358,7 @@ const completeOrder = h(async (req, res) => {
     await conn.beginTransaction();
     const [done] = await conn.query("UPDATE orders SET status = 'Selesai' WHERE id = ? AND status = 'COD Disetujui'", [order.id]);
     if (!done.affectedRows) throw new HttpError(409, 'Status pesanan sudah berubah.');
-    if (order.product_id) await conn.query("UPDATE products SET status = 'Terjual' WHERE id = ?", [order.product_id]);
+    if (order.product_id) await conn.query("UPDATE products SET status = 'Terjual' WHERE id = ? AND status <> 'Ditarik'", [order.product_id]);
     await conn.commit();
   } catch (err) { await conn.rollback(); throw err; } finally { conn.release(); }
   await kirimNotifikasi(order.seller_id, 'pesanan', `Pesanan "${order.nama_produk}" telah diselesaikan pembeli.`, '/profil.html');
