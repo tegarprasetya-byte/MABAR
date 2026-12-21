@@ -1,6 +1,6 @@
 /* Midnight Orange: shared presentation layer; the original page IDs, controls and routes are retained. */
 * { font-family: var(--font); }
-body { background: var(--canvas); color: var(--ink); font-size: 14px; line-height: 1.5; }
+body { background: var(--page-bg); color: var(--ink); font-size: 14px; line-height: 1.5; }
 button, input, textarea, select { font-family: inherit; }
 a { color: var(--primary); }
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
@@ -47,6 +47,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
 /* Typographic hierarchy and quiet white surfaces. */
 .page-container { max-width: 1300px; margin-block: 34px; }
 .section-heading, .page-title { font-weight: 800; font-size: clamp(25px, 3vw, 34px); letter-spacing: -1.05px; color: var(--ink); line-height: 1.24; }
+.page-container > .section-heading,
+.page-container > .page-title,
+.page-container > .av8-heading .section-heading,
+.catalog-results-head h2,
+.my-products-header .section-heading { color: #FFFFFF; }
+.catalog-results-head [role="status"] { color: #F5E9DF; }
 .card-heading, .history-title { font-size: 21px; letter-spacing: -.55px; }
 :where(.filter-card, .checkout-card, .checkout-card-bordered, .detail-card, .detail-image-box, .white-panel,
  .product-form-card, .my-products-box, .barter-offer-card, .barter-offer-form, .report-card, .trx-card,
@@ -277,7 +283,7 @@ body.mabar-cod-reference .btn-report-red:hover { background: #B91C1C; border-col
 .edit-profile-modal, .modal-card { background: var(--surface); }
 
 /* Admin: readable tables, restrained controls; status colors remain meaningful. */
-.admin-v8 { background: var(--canvas); color: var(--ink); }
+.admin-v8 { background: var(--page-bg); color: var(--ink); }
 .admin-v8-main { max-width: 1440px; }
 .admin-stats-grid { gap: 18px; }
 .admin-stat-card { padding: 24px; align-items: center; gap: 16px; }
