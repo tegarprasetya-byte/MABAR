@@ -51,6 +51,7 @@ const getDashboard = h(async (req, res) => {
 // Products in terminal transaction states remain available for history, but cannot be moderated.
 const moderationAction = (status, action) => {
   if (status === 'Baru' && action === 'approve') return 'Aktif';
+  if (status === 'Baru' && action === 'reject') return 'Ditolak';
   if (['Aktif','Dilaporkan'].includes(status) && action === 'takedown') return 'Ditarik';
   if (status === 'Ditarik' && action === 'activate') return 'Aktif';
   return null;
@@ -95,7 +96,7 @@ const moderateProduct=h(async(req,res)=>{
     const [changed]=await conn.query('UPDATE products SET status=? WHERE id=? AND status=?',[next,p.id,p.status]);
     if(!changed.affectedRows)throw new HttpError(409,'Status produk sudah berubah.');
     await auditModeration(conn,p,req.user.id,action,next);
-    const message=action==='approve'?'Produk Berhasil Disetujui':action==='activate'?'Produk Berhasil Diaktifkan':'Produk Berhasil Ditarik';
+    const message=action==='approve'?'Produk Berhasil Disetujui':action==='reject'?'Produk Ditolak':action==='activate'?'Produk Berhasil Diaktifkan':'Produk Berhasil Ditarik';
     await notify(conn,p.user_id,message+': '+p.nama,'/produk-saya.html','produk');
     return {id:p.id,status:next,message};
   });
@@ -231,7 +232,7 @@ const submitReportDecision=h(async(req,res)=>{
     const [changed]=await conn.query("UPDATE reports SET decision=?,sanction=?,admin_note=?,status=?,reviewed_at=?,reviewed_by=? WHERE id=? AND decision=''",
       [decision,sanction,adminNote.trim(),valid?'Laporan Valid':'Laporan Tidak Valid',new Date(),req.user.id,r.id]);
     if(!changed.affectedRows)throw new HttpError(409,'Laporan sudah diputuskan.');
-    if(valid&&r.source==='Produk'&&r.product_id){
+    if(valid&&sanction==='Tidak Ada Sanksi'&&r.source==='Produk'&&r.product_id){
       const [products]=await conn.query('SELECT id,status FROM products WHERE id=? FOR UPDATE',[r.product_id]);
       const p=products[0];
       if(p&&p.status==='Aktif'){

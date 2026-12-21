@@ -130,7 +130,7 @@ const updateProduct = h(async (req, res) => {
     throw new HttpError(403, 'Kamu hanya bisa mengubah produk milikmu sendiri.');
   }
 
-  if (!['Aktif','Baru'].includes(row.status)) { removeReqFiles(req); throw new HttpError(409, 'Hanya produk baru atau aktif yang bisa diubah.'); }
+  if (row.status !== 'Baru') { removeReqFiles(req); throw new HttpError(409, 'Produk yang sudah dikirim untuk moderasi tidak dapat diubah. Hubungi admin jika perlu koreksi.'); }
   const { nama, kategori, harga, kondisi, deskripsi } = req.body;
   const newFoto = req.file ? `/uploads/${req.file.filename}` : row.foto;
 
