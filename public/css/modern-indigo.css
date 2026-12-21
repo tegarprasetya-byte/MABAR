@@ -374,3 +374,133 @@ body.mabar-cod-reference .btn-report-red:hover { background: #B91C1C; border-col
   .admin-stat-card { padding: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ==================== DEEP OCEAN REDESIGN ====================
+   A calmer marketplace shell: midnight frame, teal actions, and white
+   working surfaces. Existing IDs and interaction states stay untouched. */
+body { background: #0B132B; color: #F4F8FA; }
+#app-wrapper { background: #0B132B; }
+.navbar {
+  background: #1C2541;
+  color: #F4F8FA;
+  border-bottom: 1px solid #3A506B;
+  box-shadow: 0 8px 26px rgba(0,0,0,.18);
+}
+.brand-wordmark { color: #FFFFFF; }
+.brand-tagline { color: #B7C7D4; }
+.nav-link { color: #D7E4EC; }
+.nav-link:hover { color: #5BC0BE; background: #3A506B; }
+.nav-link.active { color: #0B132B; background: #5BC0BE; }
+.btn-nav-tambah { background: #5BC0BE; color: #0B132B; box-shadow: 0 4px 0 rgba(11,19,43,.45); }
+.btn-nav-tambah:hover { background: #FFFFFF; color: #0B132B; }
+.btn-notif { color: #D7E4EC; background: #3A506B; }
+.btn-notif:hover { color: #0B132B; background: #5BC0BE; }
+.user-pill { background: #0B132B; color: #FFFFFF; border-color: #3A506B; }
+.user-pill:hover { border-color: #5BC0BE; }
+.user-avatar-sm { background: #5BC0BE; color: #0B132B; }
+.page-container { max-width: 1320px; margin-block: 44px; }
+.page-container > .section-heading, .page-container > .page-title,
+.page-container > .av8-heading .section-heading,
+.catalog-results-head h2, .my-products-header .section-heading { color: #FFFFFF; }
+.catalog-results-head [role="status"] { color: #B7C7D4; }
+.step-indicator { background: #5BC0BE; color: #0B132B; border-radius: 999px; font-weight: 800; }
+
+/* Catalog is the signature surface: a compact search console above inventory. */
+.catalog-intro {
+  background: #1C2541;
+  border: 1px solid #3A506B;
+  border-left: 5px solid #5BC0BE;
+  border-radius: 18px;
+  box-shadow: 0 16px 34px rgba(0,0,0,.18);
+}
+.catalog-intro h1 { color: #FFFFFF; }
+.catalog-intro-copy p { color: #C9D6DF; }
+.catalog-intro .search-bar-row { border-color: #5BC0BE; background: #FFFFFF; }
+.catalog-intro .btn-search-orange { background: #5BC0BE; color: #0B132B; border-color: #5BC0BE; }
+.catalog-intro .btn-search-orange:hover { background: #3A506B; color: #FFFFFF; }
+.filter-card {
+  background: #1C2541;
+  border-color: #3A506B;
+  box-shadow: 0 12px 28px rgba(0,0,0,.16);
+  color: #FFFFFF;
+}
+.filter-title, .filter-subtitle { color: #FFFFFF; }
+.filter-subtitle { border-color: #3A506B; }
+.filter-check { color: #D7E4EC; }
+.price-range-row input { background: #0B132B; border-color: #3A506B; color: #FFFFFF; }
+.btn-filter-apply { background: #5BC0BE; color: #0B132B; border-color: #5BC0BE; }
+.btn-filter-reset { background: transparent; color: #B7E5E4; border-color: #3A506B; }
+.catalog-page .product-card { border-color: #D3E1E8; box-shadow: 0 9px 22px rgba(0,0,0,.16); }
+.catalog-page .product-card:hover { border-color: #5BC0BE; box-shadow: 0 12px 26px rgba(91,192,190,.2); }
+.catalog-page .product-card-price { color: #0B132B; }
+.catalog-page .product-card-seller { color: #3A506B; border-color: #D3E1E8; }
+.page-btn.active { background: #5BC0BE; color: #0B132B; border-color: #5BC0BE; }
+
+/* Working surfaces: white cards sit on the midnight frame with a clear edge. */
+:where(.checkout-card, .checkout-card-bordered, .detail-card, .detail-image-box,
+ .white-panel, .product-form-card, .my-products-box, .barter-offer-card,
+ .barter-offer-form, .report-card, .trx-card, .profile-card) {
+  background: #FFFFFF;
+  color: #0B132B;
+  border-color: #D3E1E8;
+  box-shadow: 0 12px 28px rgba(0,0,0,.16);
+}
+.card-heading, .history-title, .profile-user-name { color: #0B132B; }
+.checkout-admin-fee, .payment-mode-note { background: #DDF5F4; color: #0B132B; border-color: #9CD8D7; }
+.total-pill-bar, .checkout-grand-total.total-pill-bar { background: #1C2541; }
+.total-pill-bar .amount, .checkout-grand-total.total-pill-bar .amount { color: #5BC0BE; }
+.btn-checkout-teal, .checkout-next.btn-checkout-teal { background: #5BC0BE; color: #0B132B; border-color: #5BC0BE; }
+.btn-checkout-teal:hover, .checkout-next.btn-checkout-teal:hover { background: #3A506B; color: #FFFFFF; }
+.btn-checkout-mint { background: #EAF3F5; color: #1C2541; border-color: #9EB5C5; }
+.btn-checkout-mint:hover { background: #DDF5F4; border-color: #5BC0BE; }
+.summary-row { border-color: #D3E1E8; }
+.cod-state { background: #DDF5F4; color: #0B132B; }
+.seller-agree-box { background: #DDF5F4; color: #0B132B; }
+.btn-report-red { border-color: #B91C1C; }
+
+/* Forms and profile use a single white workspace instead of scattered boxes. */
+.auth-page .container { background: #FFFFFF; border-color: #3A506B; box-shadow: 0 18px 42px rgba(0,0,0,.28); }
+.auth-page .page-title { color: #0B132B; }
+.form-input, .field-control, .field-textarea, .reset-input, .barter-field-input,
+.mint-field-box, .cod-textarea, .search-input { background: #F8FBFC; border-color: #9EB5C5; color: #0B132B; }
+.form-input:focus, .field-control:focus, .field-textarea:focus, .search-input:focus { border-color: #5BC0BE; box-shadow: 0 0 0 3px #DDF5F4; }
+.btn-primary, .btn-save-reset, .btn-barter-submit, .btn-report-submit { background: #5BC0BE; color: #0B132B; border-color: #5BC0BE; }
+.profile-wrapper { color: #FFFFFF; }
+.profile-card { background: #FFFFFF; border: 1px solid #3A506B; box-shadow: 0 16px 34px rgba(0,0,0,.22); }
+.profile-card-bottom { border-color: #D3E1E8; }
+.profile-bio-list { color: #1C2541; }
+.btn-edit-profil { background: #5BC0BE; color: #0B132B; }
+.history-title { color: #FFFFFF; }
+.history-pill-btn { background: #1C2541; color: #D7E4EC; border-color: #3A506B; }
+.history-pill-btn.active { background: #5BC0BE; color: #0B132B; border-color: #5BC0BE; }
+
+/* Chat: dark conversation rail, light message paper, teal outgoing state. */
+.chat-sidebar-panel, .chat-main-panel { background: #1C2541; border-color: #3A506B; box-shadow: 0 12px 28px rgba(0,0,0,.18); }
+.chat-sidebar-title { color: #FFFFFF; border-color: #3A506B; }
+.chat-contact-card { color: #FFFFFF; }
+.chat-contact-card:hover, .chat-contact-card.active { background: #3A506B; border-color: #5BC0BE; }
+.chat-contact-preview { color: #B7C7D4; }
+.chat-main-header, .chat-input-footer { background: #FFFFFF; border-color: #D3E1E8; }
+.chat-messages-area { background: #EAF3F5; }
+.msg-bubble-me { background: #5BC0BE; color: #0B132B; border-color: #5BC0BE; }
+.msg-bubble-them { background: #FFFFFF; color: #0B132B; border-color: #D3E1E8; }
+
+/* Admin workspace gets the same ocean frame, with teal reserved for action. */
+.admin-v8 { background: #0B132B; color: #FFFFFF; }
+.admin-v8 .section-heading, .admin-v8 .av8-subtitle { color: #FFFFFF; }
+.admin-v8 .av8-card, .admin-v8 .av8-image-card, .admin-v8 .admin-stat-card,
+.admin-v8 .admin-panel-card { background: #1C2541; border-color: #3A506B; color: #FFFFFF; box-shadow: 0 12px 28px rgba(0,0,0,.18); }
+.admin-v8 .av8-card h2, .admin-v8 .av8-card h3 { color: #FFFFFF; }
+.admin-v8 .av8-table th { background: #0B132B; color: #D7E4EC; border-color: #3A506B; }
+.admin-v8 .av8-table td { color: #F4F8FA; border-color: #3A506B; }
+.admin-v8 input, .admin-v8 select, .admin-v8 textarea { background: #0B132B; color: #FFFFFF; border-color: #3A506B; }
+.admin-v8 .av8-action, .admin-v8 .av8-button { background: #5BC0BE; color: #0B132B; border-color: #5BC0BE; }
+
+@media (max-width: 700px) {
+  .navbar { padding-inline: 16px; }
+  .page-container { margin-block: 28px; }
+  .catalog-intro { border-left-width: 3px; }
+  .catalog-page .product-grid { gap: 10px; }
+  .catalog-page .product-card { border-radius: 10px; }
+  .profile-wrapper { padding-inline: 16px; }
+}
