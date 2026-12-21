@@ -459,7 +459,7 @@ body { background: #0B132B; color: #F4F8FA; }
 .btn-report-red { border-color: #B91C1C; }
 
 /* Forms and profile use a single white workspace instead of scattered boxes. */
-.auth-page .container { background: #FFFFFF; border-color: #3A506B; box-shadow: 0 18px 42px rgba(0,0,0,.28); }
+.auth-page .container { background: #FFFFFF; color: #0B132B; border-color: #3A506B; box-shadow: 0 18px 42px rgba(0,0,0,.28); }
 .auth-page .page-title { color: #0B132B; }
 .form-input, .field-control, .field-textarea, .reset-input, .barter-field-input,
 .mint-field-box, .cod-textarea, .search-input { background: #F8FBFC; border-color: #9EB5C5; color: #0B132B; }
