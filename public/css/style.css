@@ -1,18 +1,18 @@
-/* MABAR Midnight Orange — shared tokens for member and admin surfaces. */
+/* MABAR Deep Ocean — shared tokens for member and admin surfaces. */
 :root {
-  --ink: #171717;
-  --primary: #F97316;
-  --primary-hover: #EA580C;
-  --accent: #FDBA74;
-  --primary-soft: #FFF1E8;
-  --page-bg: #172131;
-  --canvas: #F6DDC7;
+  --ink: #0B132B;
+  --primary: #5BC0BE;
+  --primary-hover: #3A506B;
+  --accent: #5BC0BE;
+  --primary-soft: #DDF5F4;
+  --page-bg: #0B132B;
+  --canvas: #EAF3F5;
   --surface: #FFFFFF;
-  --text-secondary: #4B443D;
-  --muted: #756A60;
-  --line: #E7DED5;
-  --line-strong: #C9BBAE;
-  --neutral-soft: #F2ECE5;
+  --text-secondary: #1C2541;
+  --muted: #3A506B;
+  --line: #D3E1E8;
+  --line-strong: #9EB5C5;
+  --neutral-soft: #EAF3F5;
   --success: #166534;
   --success-soft: #DCFCE7;
   --success-border: #86C99A;
@@ -20,7 +20,7 @@
   --warning-soft: #FFF3D8;
   --danger: #B91C1C;
   --danger-soft: #FEE2E2;
-  --card-shadow: 0 2px 9px rgba(23,23,23,.07);
+  --card-shadow: 0 2px 9px rgba(11,19,43,.12);
   --font: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
 }
 * {

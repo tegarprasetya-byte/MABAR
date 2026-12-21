@@ -75,9 +75,9 @@ byId('btn-generate-proof').addEventListener('click',()=>{
   const canvas=document.createElement('canvas');canvas.width=800;canvas.height=440;
   const ctx=canvas.getContext('2d'); if(!ctx){MabarUI.alert('Tidak dapat membuat gambar. Unggah gambar uji.');return;}
   ctx.fillStyle='#ffffff';ctx.fillRect(0,0,800,440);
-  ctx.fillStyle='#F97316';ctx.fillRect(0,0,800,88);
+  ctx.fillStyle='#5BC0BE';ctx.fillRect(0,0,800,88);
   ctx.fillStyle='#ffffff';ctx.font='bold 32px sans-serif';ctx.fillText('MABAR — BUKTI SIMULASI',32,55);
-  ctx.fillStyle='#171717';ctx.font='24px sans-serif';
+  ctx.fillStyle='#0B132B';ctx.font='24px sans-serif';
   ctx.fillText('Metode: '+method,32,145);
   ctx.fillText('Pesanan: '+order.id,32,195,736);
   ctx.fillText('Nominal uji: '+rupiah(order.totalHarga),32,245);
