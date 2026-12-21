@@ -359,3 +359,6 @@ html { scroll-padding-top: 88px; }
 /* MABAR palette override on the FindCampus landing system. */
 .lp-home{--lp-bg:#F5F7F6;--lp-card:#FFFFFF;--lp-ink:#1C2541;--lp-btn:#1C2541;--lp-deep:#172131;--lp-mint:#DFF5F3;--lp-mint2:#EEF7F6;--lp-peach:#F7E9D7;--lp-sage:#E8EDF4;--lp-teal2:#D7ECEA;--lp-head:#1C2541;--lp-text:#1C2541;--lp-muted:#6D7E87;--lp-line:#D8E3E2;--lp-acc:#3A506B;--lp-or:#5BC0BE;--lp-or-soft:#8AD8D5;--lp-glow:rgba(91,192,190,.35);--lp-shadow:rgba(28,37,65,.12)}
 .lp-home .lp-btn.dark{background:#1C2541}.lp-home .lp-btn.light{color:#1C2541}.lp-home .lp-nav{background:rgba(245,247,246,.92)}.lp-home .lp-footer{background:#1C2541}.lp-home .lp-footer h2,.lp-home .lp-footer .lp-fh{color:#fff}.lp-home .lp-footer p,.lp-home .lp-footer li,.lp-home .lp-footer a{color:#B7C9D5}.lp-home .lp-footer .lp-btn.light{color:#1C2541}.lp-home .lp-dark{background:#1C2541}.lp-home .lp-dark h2{color:#fff}
+
+/* MABAR does not need the original intro preloader script. */
+.lp-home .lp-pt{display:none!important;}
