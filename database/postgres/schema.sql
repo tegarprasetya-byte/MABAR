@@ -46,7 +46,7 @@ CREATE TABLE orders (
   total_harga INT NOT NULL DEFAULT 0,
   serah_terima VARCHAR(100) NOT NULL DEFAULT 'Area Kampus',
   batas_waktu TIMESTAMPTZ NULL,
-  status VARCHAR(30) NOT NULL DEFAULT 'Menunggu Pembayaran',
+  status VARCHAR(30) NOT NULL DEFAULT 'Menunggu Jadwal COD',
   created_at TIMESTAMPTZ NOT NULL,
   FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL,
   FOREIGN KEY (buyer_id) REFERENCES users(id),

@@ -47,7 +47,7 @@ Struktur kode mengikuti class diagram. Perbedaan yang disengaja ada di tabel pal
 | User / Mahasiswa / Admin | `users` (kolom `role`: `user` = Mahasiswa, `admin` = Admin) | `/api/auth/*`, `/api/profile`, `/api/admin/ktm` |
 | Produk | `products` | `/api/products` |
 | Transaksi | `orders` (+ `total_harga`, `batas_waktu`) | `/api/orders`, `PATCH /:id/cancel`, `/:id/complete` |
-| Pembayaran | `pembayaran` | `PUT /api/orders/:id/payment`, `PATCH /:id/confirm-payment` |
+| Pembayaran | `pembayaran` | `PUT /api/orders/:id/payment` (hanya setelah persetujuan COD) |
 | PembayaranTransferBank | `pembayaran_transfer_bank` (nama_bank, nomor_rekening) | (lewat pembayaran) |
 | PembayaranEWalletQRIS | `pembayaran_ewallet_qris` (nama_ewallet, kode_qris) | (lewat pembayaran) |
 | InformasiCOD | `informasi_cod` (`transaksi_id` ATAU `barter_id`) | `PUT /api/orders/:id/schedule`, `PUT /api/barters/:id/cod` |
@@ -91,8 +91,8 @@ Catatan:
 - Reset password memakai OTP email (lihat konfigurasi di bawah). Pengiriman nyata harus diuji sebelum produksi.
 - Foto KTM tersimpan di `/uploads` yang bisa dibuka siapa pun yang tahu URL-nya. Untuk produksi, pindahkan ke penyimpanan yang butuh login.
 - Alur barter yang diterima menuju halaman Pesanan akan membeli produk dengan harga penuh; tambahan uang barter belum dihitung di pesanan. Jadwal COD barter sudah ada di backend (`PUT /api/barters/:id/cod`) tetapi belum punya halaman sendiri.
-- Konfirmasi pembayaran oleh penjual (`confirm-payment`) dan pembatalan pesanan (`cancel`) baru ada di backend, belum ada tombolnya di UI.
-- Belum ada tombol "Pesanan diterima" di UI (endpoint `PATCH /api/orders/:id/complete` sudah ada). Penjual masih bisa menandai produk "Terjual" manual lewat Produk Saya.
+- Pembeli dapat membatalkan pesanan sebelum pembayaran; validasi bukti simulasi dilakukan oleh sistem, bukan penjual.
+- Pembeli mengonfirmasi barang diterima setelah jadwal disetujui dan pembayaran terkonfirmasi; transaksi selesai dan produk ditandai Terjual.
 - `AUTH_SECRET` di `.env` sebaiknya diganti teks acak.
 
 ## Migrasi akun dan OTP (tanpa reset database)
@@ -107,10 +107,11 @@ Catatan:
 
 ## Catatan transaksi sebelum deploy
 
-- Metode pembayaran nyata dinonaktifkan jika MABAR_BANK_NAME + MABAR_BANK_ACCOUNT atau MABAR_QRIS_IMAGE_URL belum dikonfigurasi. Jangan gunakan nomor rekening atau QRIS dummy. Verifikasi penerimaan dana dilakukan manual oleh penjual; belum ada payment gateway atau pencairan otomatis.
-- COD menggunakan waktu WIB. Pembeli mengajukan jadwal, penjual menyetujui, dan pembeli menandai barang diterima. Barter memiliki COD tersendiri; kedua pihak mengonfirmasi penyerahan barang/tambahan uang.
+- Pembayaran masih menggunakan mode simulasi (`MABAR_PAYMENT_MODE=simulation`); belum ada payment gateway atau pencairan otomatis. Jangan transfer dana nyata.
+- **Alur pesanan jual beli:** buat pesanan → pembeli mengajukan lokasi/waktu COD (WIB) → penjual meninjau atau meminta perubahan → pembeli memperbarui jadwal bila ditolak → penjual menyetujui → pembeli bayar ke sistem → COD → pembeli mengonfirmasi barang diterima → selesai. Pembayaran terkunci sebelum persetujuan; jadwal terkunci setelah persetujuan. Batas pembayaran adalah 24 jam sejak persetujuan atau waktu COD, mana yang lebih dahulu. Reservasi yang belum diajukan bertahan 24 jam; saat jadwal sedang ditinjau, timer pembayaran belum berjalan. Pesanan lama yang telah terkonfirmasi dibayar tidak ditagih ulang.
+- Barter memiliki COD tersendiri; kedua pihak mengonfirmasi penyerahan barang/tambahan uang.
 - Terapkan migration 002 pada salinan database setelah 001. Tinjau barter accepted lama sebelum mengaktifkan aplikasi karena reservasi historis belum dapat disimpulkan otomatis.
 - Dokumen KTM/bukti bayar/laporan dilindungi pada endpoint aplikasi. Jika file asli pernah di-commit ke repository publik, perlindungan endpoint tidak menghapus akses historis GitHub. Audit file dan riwayat sebelum deploy.
 
-- Jalankan `npm test` untuk regresi validasi. Pengujian ini tidak menggantikan uji MySQL dan browser.
+- Jalankan `npm test` (Node.js 22.13+) untuk regresi validasi dan alur pesanan kedua backend dengan SQLite lokal. Pengujian ini tidak menggantikan uji MySQL dan browser.
 - NPM dan email terverifikasi tidak bisa diubah langsung melalui profil; perubahan identitas memerlukan verifikasi admin. Nama tetap dapat diperbarui.

@@ -4,6 +4,7 @@ const HttpError = require('../utils/httpError');
 const { newId, removeUploadedFile, removeReqFiles } = require('../utils/helpers');
 const { kirimNotifikasi } = require('../utils/notify');
 const { checkoutAmounts, storedAmounts } = require('../utils/checkoutAmounts');
+const { validFutureWib } = require('../utils/codTime');
 
 const isSimulation = () => process.env.MABAR_PAYMENT_MODE === 'simulation';
 const bankName = () => isSimulation() ? 'Bank Simulasi MABAR' : process.env.MABAR_BANK_NAME || '';
@@ -11,6 +12,17 @@ const bankAccount = () => isSimulation() ? 'DEMO-ONLY' : process.env.MABAR_BANK_
 const qrisImage = () => !isSimulation() && /^https:\/\//.test(process.env.MABAR_QRIS_IMAGE_URL || '') ? process.env.MABAR_QRIS_IMAGE_URL : '';
 const DEFAULT_BANK = '';
 const BATAS_BAYAR_JAM = 24;
+const SCHEDULE_STATES = ['Menunggu Jadwal COD', 'Sudah Dibayar', 'Menunggu Pembayaran', 'Menunggu Persetujuan COD', 'Menunggu Pembaruan Jadwal'];
+const UNPAID_STATES_SQL = "('Menunggu Jadwal COD','Menunggu Pembayaran','Menunggu Persetujuan COD','Menunggu Pembaruan Jadwal')";
+// Only an untouched, unpaid order can be cancelled/expired; preserve existing payment records.
+const UNPAID_SQL = "EXISTS (SELECT 1 FROM pembayaran p WHERE p.transaksi_id = orders.id AND p.status = 'Menunggu' AND p.bukti_bayar IS NULL)";
+const isApproved = o => Boolean(o.cod_id && Number(o.penjual_setuju) === 1 && o.status_cod === 'Disetujui');
+const canPay = o => o.status === 'Menunggu Pembayaran' && !!o.pembayaran_id &&
+  o.pembayaran_status === 'Menunggu' && !o.bukti_bayar && isApproved(o) && validFutureWib(o.waktu_pertemuan) &&
+  (!o.batas_waktu || new Date(o.batas_waktu).getTime() > Date.now());
+const canCancel = o => ['Menunggu Jadwal COD','Menunggu Pembayaran','Menunggu Persetujuan COD','Menunggu Pembaruan Jadwal'].includes(o.status) &&
+  o.pembayaran_status === 'Menunggu' && !o.bukti_bayar;
+
 
 // Transaksi (orders) + Pembayaran (+ subtipe TransferBank / EWalletQRIS) + InformasiCOD
 const ORDER_SQL = `
@@ -52,11 +64,13 @@ const toApi = (o) => ({
   kodeQris: o.kode_qris || '',
   buktiBayar: o.bukti_bayar || null,
   pembayaranStatus: o.pembayaran_status || 'Menunggu',
-  lokasiCod: o.cod_lokasi || 'Gedung MIPAT',
+  lokasiCod: o.cod_lokasi || o.serah_terima || '',
   tanggalJamCod: o.waktu_pertemuan || '',
   catatanPenjual: o.cod_catatan || '',
   jadwalTerkirim: Boolean(o.cod_id),
-  penjualSetuju: Boolean(o.penjual_setuju),
+  penjualSetuju: isApproved(o),
+  bolehBayar: canPay(o),
+  bolehBatalkan: canCancel(o),
   statusCod: o.status_cod || '',
   alasanPerubahan: o.change_reason || '',
   revisiCod: Number(o.cod_revision || 0),
@@ -67,9 +81,9 @@ const toApi = (o) => ({
 
 // Pesanan hanya boleh dilihat/diubah oleh pembeli, penjual, atau admin
 async function loadOrder(id, user) {
-  // Transaksi.batas_waktu: pesanan yang belum dibayar sampai batas waktu otomatis dibatalkan
+  // Batas reservasi awal / pembayaran setelah persetujuan; jangan batalkan pembayaran lama.
   await db.query(
-    "UPDATE orders SET status = 'Dibatalkan' WHERE id = ? AND status = 'Menunggu Pembayaran' AND batas_waktu IS NOT NULL AND batas_waktu < ?",
+    `UPDATE orders SET status = 'Dibatalkan' WHERE id = ? AND status IN ('Menunggu Jadwal COD','Menunggu Pembayaran') AND batas_waktu IS NOT NULL AND batas_waktu <= ? AND ${UNPAID_SQL}`,
     [id, new Date()]
   );
   const [rows] = await db.query(`${ORDER_SQL} WHERE o.id = ?`, [id]);
@@ -96,14 +110,14 @@ const createOrder = h(async (req, res) => {
   if (product.status !== 'Aktif') throw new HttpError(409, 'Produk ini sudah tidak tersedia.');
 
   // Cegah pesanan ganda (misalnya tombol terklik dua kali)
-  await conn.query("UPDATE orders SET status = 'Dibatalkan' WHERE product_id = ? AND status = 'Menunggu Pembayaran' AND batas_waktu < NOW()", [product.id]);
+  await conn.query(`UPDATE orders SET status = 'Dibatalkan' WHERE product_id = ? AND status IN ('Menunggu Jadwal COD','Menunggu Pembayaran') AND batas_waktu <= NOW() AND ${UNPAID_SQL}`, [product.id]);
   const [open] = await conn.query("SELECT id, buyer_id FROM orders WHERE product_id = ? AND status NOT IN ('Selesai','Dibatalkan') LIMIT 1", [product.id]);
   if (open[0]) {
     if (open[0].buyer_id !== me) throw new HttpError(409, 'Produk sedang dipesan pengguna lain.');
     await conn.commit();
     return res.json({
       success: true,
-      message: 'Pesanan sebelumnya masih menunggu pembayaran.',
+      message: 'Pesanan sebelumnya masih berjalan.',
       data: toApi(await loadOrder(open[0].id, req.user))
     });
   }
@@ -122,14 +136,14 @@ const createOrder = h(async (req, res) => {
       `INSERT INTO orders
          (id, product_id, buyer_id, seller_id, nama_produk, foto_produk, harga, deskripsi, jumlah, total_harga,
           serah_terima, batas_waktu, status, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, 'Menunggu Pembayaran', ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, 'Menunggu Jadwal COD', ?)`,
       [
         id, product.id, me, product.user_id, product.nama, product.foto, product.harga, product.deskripsi || '', total,
         serahTerima && serahTerima.trim() ? serahTerima.trim().slice(0, 100) : 'Area Kampus',
         batas, now
       ]
     );
-    // Pembayaran awal: QRIS (bisa diganti pembeli di langkah 2); snapshot fee platform saat ini
+    // Siapkan nominal pembayaran, tetapi pembayaran terkunci sampai jadwal disetujui.
     await conn.query(
       `INSERT INTO pembayaran (id, transaksi_id, metode, jumlah, fee_percent, platform_fee, bukti_bayar, status)
        VALUES (?, ?, 'QRIS', ?, ?, ?, NULL, 'Menunggu')`,
@@ -147,7 +161,7 @@ const createOrder = h(async (req, res) => {
     conn.release();
   }
 
-  await kirimNotifikasi(product.user_id, 'pesanan', `${req.user.nama} memesan "${product.nama}" milikmu.`, '/profil.html');
+  await kirimNotifikasi(product.user_id, 'pesanan', `${req.user.nama} memesan "${product.nama}" milikmu. Tunggu usulan jadwal COD.`, '/jadwal-cod.html?orderId=' + id);
 
   res.status(201).json({
     success: true,
@@ -163,7 +177,7 @@ const getOrderById = h(async (req, res) => {
   res.json({ success: true, data: toApi(order) });
 });
 
-// PUT /api/orders/:id/payment (Langkah 2: Simpan Pembayaran & Bukti Bayar) - hanya pembeli
+// PUT /api/orders/:id/payment — hanya pembeli, setelah penjual menyetujui jadwal
 // -> Pembayaran.pilihMetode() + unggahBukti()
 const submitPayment = h(async (req, res) => {
   const order = await loadOrder(req.params.id, req.user);
@@ -171,9 +185,9 @@ const submitPayment = h(async (req, res) => {
     removeReqFiles(req);
     throw new HttpError(404, 'Pesanan tidak ditemukan.');
   }
-  if (!['Menunggu Pembayaran', 'Sudah Dibayar'].includes(order.status) || !order.pembayaran_id) {
+  if (!canPay(order)) {
     removeReqFiles(req);
-    throw new HttpError(409, 'Pesanan ini sudah melewati tahap pembayaran.');
+    throw new HttpError(409, 'Pembayaran hanya dapat dilakukan setelah jadwal COD disetujui dan sebelum batas waktu.');
   }
 
   const { metode } = req.body;
@@ -193,9 +207,12 @@ const submitPayment = h(async (req, res) => {
   const conn = await db.pool.getConnection();
   try {
     await conn.beginTransaction();
-    const [locked] = await conn.query('SELECT status FROM orders WHERE id = ? FOR UPDATE', [order.id]);
-    const [payment] = await conn.query('SELECT status FROM pembayaran WHERE id = ? FOR UPDATE', [order.pembayaran_id]);
-    if (!locked[0] || !['Menunggu Pembayaran','Sudah Dibayar'].includes(locked[0].status) || payment[0]?.status === 'Terkonfirmasi') throw new HttpError(409, 'Status pembayaran telah berubah. Muat ulang halaman.');
+    const [locked] = await conn.query('SELECT status, batas_waktu FROM orders WHERE id = ? FOR UPDATE', [order.id]);
+    const [payment] = await conn.query('SELECT status, bukti_bayar FROM pembayaran WHERE id = ? FOR UPDATE', [order.pembayaran_id]);
+    const [cod] = await conn.query('SELECT id AS cod_id, penjual_setuju, status_cod, waktu_pertemuan FROM informasi_cod WHERE transaksi_id = ? FOR UPDATE', [order.id]);
+    if (!locked[0] || !payment[0] || !cod[0] || !canPay({ ...locked[0], ...cod[0], pembayaran_id: order.pembayaran_id, pembayaran_status: payment[0].status, bukti_bayar: payment[0].bukti_bayar })) {
+      throw new HttpError(409, 'Jadwal atau status pembayaran telah berubah. Muat ulang halaman.');
+    }
     await conn.query(
       "UPDATE pembayaran SET metode = ?, bukti_bayar = ?, status = 'Terkonfirmasi' WHERE id = ?",
       [metode, bukti || null, order.pembayaran_id]
@@ -218,7 +235,7 @@ const submitPayment = h(async (req, res) => {
       );
     }
 
-    await conn.query("UPDATE orders SET status = 'Sudah Dibayar' WHERE id = ?", [order.id]);
+    await conn.query("UPDATE orders SET status = 'COD Disetujui', batas_waktu = NULL WHERE id = ?", [order.id]);
     await conn.commit();
   } catch (err) {
     await conn.rollback();
@@ -229,27 +246,27 @@ const submitPayment = h(async (req, res) => {
   }
   if (req.file && order.bukti_bayar) removeUploadedFile(order.bukti_bayar);
 
-  await kirimNotifikasi(order.seller_id, 'pembayaran', `Pembayaran simulasi untuk "${order.nama_produk}" berhasil divalidasi sistem. Tunggu usulan jadwal COD.`, '/jadwal-cod.html?orderId=' + order.id);
-  await kirimNotifikasi(order.buyer_id, 'pembayaran', `Pembayaran simulasi untuk "${order.nama_produk}" berhasil divalidasi sistem. Silakan atur COD.`, '/jadwal-cod.html?orderId=' + order.id);
-  res.json({ success: true, paymentStatus: 'Terkonfirmasi', message: 'Pembayaran simulasi berhasil divalidasi sistem. Silakan atur jadwal COD.' });
+  await kirimNotifikasi(order.seller_id, 'pembayaran', `Pembayaran simulasi untuk "${order.nama_produk}" berhasil divalidasi sistem. Silakan bertemu sesuai jadwal COD.`, '/jadwal-cod.html?orderId=' + order.id);
+  await kirimNotifikasi(order.buyer_id, 'pembayaran', `Pembayaran simulasi untuk "${order.nama_produk}" berhasil divalidasi sistem. Silakan bertemu sesuai jadwal COD dan konfirmasi setelah barang diterima.`, '/jadwal-cod.html?orderId=' + order.id);
+  res.json({ success: true, paymentStatus: 'Terkonfirmasi', message: 'Pembayaran simulasi berhasil divalidasi sistem. Silakan lakukan COD sesuai jadwal.' });
 });
 
 // PATCH /api/orders/:id/cancel - pembeli membatalkan pesanan -> Transaksi.batalkanPesanan()
 const cancelOrder = h(async (req, res) => {
   const order = await loadOrder(req.params.id, req.user);
   if (!order || order.buyer_id !== req.user.id) throw new HttpError(404, 'Pesanan tidak ditemukan.');
-  if (order.status !== 'Menunggu Pembayaran') {
+  if (!canCancel(order)) {
     throw new HttpError(409, `Pesanan berstatus "${order.status}" dan tidak bisa dibatalkan.`);
   }
 
-  const [cancelled] = await db.query("UPDATE orders SET status = 'Dibatalkan' WHERE id = ? AND status = 'Menunggu Pembayaran'", [order.id]);
+  const [cancelled] = await db.query(`UPDATE orders SET status = 'Dibatalkan' WHERE id = ? AND status IN ${UNPAID_STATES_SQL} AND ${UNPAID_SQL}`, [order.id]);
   if (!cancelled.affectedRows) throw new HttpError(409, 'Status pesanan sudah berubah.');
   await kirimNotifikasi(order.seller_id, 'pesanan', `${req.user.nama} membatalkan pesanan "${order.nama_produk}".`, '/profil.html');
 
   res.json({ success: true, message: 'Pesanan dibatalkan.' });
 });
 
-// PUT /api/orders/:id/schedule (Langkah 3: Kirim / Update Jadwal COD) - pembeli atau penjual
+// PUT /api/orders/:id/schedule — pembeli mengajukan, penjual menyetujui sebelum pembayaran
 // -> InformasiCOD.isiLokasiWaktu() + setujuiCOD()
 const saveCodSchedule = h(async (req, res) => {
   const order = await loadOrder(req.params.id, req.user);
@@ -266,10 +283,9 @@ const saveCodSchedule = h(async (req, res) => {
   const { lokasi, tanggalJam, catatan, penjualSetuju, revisiCod } = req.body;
   if (!Number.isInteger(revisiCod) || revisiCod < 0 || revisiCod !== Number(order.cod_revision || 0)) throw new HttpError(409, 'Jadwal telah berubah. Muat ulang halaman sebelum melanjutkan.');
   const agreed = penjualSetuju === true || penjualSetuju === 'true';
-  if (order.pembayaran_status !== 'Terkonfirmasi') throw new HttpError(409, 'Pembayaran harus divalidasi oleh sistem sebelum mengatur COD.');
+  if (!SCHEDULE_STATES.includes(order.status) || isApproved(order)) throw new HttpError(409, 'Jadwal sudah disetujui atau pesanan tidak dapat diubah.');
   if (agreed && (req.user.id !== order.seller_id || !order.cod_id || lokasi.trim() !== order.cod_lokasi || tanggalJam.trim() !== order.waktu_pertemuan)) throw new HttpError(403, 'Penjual hanya boleh menyetujui jadwal yang telah diajukan.');
   if (!agreed && req.user.id !== order.buyer_id) throw new HttpError(403, 'Jadwal diajukan oleh pembeli.');
-  if (order.status === 'COD Disetujui') throw new HttpError(409, 'Jadwal sudah disetujui.');
   if (agreed && (order.status !== 'Menunggu Persetujuan COD' || order.status_cod !== 'Menunggu Persetujuan')) throw new HttpError(409, 'Tunggu pembeli mengirim pembaruan jadwal.');
   const values = [
     lokasi.trim().slice(0, 150), tanggalJam.trim().slice(0, 80), catatan ? catatan.trim() : '',
@@ -280,8 +296,10 @@ const saveCodSchedule = h(async (req, res) => {
   try {
     await conn.beginTransaction();
     const [lockedOrder] = await conn.query('SELECT status FROM orders WHERE id = ? FOR UPDATE', [order.id]);
-    if (!lockedOrder[0] || !['Sudah Dibayar','Menunggu Persetujuan COD','Menunggu Pembaruan Jadwal'].includes(lockedOrder[0].status)) throw new HttpError(409, 'Status pesanan telah berubah.');
-    const [lockedCod] = await conn.query('SELECT id, lokasi, waktu_pertemuan, catatan, status_cod, revision FROM informasi_cod WHERE transaksi_id = ? FOR UPDATE', [order.id]);
+    if (!lockedOrder[0] || !SCHEDULE_STATES.includes(lockedOrder[0].status)) throw new HttpError(409, 'Status pesanan telah berubah.');
+    const [lockedCod] = await conn.query('SELECT id, lokasi, waktu_pertemuan, catatan, penjual_setuju, status_cod, revision FROM informasi_cod WHERE transaksi_id = ? FOR UPDATE', [order.id]);
+    if (lockedCod[0] && (Number(lockedCod[0].penjual_setuju) === 1 || lockedCod[0].status_cod === 'Disetujui')) throw new HttpError(409, 'Jadwal sudah disetujui.');
+    if (!validFutureWib(tanggalJam)) throw new HttpError(400, 'Jadwal COD harus di masa depan (WIB).');
     if (Number(lockedCod[0]?.revision || 0) !== revisiCod) throw new HttpError(409, 'Jadwal telah berubah. Muat ulang halaman.');
     if (agreed && (!lockedCod[0] || lockedOrder[0].status !== 'Menunggu Persetujuan COD' || lockedCod[0].status_cod !== 'Menunggu Persetujuan' || lockedCod[0].lokasi !== lokasi.trim() || lockedCod[0].waktu_pertemuan !== tanggalJam.trim())) throw new HttpError(409, 'Jadwal telah berubah. Muat ulang halaman.');
     if (agreed) values[2] = lockedCod[0].catatan || '';
@@ -298,9 +316,16 @@ const saveCodSchedule = h(async (req, res) => {
         [newId('cod'), order.id, ...values]
       );
     }
-    await conn.query('UPDATE orders SET status = ? WHERE id = ?', [
-      agreed ? 'COD Disetujui' : 'Menunggu Persetujuan COD', order.id
-    ]);
+    // A legacy confirmed payment is preserved. Otherwise, approval unlocks payment.
+    const [payment] = await conn.query('SELECT status FROM pembayaran WHERE transaksi_id = ? FOR UPDATE', [order.id]);
+    if (!payment[0]) throw new HttpError(409, 'Data pembayaran tidak ditemukan. Hubungi admin.');
+    const paid = payment[0].status === 'Terkonfirmasi';
+    const nextStatus = !agreed ? 'Menunggu Persetujuan COD' : paid ? 'COD Disetujui' : 'Menunggu Pembayaran';
+    const paymentDeadline = agreed && !paid ? new Date(Math.min(
+      Date.now() + BATAS_BAYAR_JAM * 3600000,
+      Date.parse(tanggalJam + ':00+07:00')
+    )) : null;
+    await conn.query('UPDATE orders SET status = ?, batas_waktu = ? WHERE id = ?', [nextStatus, paymentDeadline, order.id]);
     await conn.commit();
   } catch (err) {
     await conn.rollback();
@@ -312,13 +337,13 @@ const saveCodSchedule = h(async (req, res) => {
   const other = order.buyer_id === req.user.id ? order.seller_id : order.buyer_id;
   await kirimNotifikasi(
     other, 'cod',
-    `${req.user.nama} ${agreed ? 'menyetujui' : 'mengirim'} jadwal COD "${order.nama_produk}".`,
+    `${req.user.nama} ${agreed ? 'menyetujui' : 'mengirim'} jadwal COD "${order.nama_produk}".${agreed && order.pembayaran_status !== 'Terkonfirmasi' ? ' Silakan bayar ke sistem sebelum COD.' : ''}`,
     `/jadwal-cod.html?orderId=${order.id}`
   );
 
   res.json({
     success: true,
-    message: agreed ? 'Jadwal COD berhasil disetujui.' : 'Jadwal COD berhasil dikirim. Tunggu persetujuan penjual.'
+    message: agreed ? (order.pembayaran_status === 'Terkonfirmasi' ? 'Jadwal COD berhasil disetujui.' : 'Jadwal COD berhasil disetujui. Pembeli dapat melakukan pembayaran ke sistem.') : 'Jadwal COD berhasil dikirim. Tunggu persetujuan penjual.'
   });
 });
 
@@ -329,7 +354,7 @@ const requestCodChange = h(async (req, res) => {
     throw new HttpError(400, 'Isi alasan perubahan (1–500 karakter) dan muat jadwal terbaru.');
   const order = await loadOrder(req.params.id, req.user);
   if (!order || order.seller_id !== req.user.id) throw new HttpError(404, 'Pesanan tidak ditemukan.');
-  if (order.pembayaran_status !== 'Terkonfirmasi' || order.status !== 'Menunggu Persetujuan COD' || order.status_cod !== 'Menunggu Persetujuan' || Number(order.cod_revision) !== revisiCod)
+  if (order.status !== 'Menunggu Persetujuan COD' || order.status_cod !== 'Menunggu Persetujuan' || Number(order.cod_revision) !== revisiCod)
     throw new HttpError(409, 'Jadwal tidak lagi menunggu persetujuan. Muat ulang halaman.');
   const conn = await db.pool.getConnection();
   try {
@@ -345,12 +370,12 @@ const requestCodChange = h(async (req, res) => {
   res.json({success:true,message:'Permintaan perubahan jadwal berhasil dikirim kepada pembeli.'});
 });
 
-// PATCH /api/orders/:id/complete - pembeli menandai barang sudah diterima (belum ada tombolnya di UI)
+// PATCH /api/orders/:id/complete — pembeli mengonfirmasi barang diterima setelah COD
 const completeOrder = h(async (req, res) => {
   const order = await loadOrder(req.params.id, req.user);
   if (!order || order.buyer_id !== req.user.id) throw new HttpError(404, 'Pesanan tidak ditemukan.');
-  if (order.status !== 'COD Disetujui' || order.pembayaran_status !== 'Terkonfirmasi') {
-    throw new HttpError(409, 'Pesanan baru bisa diselesaikan setelah jadwal COD disetujui.');
+  if (order.status !== 'COD Disetujui' || order.pembayaran_status !== 'Terkonfirmasi' || !isApproved(order)) {
+    throw new HttpError(409, 'Pesanan baru bisa diselesaikan setelah jadwal COD disetujui, pembayaran terkonfirmasi, dan barang diterima.');
   }
 
   const conn = await db.pool.getConnection();

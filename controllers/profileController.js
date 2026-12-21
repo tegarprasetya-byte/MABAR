@@ -23,7 +23,7 @@ const userPayload = (u) => ({
 const getProfileAndTransactions = h(async (req, res) => {
   const { status } = req.query;
 
-  await db.query("UPDATE orders SET status = 'Dibatalkan' WHERE (buyer_id = ? OR seller_id = ?) AND status = 'Menunggu Pembayaran' AND batas_waktu < NOW()", [req.user.id, req.user.id]);
+  await db.query("UPDATE orders SET status = 'Dibatalkan' WHERE (buyer_id = ? OR seller_id = ?) AND status IN ('Menunggu Jadwal COD','Menunggu Pembayaran') AND batas_waktu <= NOW() AND EXISTS (SELECT 1 FROM pembayaran p WHERE p.transaksi_id = orders.id AND p.status = 'Menunggu' AND p.bukti_bayar IS NULL)", [req.user.id, req.user.id]);
   const [orders] = await db.query(
     `SELECT o.id, o.buyer_id, o.seller_id, p.status AS pembayaran_status, o.nama_produk, o.foto_produk, o.harga, o.jumlah, o.total_harga, p.platform_fee, c.waktu_pertemuan AS tanggal_jam_cod, o.status, o.created_at, s.nama AS penjual
      FROM orders o JOIN users s ON s.id = o.seller_id

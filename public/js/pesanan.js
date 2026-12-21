@@ -1,7 +1,7 @@
 const productId = new URLSearchParams(location.search).get('productId');
 const el = id => document.getElementById(id);
 const serahTerimaInput = el('input-serah-terima');
-const nextButton = el('btn-lanjut-bayar');
+const nextButton = el('btn-lanjut-jadwal');
 let quote = null, submitting = false;
 const rupiah = n => 'Rp' + Number(n).toLocaleString('id-ID');
 
@@ -41,8 +41,8 @@ nextButton.addEventListener('click', async () => {
     const result = await res.json();
     if (!res.ok || !result.success) { await MabarUI.alert(result.message || 'Pesanan gagal dibuat.'); return; }
     if (Number(result.data.totalHarga) !== quote.total) await MabarUI.alert('Total pesanan yang tersimpan berbeda dari ringkasan awal. Periksa nominal pada halaman pembayaran sebelum mengirim bukti.');
-    await MabarUI.success('Silakan Pilih Metode Pembayaran','Pesanan Berhasil Dibuat','Lanjutkan ke pembayaran');
-    location.href = '/pembayaran.html?orderId=' + encodeURIComponent(result.data.id);
+    await MabarUI.success('Tentukan lokasi dan waktu COD. Pembayaran dilakukan setelah penjual menyetujui jadwal.','Pesanan Berhasil Dibuat','Atur Jadwal COD');
+    location.href = '/jadwal-cod.html?orderId=' + encodeURIComponent(result.data.id);
   } catch (_) { await MabarUI.alert('Gagal terhubung ke server.'); } finally { submitting = false; nextButton.disabled = false; }
 });
 el('btn-batal-pesanan').addEventListener('click', () => { location.href = '/detail-produk.html?id=' + encodeURIComponent(productId || ''); });

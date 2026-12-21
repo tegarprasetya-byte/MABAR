@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MABAR - Pembayaran (Langkah 2 dari 3)</title>
+  <title>MABAR - Pembayaran (Langkah 3 dari 4)</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/style.css?v=figma-2" />
   <link rel="stylesheet" href="/css/checkout-summary.css?v=figma-2" />
@@ -45,7 +45,7 @@
   </header>
 
   <main class="page-container">
-    <div class="step-indicator">langkah 2 dari 3</div>
+    <div class="step-indicator">Langkah 3 dari 4: Pembayaran</div>
     <h1 class="section-heading">Pembayaran</h1>
 
     <div class="checkout-grid-payment">
@@ -70,9 +70,10 @@
           <strong>1</strong>
         </div>
         <div class="summary-row">
-          <span>Serah Terima</span>
-          <strong id="pay-serah-terima">Area Kampus</strong>
+          <span>Lokasi COD disetujui</span>
+          <strong id="pay-serah-terima">—</strong>
         </div>
+        <div class="summary-row"><span>Waktu COD</span><strong id="pay-cod-time">—</strong></div>
 
         <div class="checkout-admin-fee"><div><strong>Biaya admin</strong><p>Untuk pemeliharaan sistem</p></div><strong id="pay-admin-fee">—</strong></div>
         <div class="total-pill-bar checkout-grand-total">
@@ -88,6 +89,7 @@
         <h2 class="card-heading">Metode Pembayaran</h2>
         <p id="payment-mode-note" class="payment-mode-note" role="status">Memuat metode pembayaran…</p>
 
+        <div id="payment-details" hidden>
         <div class="payment-tabs">
           <button type="button" class="payment-tab-btn active" data-method="QRIS">QRIS / e-wallet</button>
           <button type="button" class="payment-tab-btn" data-method="Transfer Bank">Transfer Bank</button>
@@ -137,11 +139,13 @@
         <button type="button" class="btn-upload-proof" id="btn-generate-proof" hidden style="margin-top:16px;">Buat Bukti Simulasi</button>
         <input type="file" id="bukti-bayar-input" accept="image/jpeg,image/png,image/webp" class="hidden" />
         <p class="helper-note" id="proof-status" role="status">Bukti gambar JPG, PNG, atau WEBP, maksimal 5 MB.</p>
+        </div>
+        <a class="btn-checkout-mint" id="payment-back" href="/profil.html">Kembali ke Jadwal COD</a>
       </section>
     </div>
   </main>
 
   <script src="/js/api.js?v=profile-photo-1"></script>
-  <script src="/js/pembayaran.js?v=admin-v8-images-1"></script>
+  <script src="/js/pembayaran.js?v=cod-first-1"></script>
 </body>
 </html>

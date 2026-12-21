@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MABAR - Jadwal COD (Langkah 3 dari 3)</title>
+  <title>MABAR - Jadwal dan Status COD</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/style.css?v=figma-2" />
   <link rel="stylesheet" href="/css/cod-reschedule.css?v=figma-2" />
@@ -46,7 +46,7 @@
     </header>
 
     <main class="page-container">
-      <div class="step-indicator">langkah 3 dari 3</div>
+      <div class="step-indicator" id="cod-step">Langkah 2 dari 4: Jadwal COD</div>
       <h1 class="section-heading">Jadwal COD</h1>
 
       <div class="checkout-grid">
@@ -80,7 +80,7 @@
           <textarea id="cod-catatan" class="cod-textarea" maxlength="1000" disabled></textarea>
 
           <p class="helper-note" style="font-weight: 600; color: #4B5563;">
-            Jadwal dapat diperbarui oleh pembeli sebelum disetujui penjual.
+            Jadwal dapat diperbarui oleh pembeli sebelum disetujui penjual. Pembayaran ke sistem dilakukan setelah jadwal disetujui.
           </p>
         </section>
 
@@ -109,6 +109,7 @@
             <strong id="sum-cod-jam">—</strong>
           </div>
 
+          <p id="cod-payment-status" class="helper-note" role="status">Memuat status pembayaran…</p>
           <button type="button" id="btn-request-cod-change" class="btn-cod-change" hidden>Ajukan Perubahan Jadwal</button>
           <button type="button" id="btn-kirim-jadwal" disabled class="btn-checkout-teal" style="margin-top: 28px;">
             Kirim Jadwal ke Penjual
@@ -124,6 +125,7 @@
             </button>
           </div>
           <button type="button" id="btn-cod-chat" class="btn-checkout-mint" hidden>Chat</button>
+          <button type="button" id="btn-cod-refresh" class="btn-checkout-mint" disabled>Muat Ulang Status</button>
         </aside>
       </div>
     </main>
@@ -143,6 +145,6 @@
   </dialog>
 
   <script src="/js/api.js?v=profile-photo-1"></script>
-  <script src="/js/jadwal-cod.js?v=admin-v8-images-1"></script>
+  <script src="/js/jadwal-cod.js?v=cod-first-1"></script>
 </body>
 </html>

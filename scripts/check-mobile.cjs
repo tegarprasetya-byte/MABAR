@@ -16,7 +16,7 @@ const chats = [{id:'1',name:'Kontak pengujian dengan nama panjang',avatar,lastMe
  await context.addInitScript(() => {
   if (!/login|register/.test(location.pathname)) {
    localStorage.setItem('mabar_token','layout-test');
-   localStorage.setItem('mabar_user',JSON.stringify({nama:'Nama pengguna panjang untuk pengujian',role:'admin'}));
+   localStorage.setItem('mabar_user',JSON.stringify({id:1,nama:'Nama pengguna panjang untuk pengujian',role:'admin'}));
   }
  });
  await context.route('**/api/**',async route => {
@@ -24,7 +24,7 @@ const chats = [{id:'1',name:'Kontak pengujian dengan nama panjang',avatar,lastMe
   let body={success:true,data:[],unread:0};
   if(url.pathname==='/api/products') body.data=products;
   if(url.pathname==='/api/products/1') body.data={...products[0],deskripsi:'Deskripsi barang pengujian',metodeTransaksi:'Jual & Barter'};
-  if(url.pathname==='/api/orders/1') body.data={id:'1',status:'Menunggu Pembayaran',pembayaranStatus:'Menunggu',namaProduk:products[0].nama,fotoProduk:avatar,harga:125000,penjual:'Pengguna uji',serahTerima:'COD',lokasiCod:'Perpustakaan kampus',tanggalJamCod:'04-12-2026 10:00'};
+  if(url.pathname==='/api/orders/1') body.data={id:'1',status:'Menunggu Pembayaran',pembayaranStatus:'Menunggu',pembeliId:1,penjualId:2,penjualSetuju:true,statusCod:'Disetujui',bolehBayar:true,bolehBatalkan:true,paymentMode:'simulation',paymentOptions:{simulation:true},namaProduk:products[0].nama,fotoProduk:avatar,harga:125000,penjual:'Pengguna uji',serahTerima:'COD',lokasiCod:'Perpustakaan kampus',tanggalJamCod:'2027-12-04T10:00'};
   if(url.pathname==='/api/admin/dashboard') body={success:true,stats:{ktmMenunggu:0,produkDilaporkan:0,laporanBaru:0},reviewQueue:[]};
   if(url.pathname==='/api/chats') body.data=chats;
   if(url.pathname==='/api/profile') body={success:true,user:{nama:'Nama pengguna panjang',email:'emailpanjang'.repeat(8)+'@example.test',npm:'123',prodi:'Sistem Informasi',avatar},transactions:[]};

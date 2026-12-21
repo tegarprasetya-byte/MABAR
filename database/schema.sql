@@ -65,11 +65,12 @@ CREATE INDEX idx_products_status ON products(status);
 -- ---------------------------------------------------------------------
 -- TRANSAKSI = tabel orders  (class Transaksi)
 -- nama_produk / foto_produk / harga adalah snapshot saat pesanan dibuat.
--- total_harga = harga x jumlah. batas_waktu = batas bayar (pesanan otomatis
--- 'Dibatalkan' bila lewat dan belum dibayar).
+-- total_harga = harga x jumlah + biaya admin. batas_waktu = batas reservasi awal /
+-- batas pembayaran setelah jadwal disetujui (pesanan yang belum dibayar dapat kedaluwarsa).
 -- Data pembayaran -> tabel pembayaran (+ 2 subtipe), jadwal COD -> informasi_cod.
--- status : 'Menunggu Pembayaran' | 'Sudah Dibayar' | 'Menunggu Persetujuan COD'
---          | 'COD Disetujui' | 'Selesai' | 'Dibatalkan'
+-- status : 'Menunggu Jadwal COD' | 'Menunggu Persetujuan COD' | 'Menunggu Pembaruan Jadwal'
+--          | 'Menunggu Pembayaran' | 'COD Disetujui' | 'Selesai' | 'Dibatalkan'
+-- 'Sudah Dibayar' dipertahankan untuk pesanan lama.
 -- ---------------------------------------------------------------------
 CREATE TABLE orders (
   id VARCHAR(40) PRIMARY KEY,
@@ -84,7 +85,7 @@ CREATE TABLE orders (
   total_harga INT NOT NULL DEFAULT 0,
   serah_terima VARCHAR(100) NOT NULL DEFAULT 'Area Kampus',
   batas_waktu DATETIME NULL,
-  status VARCHAR(30) NOT NULL DEFAULT 'Menunggu Pembayaran',
+  status VARCHAR(30) NOT NULL DEFAULT 'Menunggu Jadwal COD',
   created_at DATETIME NOT NULL,
   FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL,
   FOREIGN KEY (buyer_id) REFERENCES users(id),
