@@ -30,7 +30,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.get('/uploads/:filename', require('./controllers/uploadAccessController').accessUpload);
 
 app.get('/', (req, res) => {
-  res.redirect('/login.html');
+  res.redirect('/index.html');
 });
 
 // Publik: register, login, reset password
