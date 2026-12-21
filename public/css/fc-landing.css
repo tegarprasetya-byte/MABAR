@@ -366,3 +366,7 @@ html { scroll-padding-top: 88px; }
 /* Static landing fallback: reveal hero content when the original animation JS is intentionally omitted. */
 .lp-home .fc-hero-text,.lp-home .fc-headline-line,.lp-home .fc-student{opacity:1!important;transform:none!important;visibility:visible!important;}
 .lp-home .fc-headline-clip{overflow:visible!important;}
+
+/* Ensure the static fallback remains visible without the original landing JS. */
+.lp-home .fc-hero h1,.lp-home .fc-hero h1 *,.lp-home .fc-hero-text>p,.lp-home .fc-hero .lp-hero-actions{color:#1C2541!important;visibility:visible!important;opacity:1!important;transform:none!important;animation:none!important;}
+.lp-home .fc-hero h1 .fc-headline-line{display:block!important;position:relative!important;}
