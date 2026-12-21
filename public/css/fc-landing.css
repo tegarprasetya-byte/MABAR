@@ -370,3 +370,5 @@ html { scroll-padding-top: 88px; }
 /* Ensure the static fallback remains visible without the original landing JS. */
 .lp-home .fc-hero h1,.lp-home .fc-hero h1 *,.lp-home .fc-hero-text>p,.lp-home .fc-hero .lp-hero-actions{color:#1C2541!important;visibility:visible!important;opacity:1!important;transform:none!important;animation:none!important;}
 .lp-home .fc-hero h1 .fc-headline-line{display:block!important;position:relative!important;}
+
+.mabar-brand-mark{width:36px;height:36px;display:grid;place-items:center;color:var(--lp-or);flex-shrink:0}.mabar-brand-mark svg{width:28px;height:32px}.lp-home .brand-logo{gap:9px}
