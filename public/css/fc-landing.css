@@ -362,3 +362,7 @@ html { scroll-padding-top: 88px; }
 
 /* MABAR does not need the original intro preloader script. */
 .lp-home .lp-pt{display:none!important;}
+
+/* Static landing fallback: reveal hero content when the original animation JS is intentionally omitted. */
+.lp-home .fc-hero-text,.lp-home .fc-headline-line,.lp-home .fc-student{opacity:1!important;transform:none!important;visibility:visible!important;}
+.lp-home .fc-headline-clip{overflow:visible!important;}
