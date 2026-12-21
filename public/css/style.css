@@ -1,17 +1,17 @@
-/* MABAR Modern Indigo — shared tokens for member and admin surfaces. */
+/* MABAR Midnight Orange — shared tokens for member and admin surfaces. */
 :root {
-  --ink: #181B35;
-  --primary: #5145CD;
-  --primary-hover: #4035AE;
-  --accent: #A99CF4;
-  --primary-soft: #EFEDFF;
-  --canvas: #F4F5FA;
+  --ink: #171717;
+  --primary: #F97316;
+  --primary-hover: #EA580C;
+  --accent: #FDBA74;
+  --primary-soft: #FFF1E8;
+  --canvas: #FBF7F2;
   --surface: #FFFFFF;
-  --text-secondary: #414662;
-  --muted: #626781;
-  --line: #E0E2EB;
-  --line-strong: #AAB0C4;
-  --neutral-soft: #EDF0F5;
+  --text-secondary: #4B443D;
+  --muted: #756A60;
+  --line: #E7DED5;
+  --line-strong: #C9BBAE;
+  --neutral-soft: #F2ECE5;
   --success: #166534;
   --success-soft: #DCFCE7;
   --success-border: #86C99A;
@@ -19,7 +19,7 @@
   --warning-soft: #FFF3D8;
   --danger: #B91C1C;
   --danger-soft: #FEE2E2;
-  --card-shadow: 0 2px 9px rgba(24,27,53,.045);
+  --card-shadow: 0 2px 9px rgba(23,23,23,.07);
   --font: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
 }
 * {

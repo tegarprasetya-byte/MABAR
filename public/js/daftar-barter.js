@@ -49,7 +49,7 @@ function renderTabsAndList() {
         actionColumnHtml = `<div class="barter-rejected-label">Barter Ditolak</div>`;
       } else if (activeTab === 'terkirim') {
         actionColumnHtml = `
-          <div style="font-size:13px; font-weight:700; color:#5145CD; text-align:center;">Menunggu</div>
+          <div style="font-size:13px; font-weight:700; color:#F97316; text-align:center;">Menunggu</div>
           <button type="button" class="btn-barter-chat" onclick="openChat(${item.penawarId})">Chat</button>
         `;
       } else {
@@ -64,7 +64,7 @@ function renderTabsAndList() {
         <article class="barter-offer-card">
           <div class="barter-proposer-col">
             <div class="barter-proposer-label">${activeTab === 'masuk' ? 'Penawar' : 'Pemilik'}</div>
-            <div class="barter-avatar-circle" style="background-color: ${item.avatarBg || '#5145CD'};">
+            <div class="barter-avatar-circle" style="background-color: ${item.avatarBg || '#F97316'};">
               ${esc(item.initials)}
             </div>
             <div class="barter-proposer-name">${esc(item.penawar)}</div>

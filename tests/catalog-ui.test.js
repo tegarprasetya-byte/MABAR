@@ -6,7 +6,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname,'../public');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
-test('Modern Indigo is loaded after legacy styles and preserves transaction page controls', () => {
+test('Midnight Orange theme is loaded after legacy styles and preserves transaction page controls', () => {
   const pages = fs.readdirSync(root).filter(f=>f.endsWith('.html'));
   let checked = 0;
   for(const page of pages){
