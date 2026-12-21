@@ -1,31 +1,31 @@
 /* Checkout summary: client reference, preserving MABAR colors and mobile layout. */
-.checkout-summary-item{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:14px;padding:8px 0 22px;margin-bottom:14px;border-bottom:1px solid #dce4e2}
-.checkout-summary-item img{width:72px;height:72px;object-fit:cover;border-radius:12px;background:#e5f0ed}
+.checkout-summary-item{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:14px;padding:8px 0 22px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.checkout-summary-item img{width:72px;height:72px;object-fit:cover;border-radius:12px;background:var(--primary-soft)}
 .checkout-summary-info{display:grid;gap:6px;min-width:0;overflow-wrap:anywhere}
-.checkout-summary-info span{font-size:13px;color:#566762}
+.checkout-summary-info span{font-size:13px;color:var(--text-secondary)}
 .checkout-summary-item>strong,.checkout-admin-fee>strong{white-space:nowrap;align-self:start}
-.checkout-admin-fee{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 12px;margin:10px 0 18px;background:#fff2e4;border:1px solid #d99754;border-radius:10px;color:#222}
-.checkout-admin-fee p{font-size:13px;color:#655f58;margin:6px 0 0}
-.checkout-grand-total.total-pill-bar{background:#13232d;color:#fff;margin-top:12px}
+.checkout-admin-fee{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 12px;margin:10px 0 18px;background:var(--primary-soft);border:1px solid var(--line-strong);border-radius:10px;color:#222}
+.checkout-admin-fee p{font-size:13px;color:var(--text-secondary);margin:6px 0 0}
+.checkout-grand-total.total-pill-bar{background:var(--ink);color:#fff;margin-top:12px}
 .checkout-grand-total.total-pill-bar .label,.checkout-grand-total.total-pill-bar .amount{color:#fff}
-.checkout-next.btn-checkout-teal{background:#f97316;color:#1d2529;border-color:#f97316}
+.checkout-next.btn-checkout-teal{background:var(--primary);color:#1d2529;border-color:var(--primary)}
 .checkout-next.btn-checkout-teal:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:480px){.checkout-summary-item{grid-template-columns:56px minmax(0,1fr);gap:10px}.checkout-summary-item img{width:56px;height:56px;grid-row:span 2}.checkout-summary-item>strong{grid-column:2}.checkout-admin-fee{gap:8px}.checkout-grand-total .amount{font-size:clamp(18px,5vw,24px)}}
 
 /* Reference: teal checkout action, orange amount, compact fee panel. */
-.checkout-grand-total.total-pill-bar .amount{color:#f97316}
-.checkout-next.btn-checkout-teal{background:#0f6b66;color:#fff;border-color:#0f6b66}
-.checkout-admin-fee{padding:10px 12px;margin:10px 0 12px;background:#fff0e0;border-color:#e8b681;border-radius:8px}
+.checkout-grand-total.total-pill-bar .amount{color:var(--primary)}
+.checkout-next.btn-checkout-teal{background:var(--primary);color:#fff;border-color:var(--primary)}
+.checkout-admin-fee{padding:10px 12px;margin:10px 0 12px;background:var(--primary-soft);border-color:var(--line-strong);border-radius:8px}
 .checkout-admin-fee p{margin:3px 0 0;font-size:12px}
 .checkout-summary-item{padding:6px 0 18px;margin-bottom:8px}
 body.mabar-order-reference .btn-checkout-mint{color:#111}
-body.mabar-payment-reference .payment-mode-note{padding:8px 12px;border-radius:8px;background:#f4faf8;color:#0f6b66;font-size:13px;line-height:1.5;margin:0 0 12px}
-.bank-choice{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid #79aaa4;border-radius:8px;padding:12px;background:#dcece9;font-weight:600}
+body.mabar-payment-reference .payment-mode-note{padding:8px 12px;border-radius:8px;background:var(--canvas);color:var(--primary);font-size:13px;line-height:1.5;margin:0 0 12px}
+.bank-choice{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line-strong);border-radius:8px;padding:12px;background:var(--primary-soft);font-weight:600}
 .bank-choice-name{display:flex;align-items:center;gap:10px}
-.bank-choice-name:before{content:'';width:17px;height:17px;flex:none;border:1px solid #0f6b66;border-radius:50%;background:radial-gradient(circle,#13232d 45%,#fff 49%)}
-.bank-choice-selected{font-size:13px;background:#fff;border-radius:6px;padding:8px 18px;color:#13232d}
+.bank-choice-name:before{content:'';width:17px;height:17px;flex:none;border:1px solid var(--primary);border-radius:50%;background:radial-gradient(circle,var(--ink) 45%,#fff 49%)}
+.bank-choice-selected{font-size:13px;background:#fff;border-radius:6px;padding:8px 18px;color:var(--ink)}
 #qris-image[hidden],#btn-generate-proof[hidden]{display:none!important}
-#qris-unavailable{display:grid;justify-items:center;gap:6px;text-align:center;font-size:12px;color:#13232d;font-weight:700;max-width:210px}
+#qris-unavailable{display:grid;justify-items:center;gap:6px;text-align:center;font-size:12px;color:var(--ink);font-weight:700;max-width:210px}
 #qris-unavailable[hidden]{display:none}
-#qris-unavailable svg{width:105px;height:105px;stroke:#13232d}
+#qris-unavailable svg{width:105px;height:105px;stroke:var(--ink)}
 @media(min-width:1101px){body.mabar-order-reference .page-container,body.mabar-payment-reference .page-container{max-width:1440px;padding-inline:5%}body.mabar-order-reference .checkout-grid{grid-template-columns:1.42fr 1fr;gap:24px}body.mabar-payment-reference .checkout-grid-payment{grid-template-columns:1fr 1.45fr;gap:24px}}

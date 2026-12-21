@@ -42,7 +42,7 @@ async function loadOrder() {
     byId('qris-owner').textContent = options.simulation ? 'MABAR • Simulasi' : 'MABAR Official';
     byId('bank-owner').textContent = options.simulation ? 'MABAR • Simulasi' : 'MABAR Official';
     const qr = byId('qris-image');
-    if (options.simulation) { qr.hidden = true; byId('qris-unavailable').hidden=false; byId('qris-unavailable').innerHTML='<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><rect x="9" y="9" width="30" height="30" rx="2" stroke-width="5"/><rect x="61" y="9" width="30" height="30" rx="2" stroke-width="5"/><rect x="9" y="61" width="30" height="30" rx="2" stroke-width="5"/><path d="M20 20H28V28H20Z M72 20H80V28H72Z M20 72H28V80H20Z" stroke-width="5"/><path d="M50 48h40M50 61h40M50 74h40M50 87h40" stroke-width="5"/><path d="M6 94L94 6" stroke="#f97316" stroke-width="8"/></svg><span>QRIS SIMULASI<br>Tidak dapat dipindai</span>'; }
+    if (options.simulation) { qr.hidden = true; byId('qris-unavailable').hidden=false; byId('qris-unavailable').innerHTML='<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><rect x="9" y="9" width="30" height="30" rx="2" stroke-width="5"/><rect x="61" y="9" width="30" height="30" rx="2" stroke-width="5"/><rect x="9" y="61" width="30" height="30" rx="2" stroke-width="5"/><path d="M20 20H28V28H20Z M72 20H80V28H72Z M20 72H28V80H20Z" stroke-width="5"/><path d="M50 48h40M50 61h40M50 74h40M50 87h40" stroke-width="5"/><path d="M6 94L94 6" stroke="#B91C1C" stroke-width="8"/></svg><span>QRIS SIMULASI<br>Tidak dapat dipindai</span>'; }
     mabarProductImage(byId('pay-foto'),o.fotoProduk);
     byId('pay-nama').textContent = o.namaProduk;
     byId('pay-penjual').textContent = 'Penjual : ' + o.penjual;
@@ -75,9 +75,9 @@ byId('btn-generate-proof').addEventListener('click',()=>{
   const canvas=document.createElement('canvas');canvas.width=800;canvas.height=440;
   const ctx=canvas.getContext('2d'); if(!ctx){MabarUI.alert('Tidak dapat membuat gambar. Unggah gambar uji.');return;}
   ctx.fillStyle='#ffffff';ctx.fillRect(0,0,800,440);
-  ctx.fillStyle='#0F6B66';ctx.fillRect(0,0,800,88);
+  ctx.fillStyle='#5145CD';ctx.fillRect(0,0,800,88);
   ctx.fillStyle='#ffffff';ctx.font='bold 32px sans-serif';ctx.fillText('MABAR — BUKTI SIMULASI',32,55);
-  ctx.fillStyle='#172b29';ctx.font='24px sans-serif';
+  ctx.fillStyle='#181B35';ctx.font='24px sans-serif';
   ctx.fillText('Metode: '+method,32,145);
   ctx.fillText('Pesanan: '+order.id,32,195,736);
   ctx.fillText('Nominal uji: '+rupiah(order.totalHarga),32,245);

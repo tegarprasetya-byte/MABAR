@@ -29,7 +29,7 @@ async function loadMyProducts() {
         </div>
 
         <div class="my-product-right">
-          <span class="status-badge">${item.status}</span>
+          <span class="status-badge" data-status="${esc(item.status)}">${esc(item.status)}</span>
           ${['Aktif','Baru'].includes(item.status) ? `<a href="/ubah-produk.html?id=${item.id}" class="btn-row-outline">✎ Ubah</a>` : ''}
           ${
             item.status === 'Aktif'

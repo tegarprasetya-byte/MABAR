@@ -152,7 +152,7 @@
       if (data.mode !== 'preview' && r.ok && data.status === 'ok') return;
       const banner = document.createElement('div');
       banner.setAttribute('role','status');
-      banner.style.cssText = 'background:#fff3cd;color:#664d03;padding:12px;text-align:center;font:600 14px Inter,sans-serif;';
+      banner.style.cssText = 'background:#fff3cd;color:#664d03;padding:12px;text-align:center;font:600 14px var(--font);';
       banner.textContent = 'Koneksi layanan MABAR belum tersedia. Silakan coba kembali.';
       if (!document.querySelector('[data-mabar-status]')) { banner.dataset.mabarStatus = '1'; document.body.prepend(banner); }
     } catch (_) {}
@@ -286,9 +286,9 @@
     const bells = document.querySelectorAll('.btn-notif');
     if (bells.length) {
       const badge = document.createElement('span');
-      badge.style.cssText = 'position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#E85D2A;color:#fff;font:700 10px/16px Inter,sans-serif;text-align:center;display:none;pointer-events:none;';
+      badge.style.cssText = 'position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#B91C1C;color:#fff;font:700 10px/16px var(--font);text-align:center;display:none;pointer-events:none;';
       const panel = document.createElement('div');
-      panel.style.cssText = 'position:fixed;z-index:10000;width:330px;max-width:92vw;max-height:70vh;overflow:auto;background:#fff;color:#1f2937;border:1px solid #e5e7eb;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);font:400 13px Inter,sans-serif;display:none;';
+      panel.style.cssText = 'position:fixed;z-index:10000;width:330px;max-width:92vw;max-height:70vh;overflow:auto;background:#fff;color:#181B35;border:1px solid #E0E2EB;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);font:400 13px var(--font);display:none;';
       document.body.appendChild(panel);
 
       const setBadge = function (n) {
@@ -310,15 +310,15 @@
       const render = function (result) {
         const items = (result && result.data) || [];
         let html = '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #eee;font-weight:700;">Notifikasi' +
-          '<button type="button" data-readall style="border:0;background:none;color:#0F6B66;font:600 12px Inter,sans-serif;cursor:pointer;">Tandai semua dibaca</button></div>';
+          '<button type="button" data-readall style="border:0;background:none;color:#5145CD;font:600 12px var(--font);cursor:pointer;">Tandai semua dibaca</button></div>';
         if (!items.length) {
-          html += '<div style="padding:22px 14px;text-align:center;color:#6b7280;">Belum ada notifikasi baru.</div>';
+          html += '<div style="padding:22px 14px;text-align:center;color:#626781;">Belum ada notifikasi baru.</div>';
         }
         items.forEach(function (n) {
           html += '<div data-nid="' + n.id + '" data-link="' + esc(n.link) + '" style="padding:10px 14px;border-bottom:1px solid #f3f4f6;cursor:pointer;' +
-            (n.statusBaca ? '' : 'background:#F0FAF9;') + '">' +
+            (n.statusBaca ? '' : 'background:#EFEDFF;') + '">' +
             '<div style="' + (n.statusBaca ? '' : 'font-weight:600;') + '">' + esc(n.isiPesan) + '</div>' +
-            '<div style="color:#9ca3af;font-size:11px;margin-top:2px;">' + esc(fmt(n.waktu)) + '</div></div>';
+            '<div style="color:#626781;font-size:11px;margin-top:2px;">' + esc(fmt(n.waktu)) + '</div></div>';
         });
         panel.innerHTML = html;
         panel.querySelector('[data-readall]').onclick = async function () {

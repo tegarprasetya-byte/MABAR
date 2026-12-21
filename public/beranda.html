@@ -4,19 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MABAR - Katalog Barang</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css?v=system-popup-2" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css?v=indigo-1" />
+  <link rel="stylesheet" href="/css/modern-indigo.css?v=1" />
 </head>
-<body>
+<body class="catalog-page">
   <header class="navbar">
     <a href="/beranda.html" class="brand-logo">
       <div class="brand-wordmark">
         <span>M</span>
         <svg width="24" height="27" viewBox="0 0 28 32" fill="none" style="margin: 0 1px -1px;">
-          <polygon points="14,1 26,6 14,11 2,6" fill="#F97316"/>
-          <rect x="8" y="9" width="12" height="3" rx="1" fill="#F97316"/>
-          <path d="M5 13H23L25 29H3L5 13Z" fill="#F97316"/>
-          <rect x="10" y="21" width="8" height="8" fill="#0F6B66"/>
+          <polygon points="14,1 26,6 14,11 2,6" fill="#5145CD"/>
+          <rect x="8" y="9" width="12" height="3" rx="1" fill="#5145CD"/>
+          <path d="M5 13H23L25 29H3L5 13Z" fill="#5145CD"/>
+          <rect x="10" y="21" width="8" height="8" fill="#A99CF4"/>
         </svg>
         <span>BAR</span>
       </div>
@@ -30,7 +31,7 @@
         <a href="/produk-saya.html" class="nav-link">Produk</a>
         <a href="/chat.html" class="nav-link">Chat</a>
       </nav>
-      <a href="/tambah-produk.html" class="btn-nav-tambah">+ Tambah</a>
+      <a href="/tambah-produk.html" class="btn-nav-tambah">+ Jual Barang</a>
       <button type="button" class="btn-notif">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5-6.71V4a2 2 0 1 0-4 0v.29A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/>
@@ -38,24 +39,28 @@
       </button>
       <a href="/profil.html" class="user-pill">
         <span class="user-avatar-sm">A</span>
-        <span>Ahmad Agus ...</span>
+        <span>Profil</span>
       </a>
     </div>
   </header>
 
   <main class="page-container">
-    <h1 class="section-heading">Katalog Barang</h1>
-
-    <form id="search-form" class="search-bar-row">
+    <section class="catalog-intro" aria-labelledby="catalog-intro-title">
+      <div class="catalog-intro-copy">
+        <h1 id="catalog-intro-title">Temukan barang<br class="catalog-heading-break"> di kampus.</h1>
+        <p>Jual beli dan barter buku, elektronik, perlengkapan kos, dan lainnya bersama mahasiswa.</p>
+      </div>
+      <form id="search-form" class="search-bar-row" role="search">
       <div class="search-input-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" id="search-keyword" class="search-input" placeholder="Cari barang dengan kata kunci" />
+        <input type="text" id="search-keyword" class="search-input" placeholder="Cari buku, laptop, atau perlengkapan kos" aria-label="Cari barang" />
       </div>
       <button type="submit" class="btn-search-orange">Cari</button>
-    </form>
+      </form>
+    </section>
 
     <div class="catalog-layout">
       <aside class="filter-card">
@@ -81,14 +86,18 @@
         <button type="button" id="btn-reset-filter" class="btn-filter-reset">Reset</button>
       </aside>
 
-      <section>
+      <section class="catalog-results" aria-labelledby="catalog-title">
+        <div class="catalog-results-head">
+          <h2 id="catalog-title">Katalog Barang</h2>
+          <span id="catalog-result-count" role="status" aria-live="polite">Memuat barang…</span>
+        </div>
         <div id="catalog-grid" class="product-grid"></div>
         <div id="pagination-row" class="pagination-row"></div>
       </section>
     </div>
   </main>
 
-  <script src="/js/api.js?v=profile-photo-1"></script>
-  <script src="/js/beranda.js?v=system-validation-1"></script>
+  <script src="/js/api.js?v=indigo-1"></script>
+  <script src="/js/beranda.js?v=indigo-1"></script>
 </body>
 </html>

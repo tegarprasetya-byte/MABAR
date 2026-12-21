@@ -72,7 +72,7 @@ function showAdminToast(type, message) {
     toastIcon.innerHTML = `
       <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
         <rect width="32" height="32" rx="6" fill="#FFFFFF"/>
-        <path d="M9 16.5L14 21.5L23.5 11.5" stroke="#0F6B66" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M9 16.5L14 21.5L23.5 11.5" stroke="#166534" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     `;
   }
