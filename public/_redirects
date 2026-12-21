@@ -1,1 +1,2 @@
-/ /login 302
+# Landing page is the public entry point. Authenticated flows link to /login.html.
+/ /index.html 200
