@@ -293,3 +293,28 @@ body{background:#fff}
 .visual-order-track{margin-bottom:21px}.visual-order-track i{width:36px;height:36px;font-size:13px}.visual-order-track span{width:42px;height:4px;background:#c8f1ee}.visual-order-card{height:47px;margin-top:10px;padding:0 13px;box-shadow:0 7px 13px rgba(11,19,43,.12)}.visual-order-card b{width:21px;height:21px}.visual-order-card span{height:8px;width:96px}.visual-order-card em{width:29px;height:9px}
 .service-security .service-visual{background:linear-gradient(145deg,#e6edf5,#b8cadb);padding:20px 24px}.visual-shield{font-size:98px;color:#1c2541;height:143px}.visual-lock{height:32px;padding:0 14px;gap:9px;margin-top:8px;box-shadow:0 7px 14px rgba(11,19,43,.1)}.visual-lock i{width:9px;height:9px}.visual-lock span{height:8px;width:115px}.visual-lock.lower span{width:84px}
 @media(max-width:800px){.service-card{border-radius:20px}.service-visual{height:230px}.service-card h3{font-size:18px}.service-card p{font-size:13px}}
+
+
+/* Interaction pass inspired by the supplied reference video. */
+.service-card{cursor:pointer;position:relative}
+.service-grid:has(.service-card:hover) .service-card:not(:hover){opacity:.62;transform:scale(.965);filter:saturate(.7)}
+.service-card:hover{transform:translateY(-14px) scale(1.035);z-index:4;border-color:#fff;box-shadow:0 0 0 3px rgba(91,192,190,.48),0 28px 48px rgba(11,19,43,.18)}
+.service-card:hover h3{color:#1c2541}
+.service-card:hover .service-visual{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+@keyframes ref-search-sweep{0%,100%{transform:translateX(-2px);opacity:.65}50%{transform:translateX(22px);opacity:1}}
+@keyframes ref-result-pop{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(-7px);opacity:1}}
+@keyframes ref-trade-cross{0%,100%{transform:translateX(0)}50%{transform:translateX(20px)}}
+@keyframes ref-trade-cross-back{0%,100%{transform:translateX(0)}50%{transform:translateX(-20px)}}
+@keyframes ref-bubble-in{0%{transform:translateY(12px);opacity:.35}50%,100%{transform:translateY(0);opacity:1}}
+@keyframes ref-status-slide{0%{transform:translateX(-18px);opacity:.3}50%,100%{transform:translateX(0);opacity:1}}
+@keyframes ref-status-dot{0%,100%{box-shadow:0 0 0 0 rgba(91,192,190,.15)}50%{box-shadow:0 0 0 8px rgba(91,192,190,.28)}}
+@keyframes ref-order-flow{0%{width:14px}50%{width:42px}100%{width:14px}}
+@keyframes ref-lock-glow{0%,100%{filter:drop-shadow(0 0 0 rgba(91,192,190,0))}50%{filter:drop-shadow(0 0 12px rgba(91,192,190,.8))}}
+.service-search:hover .visual-searchbar i{animation:ref-search-sweep 1s ease-in-out infinite}.service-search:hover .visual-result{animation:ref-result-pop 1s ease-in-out infinite}
+.service-trade:hover .visual-trade-item.book{animation:ref-trade-cross 1.15s cubic-bezier(.4,0,.2,1) infinite}.service-trade:hover .visual-trade-item.headset{animation:ref-trade-cross-back 1.15s cubic-bezier(.4,0,.2,1) infinite}.service-trade:hover .visual-trade-swap{animation:service-progress .65s ease-in-out infinite}
+.service-status:hover .visual-notice{animation:ref-status-slide .8s ease-out infinite}.service-status:hover .visual-notice.dark{animation-delay:.16s}.service-status:hover .visual-notice i{animation:ref-status-dot 1s ease-in-out infinite}.service-status:hover .visual-bell{animation:service-cod-pulse .95s ease-in-out infinite}
+.service-chat-direct:hover .visual-chat-bubble.left{animation:ref-bubble-in .75s ease-out infinite}.service-chat-direct:hover .visual-chat-bubble.right{animation:ref-bubble-in .75s .16s ease-out infinite}.service-chat-direct:hover .visual-typing i{animation:service-chat-type .52s ease-in-out infinite}
+.service-order:hover .visual-order-track span{animation:ref-order-flow .8s ease-in-out infinite}.service-order:hover .visual-order-track span:nth-of-type(2){animation-delay:.18s}.service-order:hover .visual-order-track i.done{animation:service-progress .8s ease-in-out infinite}
+.service-security:hover .visual-shield{animation:ref-lock-glow 1.1s ease-in-out infinite}.service-security:hover .visual-lock{animation:ref-status-slide .8s ease-out infinite}.service-security:hover .visual-lock.lower{animation-delay:.15s}
+@media(max-width:800px){.service-grid:has(.service-card:hover) .service-card:not(:hover){opacity:1;transform:none;filter:none}.service-card:hover{transform:translateY(-8px) scale(1.015)}}
+@media(prefers-reduced-motion:reduce){.service-grid:has(.service-card:hover) .service-card:not(:hover),.service-card:hover{opacity:1;transform:none;filter:none}.service-card *{animation:none!important}}
