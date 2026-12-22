@@ -49,26 +49,23 @@
 
 
 (() => {
-  const grid = document.querySelector('.service-grid');
+  const track = document.querySelector('.service-grid');
   const prev = document.querySelector('[data-service-prev]');
   const next = document.querySelector('[data-service-next]');
-  if (!grid || !prev || !next) return;
+  if (!track || !prev || !next) return;
+  const step = () => {
+    const card = track.querySelector('.service-card');
+    const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 26;
+    return card ? card.getBoundingClientRect().width + gap : track.clientWidth;
+  };
   const sync = () => {
-    const page = grid.dataset.servicePage === '2' ? 2 : 1;
-    prev.setAttribute('aria-disabled', page === 1 ? 'true' : 'false');
-    next.setAttribute('aria-disabled', page === 2 ? 'true' : 'false');
+    const max = Math.max(0, track.scrollWidth - track.clientWidth - 2);
+    prev.setAttribute('aria-disabled', track.scrollLeft <= 2 ? 'true' : 'false');
+    next.setAttribute('aria-disabled', track.scrollLeft >= max ? 'true' : 'false');
   };
-  const setPage = (page) => {
-    grid.dataset.servicePage = String(page);
-    grid.classList.remove('service-page-changing');
-    requestAnimationFrame(() => grid.classList.add('service-page-changing'));
-    sync();
-  };
-  prev.addEventListener('click', () => {
-    if (grid.dataset.servicePage !== '1') setPage(1);
-  });
-  next.addEventListener('click', () => {
-    if (grid.dataset.servicePage !== '2') setPage(2);
-  });
+  prev.addEventListener('click', () => track.scrollBy({left:-step(),behavior:'smooth'}));
+  next.addEventListener('click', () => track.scrollBy({left:step(),behavior:'smooth'}));
+  track.addEventListener('scroll', sync, {passive:true});
+  window.addEventListener('resize', sync);
   sync();
 })();
