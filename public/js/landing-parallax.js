@@ -16,7 +16,9 @@
     currentY += (targetY - currentY) * 0.11;
     phone.style.setProperty('--mouse-x', `${currentX * 1.15}px`);
     phone.style.setProperty('--mouse-y', `${currentY * 0.8}px`);
-    phone.style.setProperty('--mouse-rotate', `${currentX * 0.018}deg`);
+    // Horizontal mouse position controls the phone's lean: left = counter-clockwise,
+    // right = clockwise. The larger multiplier makes the direction immediately visible.
+    phone.style.setProperty('--mouse-rotate', `${currentX * 0.42}deg`);
     cards.forEach((card, index) => {
       const depth = index % 2 ? 0.42 : 0.24;
       card.style.setProperty('--mouse-x', `${currentX * depth}px`);
