@@ -46,3 +46,29 @@
   frame = requestAnimationFrame(render);
   window.addEventListener('pagehide', () => cancelAnimationFrame(frame), { once: true });
 })();
+
+
+(() => {
+  const grid = document.querySelector('.service-grid');
+  const prev = document.querySelector('[data-service-prev]');
+  const next = document.querySelector('[data-service-next]');
+  if (!grid || !prev || !next) return;
+  const sync = () => {
+    const page = grid.dataset.servicePage === '2' ? 2 : 1;
+    prev.setAttribute('aria-disabled', page === 1 ? 'true' : 'false');
+    next.setAttribute('aria-disabled', page === 2 ? 'true' : 'false');
+  };
+  const setPage = (page) => {
+    grid.dataset.servicePage = String(page);
+    grid.classList.remove('service-page-changing');
+    requestAnimationFrame(() => grid.classList.add('service-page-changing'));
+    sync();
+  };
+  prev.addEventListener('click', () => {
+    if (grid.dataset.servicePage !== '1') setPage(1);
+  });
+  next.addEventListener('click', () => {
+    if (grid.dataset.servicePage !== '2') setPage(2);
+  });
+  sync();
+})();
