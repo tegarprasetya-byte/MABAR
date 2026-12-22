@@ -18,8 +18,8 @@
     phone.style.setProperty('--mouse-y', `${currentY * 0.8}px`);
     // Tilt the screen plane toward the pointer. Horizontal movement controls
     // rotateY; vertical movement controls rotateX, creating a real 3D card tilt.
-    phone.style.setProperty('--tilt-y', `${currentX * 0.42}deg`);
-    phone.style.setProperty('--tilt-x', `${-currentY * 0.28}deg`);
+    phone.style.setProperty('--tilt-y', `${currentX * 0.86}deg`);
+    phone.style.setProperty('--tilt-x', `${-currentY * 0.58}deg`);
     cards.forEach((card, index) => {
       const depth = index % 2 ? 0.42 : 0.24;
       card.style.setProperty('--mouse-x', `${currentX * depth}px`);
