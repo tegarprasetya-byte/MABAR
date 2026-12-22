@@ -202,3 +202,28 @@ body{background:#fff}
 .service-secondary{width:min(1128px,calc(100% - 72px));margin:50px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.service-secondary article{border-top:1px solid rgba(37,55,46,.2);padding:19px 11px 0}.secondary-icon{font-size:30px;color:#397a73;margin-bottom:10px}.service-secondary h3{color:#25372e;font-size:17px;margin:0 0 5px}.service-secondary p{color:#68726c;font-size:12px;line-height:1.5;margin:0}
 @media(max-width:800px){.service-section{width:calc(100% - 28px);padding:62px 0}.service-heading,.service-grid,.service-secondary{width:calc(100% - 36px)}.service-heading{display:block}.service-heading h2{font-size:35px}.service-heading p{font-size:14px}.service-arrows{margin-top:23px}.service-grid{grid-template-columns:1fr;gap:35px}.service-visual{height:220px}.service-secondary{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.service-section{width:calc(100% - 20px);border-radius:10px}.service-heading,.service-grid,.service-secondary{width:calc(100% - 28px)}.service-heading h2{font-size:30px}.heading-rule{width:28px;margin-left:7px}.service-card h3{font-size:18px}.service-card p{font-size:13px}.service-secondary{grid-template-columns:1fr}.service-secondary article{padding-top:14px}}
+
+
+/* MABAR palette override for the six service visuals. */
+.service-section{background:#f7f9fc}
+.service-eyebrow{color:#3a506b}.service-eyebrow i{background:#1c2541}
+.service-heading h2{color:#0b132b}.heading-rule{background:#3a506b}
+.service-heading p{color:#536b82}
+.service-arrows button{color:#7d91a5}.service-arrows button.active{background:#1c2541}
+.service-card h3{color:#0b132b}.service-card p{color:#536b82}
+.service-search .service-visual{background:#d9f0ef}
+.visual-searchbar span{color:#1c2541}.visual-searchbar i{background:#d7e2e8}
+.visual-pills i:first-child{background:#1c2541}
+.visual-result>b{background:#5bc0be}.visual-result span i{background:#3a506b}.visual-result span i+i{background:#d7e2e8}.visual-result em{background:#9be0dc}
+.service-chat .service-visual{background:#e6edf5}
+.visual-chat-bubble.right{background:#d9f0ef}
+.visual-typing i{background:#5bc0be}.visual-typing i+i{background:#90d8d4}.visual-typing i+i+i{background:#aebdca}
+.service-status .service-visual{background:#dce8f4}.visual-bell{color:#1c2541}
+.visual-notice i{background:#5bc0be}.visual-notice span{background:#d7e2e8}.visual-notice.dark i{background:#1c2541}
+.service-order .service-visual{background:#d9f0ef}
+.visual-order-track i{color:#3a506b}.visual-order-track i.done{background:#1c2541}.visual-order-track span{background:#7fcac6}
+.visual-order-card b{background:#5bc0be}.visual-order-card span{background:#3a506b}.visual-order-card em{background:#9be0dc}
+.visual-order-card.second b{background:#a8d9d5}.visual-order-card.second span{background:#8ca2b6}.visual-order-card.second em{background:#c4b6dc}
+.service-security .service-visual{background:#e6edf5}.visual-shield{color:#1c2541}
+.visual-lock i{background:#5bc0be}.visual-lock span{background:#d7e2e8}.visual-lock.lower i{background:#1c2541}
+.service-secondary h3{color:#0b132b}.service-secondary p{color:#536b82}.secondary-icon{color:#3a506b}
