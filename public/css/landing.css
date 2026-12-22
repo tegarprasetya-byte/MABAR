@@ -263,3 +263,7 @@ body{background:#fff}
 @media(min-width:801px){.service-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}.service-visual{height:210px}.service-trade .service-visual{padding:18px 12px}.visual-trade-item{width:62px;height:62px;font-size:31px}.visual-trade-item.book{left:17%;top:48px}.visual-trade-item.headset{right:17%;top:105px}.visual-trade-swap{top:84px}.visual-trade-label{bottom:18px}}
 @media(max-width:800px){.service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.service-grid[data-service-page="2"] .service-card:nth-child(-n+3){display:none}.service-grid[data-service-page="2"] .service-card:nth-child(n+4){display:block}}
 @media(max-width:560px){.service-grid{grid-template-columns:1fr}.service-grid[data-service-page="2"] .service-card:nth-child(-n+3){display:none}.service-grid[data-service-page="2"] .service-card:nth-child(n+4){display:block}}
+
+
+/* Show exactly one three-card page at a time. */
+.service-grid[data-service-page="1"] .service-card:nth-child(n+4){display:none}
