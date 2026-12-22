@@ -338,3 +338,14 @@ body{background:#fff}
 .service-chat-direct:hover .visual-chat-bubble.left{animation:calm-slide .65s ease-out 1!important}.service-chat-direct:hover .visual-chat-bubble.right{animation:calm-slide .65s .1s ease-out 1!important}
 .service-order:hover .visual-order-track i.done{animation:calm-pop .7s ease-out 1!important}
 .service-security:hover .visual-shield{animation:calm-glow .8s ease-out 1!important}.service-security:hover .visual-lock{animation:calm-slide .7s ease-out 1!important}
+
+
+/* FindCampus-style carousel: three cards visible, one card per navigation step. */
+.service-grid{display:flex;grid-template-columns:none;gap:26px;overflow-x:auto;overflow-y:visible;scroll-behavior:smooth;scroll-snap-type:x mandatory;scrollbar-width:none;padding:12px 8px 24px;margin-left:-8px;margin-right:-8px}
+.service-grid::-webkit-scrollbar{display:none}
+.service-grid .service-card{display:block!important;flex:0 0 calc((100% - 52px)/3);scroll-snap-align:start;scroll-snap-stop:always}
+.service-grid[data-service-page="1"] .service-card:nth-child(n+4),.service-grid[data-service-page="2"] .service-card:nth-child(-n+3){display:block!important}
+.service-arrows button[aria-disabled="true"]{opacity:.35;pointer-events:none}
+.service-card:focus-visible{outline:3px solid #5bc0be;outline-offset:4px}
+@media(max-width:800px){.service-grid .service-card{flex-basis:calc((100% - 26px)/2)}}
+@media(max-width:560px){.service-grid .service-card{flex-basis:100%}}
