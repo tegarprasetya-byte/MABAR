@@ -1,0 +1,45 @@
+(() => {
+  const scene = document.querySelector('.hero-scene');
+  if (!scene || !window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const phone = scene.querySelector('.hero-phone');
+  const cards = [...scene.querySelectorAll('.scene-card')];
+  const curve = scene.querySelector('.hero-curve');
+  let frame = 0;
+  let targetX = 0;
+  let targetY = 0;
+  let currentX = 0;
+  let currentY = 0;
+
+  const render = () => {
+    currentX += (targetX - currentX) * 0.11;
+    currentY += (targetY - currentY) * 0.11;
+    phone.style.setProperty('--mouse-x', `${currentX * 1.15}px`);
+    phone.style.setProperty('--mouse-y', `${currentY * 0.8}px`);
+    phone.style.setProperty('--mouse-rotate', `${currentX * 0.018}deg`);
+    cards.forEach((card, index) => {
+      const depth = index % 2 ? 0.42 : 0.24;
+      card.style.setProperty('--mouse-x', `${currentX * depth}px`);
+      card.style.setProperty('--mouse-y', `${currentY * depth}px`);
+    });
+    if (curve) {
+      curve.style.setProperty('--mouse-x', `${currentX * 0.18}px`);
+      curve.style.setProperty('--mouse-y', `${currentY * 0.12}px`);
+    }
+    frame = requestAnimationFrame(render);
+  };
+
+  scene.addEventListener('pointermove', (event) => {
+    const bounds = scene.getBoundingClientRect();
+    targetX = ((event.clientX - bounds.left) / bounds.width - 0.5) * 24;
+    targetY = ((event.clientY - bounds.top) / bounds.height - 0.5) * 18;
+  });
+
+  scene.addEventListener('pointerleave', () => {
+    targetX = 0;
+    targetY = 0;
+  });
+
+  frame = requestAnimationFrame(render);
+  window.addEventListener('pagehide', () => cancelAnimationFrame(frame), { once: true });
+})();
