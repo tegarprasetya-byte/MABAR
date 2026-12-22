@@ -318,3 +318,23 @@ body{background:#fff}
 .service-security:hover .visual-shield{animation:ref-lock-glow 1.1s ease-in-out infinite}.service-security:hover .visual-lock{animation:ref-status-slide .8s ease-out infinite}.service-security:hover .visual-lock.lower{animation-delay:.15s}
 @media(max-width:800px){.service-grid:has(.service-card:hover) .service-card:not(:hover){opacity:1;transform:none;filter:none}.service-card:hover{transform:translateY(-8px) scale(1.015)}}
 @media(prefers-reduced-motion:reduce){.service-grid:has(.service-card:hover) .service-card:not(:hover),.service-card:hover{opacity:1;transform:none;filter:none}.service-card *{animation:none!important}}
+
+
+/* Final interaction correction: calm reference-like hover behavior. */
+.service-grid:has(.service-card:hover) .service-card:not(:hover){opacity:1;transform:none;filter:none}
+.service-card,.service-card:hover{transition:transform .28s cubic-bezier(.22,.61,.36,1),box-shadow .28s ease}
+.service-card:hover{transform:translateY(-8px) scale(1.015);z-index:4;box-shadow:0 0 0 3px #fff,0 18px 34px rgba(11,19,43,.14)}
+.service-card:hover .service-visual{box-shadow:inset 0 0 0 2px rgba(91,192,190,.35)}
+.service-card:hover *{animation:none!important}
+@keyframes calm-search{0%{transform:translateX(0)}55%{transform:translateX(10px)}100%{transform:translateX(0)}}
+@keyframes calm-pop{0%{transform:translateY(0)}55%{transform:translateY(-5px)}100%{transform:translateY(0)}}
+@keyframes calm-trade-a{0%{transform:translateX(0)}55%{transform:translateX(12px)}100%{transform:translateX(0)}}
+@keyframes calm-trade-b{0%{transform:translateX(0)}55%{transform:translateX(-12px)}100%{transform:translateX(0)}}
+@keyframes calm-slide{0%{transform:translateX(-8px);opacity:.5}55%{transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:1}}
+@keyframes calm-glow{0%{filter:none}55%{filter:drop-shadow(0 0 9px rgba(91,192,190,.65))}100%{filter:none}}
+.service-search:hover .visual-searchbar i{animation:calm-search .8s ease-out 1!important}.service-search:hover .visual-result{animation:calm-pop .8s ease-out 1!important}
+.service-trade:hover .visual-trade-item.book{animation:calm-trade-a .9s ease-out 1!important}.service-trade:hover .visual-trade-item.headset{animation:calm-trade-b .9s ease-out 1!important}
+.service-status:hover .visual-notice{animation:calm-slide .7s ease-out 1!important}.service-status:hover .visual-notice.dark{animation-delay:.1s!important}.service-status:hover .visual-bell{animation:calm-glow .8s ease-out 1!important}
+.service-chat-direct:hover .visual-chat-bubble.left{animation:calm-slide .65s ease-out 1!important}.service-chat-direct:hover .visual-chat-bubble.right{animation:calm-slide .65s .1s ease-out 1!important}
+.service-order:hover .visual-order-track i.done{animation:calm-pop .7s ease-out 1!important}
+.service-security:hover .visual-shield{animation:calm-glow .8s ease-out 1!important}.service-security:hover .visual-lock{animation:calm-slide .7s ease-out 1!important}
